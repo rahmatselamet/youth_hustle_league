@@ -1,0 +1,19 @@
+stages:
+  - deploy
+
+deploy DEV:
+  stage: deploy
+  tags:
+    - bjb_cms_dev_shell
+  script:
+    - echo "Deploying CMS to server dev"
+    - mkdir -p ~/.ssh
+    - echo "$PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 700 ~/.ssh/id_rsa
+    - eval "$(ssh-agent -s)"
+    - ssh-add ~/.ssh/id_rsa
+    - ssh-keyscan -H 206.189.45.120 >> ~/.ssh/known_hosts
+    - ssh root@206.189.45.120 "cd /var/app/bjb/build && chmod +x cms.sh && sh cms.sh && exit"
+    - echo "Deployed"
+  only:
+    - dev

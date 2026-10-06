@@ -1,0 +1,2502 @@
+/* =============================================================
+   _wo-layout.scss
+   =============================================================
+   LAYOUT BERSAMA untuk modul ESTIMATION / WORK ORDER (WO)
+
+   Dipakai bersama oleh (jangan ubah sendiri-sendiri):
+     - view2.vue  -> mode lihat (tampilan)
+     - form2.vue  -> mode form / edit
+
+   Aturan:
+   1. File ini hanya berisi style yang BENAR-BENAR SAMA antar halaman.
+   2. Style yang khusus satu halaman TETAP ditaruh di <style scoped>
+      masing-masing file .vue.
+   3. Semua class memakai awalan "wo-" supaya tidak bentrok antar
+      halaman lain.
+   ============================================================= */
+
+/* =============================================================
+   1. LAYOUT UTAMA
+   ============================================================= */
+.view-estimation-2,
+.view-wo-2 {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ----- WO ROW UP : 100% dari parent ----- */
+.wo-row-up {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;   /* biar wo-info ikut setinggi wo-vehicle-pic */
+  width: 100%;
+  min-height: 400px;
+  max-height: 600px;
+}
+
+/* Kolom 1 : Vehicle Picture (40%) */
+.wo-vehicle-pic {
+  width: 40%;
+  min-width: 40%;
+  padding: 0 6px 0 0;
+  box-sizing: border-box;
+}
+
+/* Kolom 2 : WO Info (60%) */
+.wo-info {
+  width: 60%;
+  max-width: 65%;
+  padding: 0 0 0 6px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* ----- WO INFO ROW UP : 3 kolom ----- */
+.wo-info-row-up {
+  display: flex;
+  justify-content: space-between;
+  height: 25%;
+  padding-bottom: 6px;
+  box-sizing: border-box;
+}
+.info-1,
+.info-2,
+.info-3 {
+  box-sizing: border-box;
+  padding: 0 6px;               /* padding sama rata untuk 3 kolom */
+}
+.info-1 { width: 15%; padding-left: 0; }
+.info-2 { width: 15%; }
+.info-3 { width: 70%; padding-right: 0; }
+
+.area-box-type {
+  container-type: inline-size;   /* aktifkan unit cqw */
+  padding: 3% 5%;
+  justify-content: center;
+}
+.type-badge {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  gap: 0.12em;
+}
+.type-abbr-info1 {
+  font-size: clamp(24px, 9vw, 40px);
+  font-size: 32cqw;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.type-full-info1 {
+  font-size: clamp(8px, 2.5vw, 13px);
+  font-size: 10cqw;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.type-abbr-info2 {
+  font-size: clamp(24px, 9vw, 40px);
+  font-size: 15cqw;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  letter-spacing: 0.02em;
+}
+.type-full-info2 {
+  font-size: clamp(8px, 2.5vw, 13px);
+  font-size: 10cqw;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.info-3 .area-box {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+}
+.info-3-left {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 60%;
+}
+.info-3-no {
+  font-size: 25px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.info-3-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: center;
+}
+.info-3-date-title {
+  margin: 0 0 2px 0;
+  font-size: 9px;
+  font-weight: 500;
+}
+.info-3-date-val {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.info-3-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  text-align: right;
+  width: 40%;
+  padding: 12px 12px 0 12px;
+}
+
+/* ----- WO INFO ROW DOWN : 2 kolom ----- */
+.wo-info-row-down {
+  display: flex;
+  justify-content: space-between;
+  height: 75%;
+  padding-top: 6px;
+  box-sizing: border-box;
+}
+.info-4,
+.info-5 {
+  width: 50%;
+  padding: 0 6px;
+  box-sizing: border-box;
+}
+.info-4 { padding-left: 0; }
+.info-5 { padding-right: 0; }
+
+.area-box.area-box-info-4 {
+  position: relative;
+  overflow: hidden;
+  background: url('/img/engine_fix_left.png') center / cover no-repeat;
+  background-repeat: no-repeat;
+  background-color: transparent;
+  background-size: cover;
+}
+.wo-info4-grid {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 55%;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+}
+.info4-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.info4-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+.info4-icon img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+.info4-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+  box-sizing: border-box;
+}
+.info4-title {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 400;
+}
+.info4-value {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.area-box.area-box-info-5 {
+  position: relative;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: transparent;
+}
+.wo-info5-weather {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+}
+.wo-info5-weather img {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  display: block;
+}
+.wo-info5-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 65%;
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.8) 30%,
+    rgba(255, 255, 255, 0.5) 60%,
+    rgba(255, 255, 255, 0.35) 75%,
+    rgba(255, 255, 255, 0.2) 90%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.wo-info5-content {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  z-index: 2;
+}
+.wo-info5-customer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.wo-info5-avatar img {
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.15);
+  display: block;
+}
+.wo-info5-nama {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.wo-info5-name {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wo-info5-line {
+  margin: 2px 0;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wo-info5-line .fa {
+  width: 16px;
+  margin-right: 6px;
+}
+.wo-info5-address {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  min-width: 0;
+  margin-left: 12px;
+  margin-bottom: 8px;
+}
+.wo-info5-address .fa {
+  margin-top: 2px;
+}
+/* =============================================================
+   2. STYLE KOTAK AREA (area-box)
+   ============================================================= */
+.area-box {
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+.area-title {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+  padding-bottom: 6px;
+}
+.area-title-info-3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* =============================================================
+   3. WO VEHICLE PIC
+   ============================================================= */
+.wo-pic-wrapper {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.wo-pic-img {
+  width: 70%;
+  max-width: 600px;
+  max-height: 370px;
+  height: auto;
+  object-fit: contain;
+}
+.wo-pic-noimage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.wo-pic-noimage p { margin: 4px 0 0 0; }
+.wo-pic-noimage .fa { font-size: 28px; }
+.wo-pic-caption {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 60%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+.wo-pc-top { text-align: left; }
+.wo-pc-brand {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+}
+.wo-pc-type {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.wo-pc-model {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+.wo-pic-plate {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  background: rgb(85, 85, 85);
+  border-radius: 6px;
+  padding: 6px 16px;
+  text-align: center;
+  box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.35);
+  min-width: 183px;
+  min-height: 70px;
+}
+.wo-plate-nopol {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.wo-plate-line {
+  display: block;
+  height: 2px;
+  background: #ffffff;
+  margin: 4px 0;
+}
+.wo-plate-stnk {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.wo-pic-odo {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.wo-odo-block {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.wo-odo-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+.wo-odo-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wo-odo-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.wo-odo-val {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.wo-odo-history {
+  border: none;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 8px;
+  padding: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.wo-odo-history:hover {
+  background: rgba(192, 192, 192, 0.55);
+  transform: translateY(-2px);
+}
+.wo-pc-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.wo-pc-ic-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+.wo-pc-ic-img-small {
+  width: 18px;
+  height: 18px;
+}
+.wo-pc-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wo-pc-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.wo-pc-val {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* =============================================================
+   4. WO ROW DOWN : ISSUE 20% | SERVICE + PARTS + CALC 80%
+   ============================================================= */
+.wo-row-down {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  margin-top: 12px;
+  min-height: 900px;
+  gap: 12px;                        /* jarak antar kolom */
+  box-sizing: border-box;
+}
+.row-down-col {
+  box-sizing: border-box;
+  min-height: 0;
+  position: relative;
+}
+/* Lebar kolom ISSUE sama di semua mode */
+.row-down-issue { width: 22%; }
+/* Lebar SERVICE & PARTS beda view/form -> diatur di file .vue masing2 */
+.wo-row-down .area-box {
+  padding: 12px 14px;
+}
+
+/* --- ISSUE --- */
+.row-down-issue .area-box {
+  height: 100%;
+  min-height: 0;
+}
+.issue-table {
+  width: 100%;
+  table-layout: fixed;
+  margin-bottom: 0;
+}
+.issue-table th,
+.issue-table td {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  padding: 6px 8px;
+}
+/* Issue table : natural height + cap max (scroll muncul kalau kebanyakan) */
+.issue-scroll {
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: 230px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+/* Instruction : isi sisa ruang (detail isi di file .vue masing2) */
+.issue-instruction {
+  flex: 1 1 0;
+  min-height: 120px;
+  margin-top: 10px;
+  border-top: 1px dashed var(--uki-brand-hairline, rgba(185, 77, 31, 0.3));
+  padding-top: 8px;
+}
+
+/* --- SERVICE / PARTS --- */
+.row-down-service,
+.row-down-parts {
+  min-height: 0;
+}
+.row-down-service .area-box {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px 14px;
+  box-sizing: border-box;
+}
+.row-down-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.row-down-parts .area-box {
+  position: static;
+  height: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px 14px;
+  box-sizing: border-box;
+}
+.customer-order-part-box {
+  flex: 0 0 25%;
+  min-height: 0;
+}
+.customer-part-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.customer-part-table {
+  width: 100%;
+  margin-bottom: 0;
+}
+.customer-part-table th,
+.customer-part-table td {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  padding: 4px 6px;
+  font-size: 14px;
+}
+.customer-part-table thead th {
+  position: sticky;
+  top: 0;
+}
+.parts-info-box {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.service-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.service-table {
+  width: 100%;
+  margin-bottom: 0;
+}
+.service-table th,
+.service-table td {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.service-table thead th {
+  position: sticky;
+  top: 0;
+}
+.parts-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.parts-table {
+  width: 100%;
+  margin-bottom: 0;
+}
+.parts-table th,
+.parts-table td {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.parts-table thead th {
+  position: sticky;
+  top: 0;
+}
+
+/* =============================================================
+   5. FOOTER SERVICE & PARTS (tetap di bawah, tidak ikut scroll)
+   ============================================================= */
+.service-footer,
+.parts-footer {
+  flex: 0 0 auto;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--uki-brand-hairline, rgba(185, 77, 31, 0.3));
+  box-sizing: border-box;
+}
+.service-footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.service-footer-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.service-footer-left .fa {
+  font-size: 16px;
+}
+.service-footer-left strong {
+  font-size: 10px;
+  margin-left: 4px;
+}
+.service-footer-right {
+  text-align: right;
+}
+.service-total {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.service-footer-right .text-success {
+  white-space: nowrap;
+}
+.parts-footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.parts-footer-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.parts-footer-left .fa {
+  font-size: 16px;
+}
+.parts-footer-left strong {
+  font-size: 10px;
+  margin-left: 4px;
+}
+.parts-footer-right {
+  text-align: right;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.parts-footer-right strong {
+  margin-left: 4px;
+}
+
+/* =============================================================
+   6. WRAPPER KANAN + AREA CALCULATION
+   ============================================================= */
+.row-down-right {
+  width: 80%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.row-down-right-top {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  box-sizing: border-box;
+  gap: 12px;
+}
+.row-down-calc {
+  flex: 0 0 auto;
+  min-height: 8%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.calc-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.calc-block {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 12px;
+}
+.calc-row-label {
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: right;
+}
+.calc-row-value {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+}
+.calc-disc {
+  margin-top: 2px;
+  font-size: 12px;
+}
+.calc-disc .text-success {
+  white-space: nowrap;
+}
+
+/* =============================================================
+   7. LAYAR KECIL : kolom di-stack ke bawah
+   ============================================================= */
+@media (max-width: 992px) {
+  .wo-vehicle-pic { width: 100%; padding: 0 0 12px 0; }
+  .wo-info { width: 100%; padding: 0; }
+  .info-1, .info-2, .info-3,
+  .info-4, .info-5 { width: 100%; padding: 0 0 12px 0; }
+  .wo-info-row-up,
+  .wo-info-row-down {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  .wo-row-down {
+    display: block;
+  }
+  .row-down-col {
+    width: 100%;
+    padding-bottom: 12px;
+  }
+  .row-down-issue .area-box { height: auto; }
+  .row-down-service .area-box,
+  .row-down-parts .area-box {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+  .service-scroll {
+    max-height: 420px;
+  }
+  .parts-scroll {
+    max-height: 420px;
+  }
+  .row-down-right {
+    width: 100%;
+    display: block;
+  }
+  .row-down-right-top {
+    display: block;
+  }
+  .row-down-service,
+  .row-down-parts {
+    width: 100%;
+  }
+  .row-down-calc {
+    height: auto;
+  }
+}
+
+/* =============================================================
+   8. SKIN HALAMAN WORK ORDER
+   -------------------------------------------------------------
+   Dipindah dari <style scoped> components/work_order/view2.vue.
+
+   SEMUA rule di bawah HANYA berlaku untuk halaman yang elemen
+   root-nya ber-class "view-wo-2" (view WO + form WO / sa2.vue).
+   Halaman ESTIMATION (.view-estimation-2) TIDAK ikut terpengaruh.
+
+   Catatan: ini file .scss murni, jadi ::v-deep tidak dipakai lagi;
+   selector ditulis langsung sebagai descendant biasa.
+   ============================================================= */
+
+.view-wo-2 {
+  --wo-switch-pad: 1.9rem;      /* <<< dari 2.25rem : makin kecil = makin rapat ke kiri */
+  --wo-switch-w: 1.75rem;       /* lebar track switch (default bootstrap 1.75rem) */
+}
+/* 1. INPUT checkbox asli : kembalikan ke absolute
+      (rule global "input[type=checkbox]" di _custom.scss membuatnya ikut makan ruang
+       -> ini penyebab jarak kiri terasa lebih lebar) */
+.view-wo-2 .custom-control.custom-switch > .custom-control-input {
+  position: absolute;
+  left: 0;
+  width: 1rem;
+  height: 1.25rem;
+  margin: 0;
+  display: block;
+  opacity: 0;
+}
+
+/* 2. PADDING .custom-switch : inilah nilai 2.25rem yang diperkecil */
+.view-wo-2 .custom-control.custom-switch {
+  padding-left: var(--wo-switch-pad, 1.9rem);
+}
+
+/* 3. TRACK switch : digeser mengikuti padding supaya tetap menempel di tepi kiri cell */
+.view-wo-2 .custom-control.custom-switch .custom-control-label::before {
+  left: calc(-1 * var(--wo-switch-pad, 1.9rem));
+  width: var(--wo-switch-w, 1.75rem);
+}
+
+/* 4. KNOB/bulatan switch : ikut menyesuaikan posisi track */
+.view-wo-2 .custom-control.custom-switch .custom-control-label::after {
+  left: calc(-1 * var(--wo-switch-pad, 1.9rem) + 2px);
+}
+
+/* =============================================================
+   BAGIAN 8 : SKIN HALAMAN WORK ORDER
+   Diambil dari <style scoped> components/work_order/view2.vue.
+   Semua rule dibungkus .view-wo-2 supaya halaman estimation
+   (.view-estimation-2) TIDAK ikut terpengaruh.
+   ============================================================= */
+
+.view-wo-2 {
+  /* Lebar kolom SERVICE / PARTS khusus view (50% : 50%) */
+  @media (min-width: 993px) {
+    .row-down-service { width: 40%; }
+    .row-down-parts   { width: 60%; }
+  }
+
+  /* Instruction (view) : teks isi sisa ruang + bisa scroll sendiri */
+  .issue-instruction {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .issue-instr-text {
+    flex: 1 1 0;
+    min-height: 120px;
+    white-space: pre-wrap;      /* newline dari Enter DIPERTAHANKAN */
+    word-break: break-word;
+    overflow-wrap: break-word;
+    font-size: 16px;
+    line-height: 1.5;
+    min-width: 0;
+    overflow-y: auto;
+  }
+
+  /* ---------- Tambahan khusus WORK ORDER (phase 1) ---------- */
+
+  /* teks kecil abu-abu (kode/other name/other information) */
+  .wo-muted-small {
+    font-size: 11px;
+    color: #888;
+    line-height: 1.35;
+  }
+
+  /* badge Return Number di info-3 kiri */
+  .info-3-return {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* rating bintang di info-3 kanan */
+  .wo-rating {
+    margin-top: 2px;
+    line-height: 1;
+  }
+
+  /* tombol aksi di kolom Action tabel service */
+  .wo-row-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .wo-row-actions .btn {
+    margin: 0;
+  }
+
+  /* baris "Note to Customer" di tabel service */
+  .wo-advice-row td {
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.35);
+
+    /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+    --wo-advice-icon-size: 18px;          /* ukuran icon sticky_notes.png */
+    --wo-advice-icon-shift: -0.32em;      /* geser turun icon biar sejajar teks */
+    --wo-advice-icon-gap: 2px;            /* jarak icon ke teks advice */
+  }
+
+  /* icon sticky_notes.png : PENGGANTI tulisan "Note to Customer" */
+  .wo-advice-icon {
+    width: var(--wo-advice-icon-size, 18px);
+    height: var(--wo-advice-icon-size, 18px);
+    object-fit: contain;                     /* gambar tidak gepeng */
+    display: inline-block;                   /* <td> bukan flex -> pakai inline-block */
+    vertical-align: var(--wo-advice-icon-shift, -0.32em);   /* sejajar dengan teks */
+    margin-right: var(--wo-advice-icon-gap, 2px);
+  }
+
+  /* cell part : thumbnail + info */
+  .wo-part-cell {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+  }
+  .wo-part-info {
+    min-width: 0;
+    word-break: break-word;
+  }
+  .part-thumb {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.6);
+    flex: 0 0 auto;
+  }
+
+  /* cell cust. approve : tombol delete + switch/badge */
+  .wo-approve-cell {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .wo-approve-cell .btn {
+    margin: 0;
+  }
+
+  /* =============================================================
+     USED PART IMAGE (menggantikan "Est. Cost" di parts-footer)
+     ============================================================= */
+  .parts-footer .wo-used-part {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+
+    /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+    --wo-used-icon-size: 16px;    /* ukuran icon folder.png */
+  }
+  .wo-used-icon {
+    width: var(--wo-used-icon-size, 16px);
+    height: var(--wo-used-icon-size, 16px);
+    object-fit: contain;
+    display: block;
+    flex: 0 0 auto;
+  }
+  .wo-used-label {
+    font-weight: 500;
+  }
+  .wo-used-input {
+    font-size: 10px;
+    font-weight: 500;
+    max-width: 170px;
+    min-width: 0;
+  }
+  .wo-used-link {
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+  .wo-used-empty {
+    font-weight: 500;
+  }
+
+  /* =============================================================
+     SERVICE FOOTER : icon Est. Time (hourglass.png)
+     (menggantikan fa fa-hourglass-half)
+     ============================================================= */
+  /* variabel ditaruh di parent (.service-footer-left) supaya gampang di-adjust */
+  .service-footer-left {
+    --wo-est-time-icon-size: 16px;   /* ukuran icon hourglass.png */
+  }
+  .service-footer-left .wo-est-time-icon {
+    width: var(--wo-est-time-icon-size, 16px);
+    height: var(--wo-est-time-icon-size, 16px);
+    object-fit: contain;             /* gambar tidak gepeng */
+    display: block;
+    flex: 0 0 auto;
+  }
+
+  /* =============================================================
+     CALCULATION : blok KIRI (Estimation Complete + Est. Cost)
+     -------------------------------------------------------------
+     .calc-inner (Grand Total) tetap di KANAN.
+     .row-down-calc aslinya justify-content: flex-end (di _wo-layout.scss),
+     di-override di sini (scoped) supaya blok kiri nempel KIRI dan
+     Grand Total nempel KANAN. File scss bersama TIDAK diubah.
+     ============================================================= */
+  .row-down-calc {
+    justify-content: space-between;   /* <<< kiri: calc-left | kanan: calc-inner */
+    gap: 12px;
+  }
+  .calc-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+
+    /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+    --wo-calc-left-icon-size: 16px;   /* ukuran icon finish_flag.png */
+    --wo-calc-left-font: 12px;        /* ukuran teks label & nilai */
+  }
+  .calc-left-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: var(--wo-calc-left-font, 12px);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .calc-left-icon {
+    width: var(--wo-calc-left-icon-size, 16px);
+    height: var(--wo-calc-left-icon-size, 16px);
+    object-fit: contain;
+    display: block;
+    flex: 0 0 auto;
+  }
+  /* icon fa (money) disamakan lebarnya dengan icon gambar supaya teks sejajar */
+  .calc-left-icon-fa {
+    font-size: var(--wo-calc-left-icon-size, 16px);
+    line-height: 1;
+    width: var(--wo-calc-left-icon-size, 16px);
+    text-align: center;
+    flex: 0 0 auto;
+  }
+  .calc-left-label {
+    font-weight: 600;
+  }
+  .calc-left-value {
+    font-weight: 700;
+  }
+
+  /* layar kecil : kalau tidak muat, blok kiri & Grand Total turun baris */
+  @media (max-width: 992px) {
+    .row-down-calc {
+      flex-wrap: wrap;
+      row-gap: 6px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+  }
+
+  /* =============================================================
+     STOORING INFORMATION (berada di dalam kolom service)
+     ============================================================= */
+
+  /* Kolom service sekarang berisi 2 box (Stooring + Service) -> pakai pola flex
+     seperti kolom PARTS. Override ini menimpa aturan global
+     ".row-down-service .area-box { position: absolute; ... }" di _wo-layout.scss
+     HANYA untuk halaman WO ini (file scss bersama tidak diubah). */
+  .row-down-service {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+  .row-down-service .area-box {
+    position: static;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 12px 14px;
+    box-sizing: border-box;
+  }
+  /* tinggi Stooring disamakan dulu dengan Customer Order Part (25%) */
+  /* tinggi Stooring (silakan adjust) + variabel yang gampang diubah */
+  .stooring-info-box {
+    flex: 0 0 25%;                 /* tinggi box — samakan dengan Customer Order Part */
+    min-height: 150px;             /* biar isi tidak terpotong (box overflow = hidden) */
+    min-height: 0;
+    justify-content: flex-start;   /* judul di atas, isi menyusul */
+    gap: 8px;
+
+    /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+    --wo-st-track-gap: 18px;       /* jarak progress bar dari sisi KIRI & KANAN box */
+    --wo-st-progress: 100%;         /* panjang isi progress bar */
+    --wo-st-bar-height: 6px;       /* tebal bar */
+  }
+  .service-info-box {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  /* ---------- stooring : baris atas (jarak tempuh) ---------- */
+  .wo-st-top {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+  }
+  .wo-st-distance {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* TRACK : titik awal + progress bar + titik akhir */
+  .wo-st-track {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding: 0 var(--wo-st-track-gap, 14px);   /* <<< jarak kiri & kanan */
+    box-sizing: border-box;
+    gap: 6px;
+  }
+  /* TITIK AWAL : lingkaran bulat penuh */
+  .wo-st-node {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--uki-brand, rgba(185, 77, 31, 0.8));
+    box-shadow: 0 0 0 4px rgba(185, 77, 31, 0.15);
+    flex: 0 0 auto;
+  }
+  /* BAR : track abu + isi bergradasi (modern) */
+  .wo-st-bar {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--wo-st-bar-height, 6px);
+    border-radius: 999px;
+    background: var(--uki-brand-weak, rgba(185, 77, 31, 0.15));
+    overflow: hidden;
+  }
+  .wo-st-bar-fill {
+    height: 100%;
+    width: var(--wo-st-progress, 55%);
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--uki-brand-hairline, rgba(185, 77, 31, 0.45)) 0%,
+      var(--uki-brand, rgba(185, 77, 31, 0.8)) 100%
+    );
+  }
+  /* TITIK AKHIR : icon map marker (warna danger dari class .text-danger global) */
+  .wo-st-pin {
+    font-size: 18px;
+    line-height: 1;
+    flex: 0 0 auto;
+    cursor: pointer;          /* pin bisa diklik -> buka maps */
+  }
+  .wo-st-pin.is-empty {
+    color: #c0c0c0 !important; /* belum ada link maps */
+    cursor: not-allowed;
+  }
+
+  /* KETERANGAN DI BAWAH BAR : kiri jam berangkat, kanan lokasi (boleh wrap) */
+  .wo-st-labels {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 var(--wo-st-track-gap, 14px);   /* sejajar dengan track */
+    box-sizing: border-box;
+  }
+  .wo-st-label-time {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .wo-st-label-loc {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 65%;
+    text-align: right;
+    white-space: normal;            /* <<< boleh turun baris */
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  /* ---------- stooring : baris bawah (visit by + stooring est.) ---------- */
+  .wo-st-bottom {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin-top: auto;               /* nempel ke bawah box kalau masih ada ruang */
+  }
+  .wo-st-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  .wo-st-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+    flex: 0 0 auto;
+  }
+  .wo-st-icon img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    display: block;
+  }
+  .wo-st-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .wo-st-title {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 400;
+  }
+  .wo-st-value {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---------- STOORING EST. : identik dengan "Est. Cost" ---------- */
+  /* (lihat class parts-footer-left di _wo-layout.scss: icon 16px, teks 10px,
+      weight 500, warna text-muted, nilai pakai <strong> 10px) */
+  .wo-st-cost {
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+
+  /* ---------- switch On Loc di tabel service ---------- */
+  .wo-onloc {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .wo-onloc-label {
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* =============================================================
+     WARRANTY INFORMATION (posisi & ukuran sama dengan Stooring)
+     ============================================================= */
+  .warranty-info-box {
+    flex: 0 0 25%;                 /* tinggi box — samakan dengan Stooring / Customer Order Part */
+    min-height: 0;                 /* biar isi tidak terpotong (box overflow = hidden) */
+    justify-content: flex-start;   /* judul di atas, isi menyusul */
+    gap: 0px;
+
+    /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+    --wo-wr-track-gap: 14px;       /* jarak progress bar dari sisi KIRI & KANAN box */
+    --wo-wr-bar-height: 6px;       /* tebal bar (silakan naikkan kalau kurang) */
+    --wo-wr-dot-size: 18px;        /* ukuran lingkaran checkpoint */
+
+    /* --- jarak-jarak di area keterangan (bisa di-adjust) --- */
+    --wo-wr-label-gap: 2px;        /* jarak titik checkpoint ke tulisan */
+    --wo-wr-label-min-height: 14px;/* tinggi area tulisan : 14px = 1 baris, 27px = 2 baris */
+    --wo-wr-file-gap: 2px;         /* jarak tulisan ke icon file.png (boleh NEGATIF) */
+
+    /* --- kotak icon file.png & kotak Upload DPC (silakan adjust) --- */
+    --wo-wr-file-icon-size: 16px;    /* ukuran icon file.png di dalam kotaknya */
+    --wo-wr-file-box-pad: 4px;       /* tebal kotak icon file.png */
+    --wo-wr-upload-icon-size: 16px;  /* ukuran icon clip.png */
+    --wo-wr-upload-box-pad: 6px;     /* tebal kotak Upload DPC */
+  }
+
+  /* ---------- warranty : baris atas (approval + bar + checkpoint + label) ---------- */
+  .wo-wr-top {
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--wo-wr-track-gap, 18px);   /* <<< jarak kiri & kanan */
+    box-sizing: border-box;
+    min-height: 0;
+  }
+
+  /* keterangan approval : kiri label, kanan persen */
+  .wo-wr-approval {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .wo-wr-approval-label {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .wo-wr-approval-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: rgb(51, 94, 46);        /* hijau tua, sama nuansa dengan battery-bar-label */
+  }
+
+  /* BAR : track abu + isi bergradasi hijau */
+  .wo-wr-bar {
+    height: var(--wo-wr-bar-height, 6px);
+    border-radius: 999px;
+    background: #e0e0e0;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+  .wo-wr-bar-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    transition: width 0.6s cubic-bezier(.4, 0, .2, 1);
+  }
+
+  /* CHECKPOINT : 5 titik, ditarik ke atas supaya center-nya pas di tengah bar */
+  .wo-wr-dots {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    z-index: 1;
+    margin-top: calc(-1 * (var(--wo-wr-bar-height, 6px) / 2 + var(--wo-wr-dot-size, 18px) / 2));
+  }
+  .wo-wr-dot-col {
+    flex: 1 1 20%;                 /* 5 kolom sama besar -> dot ada di 10/30/50/70/90% */
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wo-wr-dot {
+    width: var(--wo-wr-dot-size, 18px);
+    height: var(--wo-wr-dot-size, 18px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--wo-wr-dot-size, 18px) * 0.55);
+    line-height: 1;
+    background: #e0e0e0;           /* belum ada file -> muted */
+    color: #a8a8a8;
+    box-shadow: 0 0 0 3px #ffffff, 0 2px 4px rgba(31, 38, 135, 0.10);
+    transition: background 0.3s, color 0.3s, transform 0.3s;
+  }
+  .wo-wr-dot.is-done {
+    background: linear-gradient(135deg, #006400 0%, #32cd32 100%);   /* sudah ada file -> hijau */
+    color: #ffffff;
+  }
+
+  /* KETERANGAN di bawah checkpoint */
+  .wo-wr-labels {
+    display: flex;
+    flex-direction: row;
+    margin-top: var(--wo-wr-label-gap, 2px);   /* <<< jarak titik ke tulisan */
+  }
+  .wo-wr-label-col {
+    flex: 1 1 20%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;                                    /* jarak tulisan <-> icon pindah ke --wo-wr-file-gap */
+    text-align: center;
+  }
+  .wo-wr-label-text {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #a0a0a0;                                   /* belum ada file -> muted */
+    min-height: var(--wo-wr-label-min-height, 14px);   /* tinggi area tulisan (adjustable) */
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  .wo-wr-label-text.is-done {
+    color: rgb(51, 94, 46);
+  }
+  /* icon file.png : sekarang dibungkus kotak (gaya sama seperti .wo-odo-history) */
+  .wo-wr-file-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    margin-top: var(--wo-wr-file-gap, 2px);         /* jarak tulisan ke kotak icon */
+    padding: var(--wo-wr-file-box-pad, 4px);        /* tebal kotak (adjustable) */
+    border: none;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.55);          /* sama seperti .wo-odo-history */
+    box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .wo-wr-file-link:hover {
+    background: rgba(192, 192, 192, 0.55);
+    transform: translateY(-2px);
+  }
+  .wo-wr-file-icon {
+    width: var(--wo-wr-file-icon-size, 16px);
+    height: var(--wo-wr-file-icon-size, 16px);
+    object-fit: contain;
+    display: block;
+  }
+
+  /* ---------- warranty : baris bawah (Main Operation + OFP) ---------- */
+  .wo-wr-bottom {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin-top: auto;              /* nempel ke bawah box kalau masih ada ruang */
+  }
+  .wo-wr-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 0;                   /* <<< dari 1 1 50% : biar kotak Upload DPC pas di tengah */
+  }
+  .wo-wr-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+  .wo-wr-icon img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    display: block;
+  }
+  .wo-wr-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .wo-wr-title {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 400;
+  }
+  .wo-wr-value {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---------- warranty : kotak Upload DPC (tengah, gaya seperti .wo-odo-history) ---------- */
+  .wo-wr-upload {
+    flex: 0 0 auto;                     /* tetap di tengah, tidak ikut melar */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    margin: 0;
+    padding: var(--wo-wr-upload-box-pad, 6px);   /* tebal kotak (adjustable) */
+    border: none;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.55);       /* sama seperti .wo-odo-history */
+    box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+    cursor: pointer;
+    text-align: center;
+    user-select: none;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .wo-wr-upload:hover {
+    background: rgba(192, 192, 192, 0.55);
+    transform: translateY(-2px);
+  }
+  .wo-wr-upload-icon {
+    width: var(--wo-wr-upload-icon-size, 22px);
+    height: var(--wo-wr-upload-icon-size, 22px);
+    object-fit: contain;
+    display: block;
+  }
+  .wo-wr-upload-text {
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    color: #555555;
+  }
+
+  /* input file ASLI disembunyikan : klik kotak tetap membuka file picker */
+  .wo-wr-upload-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    border: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* =============================================================
+     WO ROW MID : FOREMAN'S REQUEST (kiri) | MECHANICS (kanan)
+     ============================================================= */
+  .wo-row-mid {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    margin-top: 12px;
+    gap: 12px;
+    box-sizing: border-box;
+
+    /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+    --wo-mid-left-width: 58%;       /* proporsi kolom kiri (mis. 60% untuk lebih lebar) */
+    --wo-mid-right-width: 42%;      /* proporsi kolom kanan */
+    --wo-mid-min-height: 150px;     /* tinggi minimum kotak (saat isinya cuma 1-2 baris) */
+    --wo-mid-max-height: 500px;     /* batas tinggi maksimum -> lebih dari ini, tabel scroll */
+  }
+  .wo-mid-col {
+    min-width: 0;
+    box-sizing: border-box;
+    /* kolom dijadikan flex container (arah kolom) supaya KOTAK di dalamnya bisa
+       mengisi penuh tinggi kolom. Kolom ini sendiri sudah otomatis di-stretch
+       oleh "align-items: stretch" di .wo-row-mid -> tingginya = kolom tertinggi.
+       Hasilnya: kotak yang pendek ikut tinggi kotak yang tinggi. */
+    display: flex;
+    flex-direction: column;
+  }
+  .wo-mid-left  { flex: 1 1 var(--wo-mid-left-width, 50%); }
+  .wo-mid-right { flex: 1 1 var(--wo-mid-right-width, 50%); }
+
+  /* kotak : menimpa tinggi .area-box global (height:100%) supaya tinggi bisa diatur */
+  /* kotak : tinggi MENGIKUTI ISI (height: auto) dan dibatasi max-height.
+     Kalau isi tabel melebihi max-height -> area tabel (.wo-mid-scroll) yang scroll.
+     (menimpa .area-box global yang height:100%) */
+  .wo-row-mid .wo-mid-box {
+    flex: 1 1 auto;                                        /* <<< BARU : kotak pendek ikut tinggi kotak tertinggi */
+    height: auto;                                          /* tinggi tetap mengikuti isi */
+    min-height: var(--wo-mid-min-height, 150px);
+    max-height: var(--wo-mid-max-height, 480px);           /* batas maksimum tetap di sini */
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  /* header kotak : judul + tombol Request */
+  .wo-mid-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+    margin-bottom: 8px;
+  }
+  .wo-mid-head .area-title {
+    margin: 0;
+    padding-bottom: 0;
+  }
+  .wo-mid-head .btn {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  /* area tabel : tinggi NATURAL (ikut isi). Boleh menyusut hanya kalau kotak
+     sudah kena max-height -> di saat itu scroll muncul.
+     Catatan: jangan pakai flex: 1 1 0 di sini, karena pada parent height:auto
+     flex-basis 0 membuat tinggi naturalnya hilang (kotak jadi selalu setinggi max). */
+  .wo-mid-scroll {
+    flex: 1 1 auto;     /* area tabel ikut mengisi tinggi kotak (bukan flex: 1 1 0) */
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .wo-mid-table {
+    width: 100%;
+    table-layout: fixed;            /* biar badge status tidak menabrak kolom sebelah */
+    margin-bottom: 0;
+  }
+  .wo-mid-table th,
+  .wo-mid-table td {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    padding: 6px 8px;
+  }
+  .wo-mid-table thead th {
+    position: sticky;
+    top: 0;
+  }
+  /* gambar request dibatasi ukurannya */
+  .wo-mid-img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+  }
+  /* tombol aksi di kolom terakhir */
+  .wo-mid-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .wo-mid-actions .btn {
+    margin: 0;
+  }
+
+  /* ---------- layar kecil : kolom di-stack ke bawah ---------- */
+  @media (max-width: 992px) {
+    .wo-row-mid {
+      display: block;
+    }
+    .wo-mid-col {
+      width: 100%;
+      padding-bottom: 12px;
+    }
+    .wo-row-mid .wo-mid-box {
+      height: auto;
+      max-height: var(--wo-mid-max-height, 480px);   /* sama seperti desktop */
+    }
+    .wo-mid-scroll {
+      max-height: none;      /* batas tinggi sudah ditangani max-height kotak */
+    }
+  }
+
+  /* =============================================================
+     MECHANICS : dikelompokkan per mekanik (1 baris tabel = 1 mekanik)
+     ============================================================= */
+  .wo-mec-table {
+    /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+    --wo-mec-avatar-size: 90px;             /* diameter foto mekanik */
+    --wo-mec-pin-size: 28px;                /* ukuran icon gear.png & vehicle_check.png */
+    --wo-mec-bar-height: 6px;               /* tebal bar progress */
+    --wo-mec-services-max-height: 190px;    /* batas tinggi daftar service per mekanik -> lebih dari ini scroll */
+    --wo-mec-track-gap: 16px;               /* jarak track (time + bar + stall) dari sisi KIRI & KANAN kartu */
+    --wo-mec-foot-pad: 0px;                 /* <<< BARU : geser tombol mechanic dari tepi kiri/kanan */
+    --wo-mec-stall-max-width: 90%;          /* <<< BARU : lebar maksimum nama stall */
+  }
+  .wo-mec-table th,
+  .wo-mec-table td {
+    vertical-align: top;        /* isi service tumbuh ke bawah, bukan ke tengah */
+  }
+
+  /* ---------- KOLOM 1 : foto + nama mekanik ---------- */
+  .wo-mec-table td.wo-mec-td-profile {
+    vertical-align: middle;    /* <<< center VERTIKAL di dalam cell */
+    text-align: center;        /* <<< center HORIZONTAL */
+    padding: 10px 8px;
+  }
+  .wo-mec-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;       /* center horizontal anak-anaknya */
+    justify-content: center;   /* center vertikal kalau container lebih tinggi */
+    gap: 6px;
+    text-align: center;
+    margin: 0 auto;            /* jaga-jaga kalau lebarnya dibatasi suatu saat */
+  }
+  .wo-mec-avatar img {
+    width: var(--wo-mec-avatar-size, 70px);
+    height: var(--wo-mec-avatar-size, 70px);
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: rgba(255, 255, 255, 0.6);
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.15);
+  }
+  .wo-mec-profile-info {
+    min-width: 0;
+  }
+  .wo-mec-name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  .wo-mec-nik {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: #888;
+  }
+
+  /* ---------- KOLOM 2 : daftar service milik mekanik tsb ---------- */
+  .wo-mec-td-service {
+    padding: 10px 8px;
+  }
+  /* scroll per mekanik : kalau service-nya banyak */
+  .wo-mec-services {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: var(--wo-mec-services-max-height, 190px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  /* kartu 1 service */
+  .wo-mec-service {
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.06);
+    box-sizing: border-box;
+  }
+  .wo-mec-svc-top {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+  }
+  .wo-mec-svc-info {
+    min-width: 0;
+  }
+  .wo-mec-svc-name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  .wo-mec-svc-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex: 0 0 auto;
+  }
+  .wo-mec-time {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-align: center;
+    color: #666666;          /* silakan hapus kalau mau tetap warna teks utama */
+  }
+
+  /* wrapper vertikal : time_display (atas) - progress bar - stall (bawah) */
+  .wo-mec-track-wrap {
+    display: flex;
+    flex-direction: column;
+    margin-top: 6px;
+    padding: 0 var(--wo-mec-track-gap, 10px);   /* <<< jarak kiri & kanan (adjustable) */
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  /* time_display : tepat di tengah ATAS bar */
+  .wo-mec-time-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .wo-mec-track {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .wo-mec-pin {
+    width: var(--wo-mec-pin-size, 22px);
+    height: var(--wo-mec-pin-size, 22px);
+    object-fit: contain;
+    display: block;
+    flex: 0 0 auto;
+    cursor: help;               /* karena ada tooltip (title) Start / Finish */
+  }
+  .wo-mec-bar {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--wo-mec-bar-height, 6px);
+    border-radius: 999px;
+    background: rgba(185, 77, 31, 0.15);
+    overflow: hidden;
+  }
+  .wo-mec-bar-fill {
+    height: 100%;
+    width: 0;                   /* default : belum jalan */
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--uki-brand-hairline, rgba(185, 77, 31, 0.45)) 0%,
+      var(--uki-brand, rgba(185, 77, 31, 0.8)) 100%
+    );
+    transition: width 0.4s ease;
+  }
+  /* panjang isi bar mengikuti status assignment (silakan adjust) */
+  .wo-mec-service.is-on_progress .wo-mec-bar-fill,
+  .wo-mec-service.is-pause_progress .wo-mec-bar-fill {
+    width: 50%;
+  }
+  .wo-mec-service.is-finish .wo-mec-bar-fill,
+  .wo-mec-service.is-done .wo-mec-bar-fill {
+    width: 100%;
+    background: linear-gradient(90deg, #2a873f 0%, #19ab3b 100%);
+  }
+
+  /* stall : icon lift.png + nama stall */
+  /* BARIS BAWAH track : slot KIRI (tombol bawah gears) - stall (tengah) - slot KANAN (tombol bawah vehicle_check).
+     Ketiganya satu baris alias sejajar. */
+  .wo-mec-stall-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    min-width: 0;
+    gap: 6px;                       /* jarak antar slot */
+    /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+    --wo-mec-foot-pad: 0px;         /* geser tombol menjauh/mendekati tepi icon pin */
+  }
+  /* slot KIRI & KANAN : ikut melebar sama besar supaya stall tetap center,
+     dan tetap punya lebar minimum selebar icon pin */
+  .wo-mec-foot-left,
+  .wo-mec-foot-right {
+    flex: 1 1 0;
+    min-width: var(--wo-mec-pin-size, 28px);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
+  .wo-mec-foot-left {
+    justify-content: flex-start;                   /* nempel kiri = bawah icon gears.png   */
+    padding-left: var(--wo-mec-foot-pad, 0px);
+  }
+  .wo-mec-foot-right {
+    justify-content: flex-end;                     /* nempel kanan = bawah icon vehicle_check.png */
+    padding-right: var(--wo-mec-foot-pad, 0px);
+  }
+  /* tombol ikut tinggi baris & tidak melar */
+  .wo-mec-foot-left .btn,
+  .wo-mec-foot-right .btn {
+    margin: 0;
+    flex: 0 0 auto;
+  }
+
+  .wo-mec-stall {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    justify-content: center;
+    max-width: var(--wo-mec-stall-max-width, 90%);   /* default tetap 90% (tidak berubah) */
+  }
+  .wo-mec-stall-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    display: block;
+  }
+  .wo-mec-stall-name {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* tombol aksi */
+  .wo-mec-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .wo-mec-actions .btn {
+    margin: 0;
+  }
+
+  /* mekanik lain (saat role = mechanic) : ikut redup seperti baris .disable lama */
+  .wo-mec-table tr.disable .wo-mec-service {
+    background: rgba(255, 255, 255, 0.25);
+    box-shadow: none;
+  }
+  .wo-mec-table tr.disable .wo-mec-name {
+    color: #606060;
+  }
+
+  /* =============================================================
+     STATUS ROW (paling atas, di atas wo-row-up)
+     -------------------------------------------------------------
+     BARIS 1 : spinner + status | progress bar (persen di tengah ATAS bar)
+     BARIS 2 : foto SA & Foreman (kiri) | Payment + chevron (kanan, sebaris)
+     ============================================================= */
+  .status-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wo-status-gap, 12px);
+    padding: var(--wo-status-pad, 12px 16px);
+    margin-bottom: 12px;
+    height: auto;                       /* menimpa .area-box { height: 100% } */
+    box-sizing: border-box;
+
+    /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+    --wo-status-gap: 12px;              /* jarak antar blok & antar baris */
+    --wo-status-spinner-size: 48px;     /* diameter spinner (loading.png) */
+    --wo-status-spinner-speed: 2s;      /* kecepatan putar spinner (makin kecil = makin cepat) */
+    /* --- indikator status : spinner CSS & icon --- */
+    --wo-status-spinner-thickness: 6px;   /* tebal cincin spinner (samakan dgn loading.png) */
+    --wo-status-spinner-track: rgba(185, 77, 31, 0.18);   /* warna cincin dasar  (samakan dgn loading.png) */
+    --wo-status-spinner-head: rgba(185, 77, 31, 0.8);     /* warna cincin berputar (samakan dgn loading.png) */
+    --wo-status-bar-height: 12px;        /* tebal progress bar */
+    --wo-status-bar-fill: linear-gradient(90deg, #006400 0%, #32cd32 50%, #a8ff78 100%); /* <<< BARU : warna isi bar (hijau, selaras battery-bar) */
+    --wo-status-dot-size: 14px;         /* diameter titik Pending & Close */
+    --wo-status-dot-gap: 10px;          /* jarak titik ke bar (biar terlihat terpisah) */
+    --wo-status-mark-1: 75%;            /* posisi garis vertical "Checking By Foreman" */
+    --wo-status-mark-2: 87.5%;          /* posisi garis vertical "Checking By SA" */
+    --wo-status-mark-over: 8px;         /* garis vertical lebih tinggi dari bar */
+    --wo-status-avatar-size: 42px;      /* diameter foto Service Advisor & Foreman */
+    --wo-status-track-gap: 18px;        /* jarak kiri/kanan area progress */
+    --wo-status-bar-min-width: 130px;   /* lebar minimum bar (biar tidak gepeng) */
+    --wo-status-percent-size: 26px;     /* ukuran tulisan persen */
+    --wo-status-user-width: 100px;       /* lebar tiap blok user (SA / Foreman) */
+    --wo-status-note-color: var(--uki-brand);                   /* warna teks note */
+    --wo-status-note-bg: transparent;    /* latar kotak note (transparent = tanpa kotak) */
+    --wo-status-note-border: transparent;  /* garis kotak note (transparent = tanpa garis) */
+    --wo-status-note-radius: 10px;                     /* sudut kotak note */
+    --wo-status-note-icon-size: 18px;                  /* ukuran icon post_it.png */
+    --wo-status-note-max-height: 60px;                 /* batas tinggi isi note -> lewat ini jadi scroll (none = tanpa batas) */
+  }
+
+  /* =============================================================
+     BARIS 1 : spinner + status (kiri) | progress bar (kanan)
+     ============================================================= */
+  .wo-status-row1 {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wo-status-gap, 12px);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  /* di >= 993px dipaksa satu baris */
+  @media (min-width: 993px) {
+    .wo-status-row1 {
+      flex-wrap: nowrap;
+    }
+  }
+  .wo-status-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  /* pembungkus : ukuran TETAP (sama untuk spinner & icon) supaya layout tidak bergeser */
+  .wo-status-indicator {
+    width: var(--wo-status-spinner-size, 48px);
+    height: var(--wo-status-spinner-size, 48px);
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* ICON status (caution / check_3 / times) : static, tidak berputar */
+  .wo-status-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  /* SPINNER CSS : teknik cincin sama seperti components/spinner.vue
+     (sebelumnya img loading.png diputar; sekarang murni CSS) */
+  .wo-status-spinner {
+    width: 100%;
+    height: 100%;
+    display: block;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: var(--wo-status-spinner-thickness, 6px) solid var(--wo-status-spinner-track, rgba(185, 77, 31, 0.18));
+    border-top-color: var(--wo-status-spinner-head, rgba(185, 77, 31, 0.8));
+    animation: wo-status-spin var(--wo-status-spinner-speed, 4.5s) linear infinite;
+  }
+  @keyframes wo-status-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  .wo-status-head-text {
+    min-width: 0;
+  }
+  .wo-status-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: #888;
+  }
+  .wo-status-value {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  /* alasan cancel (di bawah status) */
+  .wo-status-cancel {
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #d60000;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  /* ---------- NOTE TO CUSTOMER (muncul hanya kalau models.note ada) ---------- */
+  /* posisinya satu area dengan alasan cancel (di bawah baris 1) */
+  .wo-status-note {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    border: 1px solid var(--wo-status-note-border, rgba(226, 189, 5, 0.45));
+    border-radius: var(--wo-status-note-radius, 10px);
+    background: var(--wo-status-note-bg, rgba(255, 249, 219, 0.85));
+    color: var(--wo-status-note-color, #8a6d00);
+  }
+  /* icon note : sekarang gambar (post_it.png), bukan font-icon */
+  .wo-status-note-icon {
+    flex: 0 0 auto;
+    width: var(--wo-status-note-icon-size, 18px);
+    height: var(--wo-status-note-icon-size, 18px);
+    object-fit: contain;          /* gambar tidak gepeng walau rasio aslinya beda */
+    display: block;
+    margin-top: 1px;              /* sejajar dengan baris pertama teks note */
+  }
+  .wo-status-note-body {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    max-height: var(--wo-status-note-max-height, 60px);   /* isi panjang -> scroll, bukan mendorong layout */
+    overflow-y: auto;
+  }
+  .wo-status-note-value {
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 0;
+    /* white-space: pre-wrap;             newline dari textarea SA dipertahankan */
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  /* ---------- PROGRESS (kanan baris 1) ---------- */
+  .wo-status-progress {
+    flex: 1 1 320px;               /* mengisi sisa lebar baris 1 */
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* persen : tepat di tengah ATAS bar */
+  .wo-status-percent-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+  .wo-status-percent {
+    font-size: var(--wo-status-percent-size, 20px);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  /* track : titik Pending (terpisah) - bar - titik Close (terpisah) */
+  .wo-status-track {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--wo-status-dot-gap, 10px);
+    padding: 0 var(--wo-status-track-gap, 18px);
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .wo-status-point {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+  }
+  .wo-status-dot {
+    width: var(--wo-status-dot-size, 14px);
+    height: var(--wo-status-dot-size, 14px);
+    border-radius: 50%;
+    display: block;
+    flex: 0 0 auto;
+  }
+  /* titik Pending : selalu "aktif" (brand) */
+  .wo-status-dot-start {
+    background: linear-gradient(135deg, #006400 0%, #1e9c1e 100%);
+    box-shadow: 0 0 0 4px rgba(50, 205, 50, 0.2);
+  }
+  /* titik Close : abu -> hijau kalau WO sudah close */
+  .wo-status-dot-end {
+    background: #e0e0e0;
+    box-shadow: 0 0 0 4px rgba(224, 224, 224, 0.4);
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .wo-status-dot-end.is-done {
+    background: linear-gradient(135deg, #28b328 0%, #a8ff78 100%);
+    box-shadow: 0 0 0 4px rgba(50, 205, 50, 0.2);
+  }
+  .wo-status-point-label {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .wo-status-bar {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: var(--wo-status-bar-min-width, 160px);
+    height: var(--wo-status-bar-height, 8px);
+    border-radius: 6px;
+    background: rgba(185, 77, 31, 0.15);
+    box-sizing: border-box;
+  }
+  /* .wo-status-bar-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 6px;
+    background: linear-gradient(
+      90deg,
+      var(--uki-brand-hairline, rgba(185, 77, 31, 0.45)) 0%,
+      var(--uki-brand, rgba(185, 77, 31, 0.8)) 100%
+    );
+    transition: width 0.4s ease;
+  } */
+   .wo-status-bar-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 6px;
+    /* isi bar : hijau, identik dengan battery-bar dashboard.vue (arah horizontal) */
+    background: var(--wo-status-bar-fill, linear-gradient(90deg, #006400 0%, #32cd32 50%, #a8ff78 100%));
+    transition: width 0.4s ease;
+  }
+  /* garis vertical penanda status (checking by foreman & checking by sa) */
+  .wo-status-mark {
+    position: absolute;
+    top: calc(-1 * var(--wo-status-mark-over, 3px));
+    bottom: calc(-1 * var(--wo-status-mark-over, 3px));
+    width: 4px;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: rgba(96, 96, 96, 0.5);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    cursor: help;
+  }
+  .wo-status-mark-1 { left: var(--wo-status-mark-1, 75%); }
+  .wo-status-mark-2 { left: var(--wo-status-mark-2, 87.5%); }
+
+  /* ---------- KIRI : foto Service Advisor & Foreman ---------- */
+  .wo-status-users {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;                    /* <<< dari 12px : lebih rapat di baris tunggal */
+    flex: 0 0 auto;              /* lebar mengikuti isi, tidak melar */
+  }
+  .wo-status-user {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: var(--wo-status-user-width, 84px);   /* <<< bisa di-adjust */
+    text-align: center;
+  }
+  .wo-status-avatar img {
+    width: var(--wo-status-avatar-size, 52px);
+    height: var(--wo-status-avatar-size, 52px);
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: rgba(255, 255, 255, 0.6);
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.15);
+  }
+  .wo-status-user-role {
+    margin: 0;
+    font-size: 8px;
+    font-weight: 500;
+    color: #888;
+  }
+  .wo-status-user-name {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  /* ---------- PAYMENT + chevron (blok ke-4 di baris tunggal) ---------- */
+  .wo-status-pay-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;            /* payment + chevron sebaris */
+    gap: 8px;
+    flex: 0 0 auto;                 /* lebar mengikuti isi */
+    align-self: flex-end;           /* <<< BARU : nempel di DASAR wo-status-row1 */
+    /* catatan: sebelumnya align-self di sini dihapus, tapi waktu itu row1 masih
+       dipisah dari row2 sehingga posisinya "meloncat". Sekarang row1 sudah satu
+       baris penuh, jadi flex-end justru yang membuat Payment rapi di bawah. */
+  }
+  /* blok payment : info saja (tidak diklik) */
+  .wo-status-payment {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 0px 10px;
+    user-select: none;
+    margin-bottom: 6px;
+  }
+  .wo-status-pay-icon {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    display: block;
+    flex: 0 0 auto;
+  }
+  .wo-status-pay-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .wo-status-pay-title {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 400;
+  }
+  .wo-status-pay-value {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  /* chevron : tombol kecil TERPISAH, tapi sebaris dengan payment */
+  .wo-status-chevron {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin: 0;
+    flex: 0 0 auto;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+    color: #666666;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.2s, color 0.2s;
+  }
+  .wo-status-chevron:hover {
+    background: rgba(192, 192, 192, 0.55);
+    transform: translateY(-2px);
+  }
+  .wo-status-chevron.is-open {
+    color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  }
+
+  /* ---------- AREA DETAIL (checklist / part / complaint / mechanic) ---------- */
+  .wo-status-detail {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px dashed var(--uki-brand-hairline, rgba(185, 77, 31, 0.3));
+    box-sizing: border-box;
+  }
+  .wo-status-detail-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+  .wo-status-detail-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #888;
+  }
+  .wo-status-detail-value {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* ---------- layar kecil : blok menumpuk ke bawah ---------- */
+  @media (max-width: 992px) {
+    .wo-status-head,
+    .wo-status-progress,
+    .wo-status-users,
+    .wo-status-pay-group {
+      flex: 1 1 100%;                 /* tiap blok 1 baris penuh -> menumpuk ke bawah */
+      justify-content: flex-start;
+    }
+    .wo-status-users {
+      justify-content: flex-start;
+    }
+    .wo-status-bar {
+      min-width: 120px;
+    }
+    .wo-status-detail {
+      justify-content: flex-start;
+    }
+  }
+
+}

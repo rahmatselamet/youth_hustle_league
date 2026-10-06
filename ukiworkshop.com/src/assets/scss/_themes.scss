@@ -1,0 +1,107 @@
+:root {
+  --uki-brand: rgba(185, 77, 31, 0.8);
+  --uki-brand-deep: #b94d1f;
+  --uki-brand-solid: #bb3e08;
+  --uki-brand-darkest: #7a2601;
+  --uki-link: #a33000;
+  --uki-link-hover: #782502;
+  --uki-header-text: #502814;
+  --uki-focus: rgba(187, 62, 8, 0.7);
+  --uki-focus-ring: rgba(187,62,8,0.15);
+  --uki-focus-strong: rgba(187, 62, 8, 0.8);
+  --uki-shadow: rgba(31, 38, 135, 0.10);
+  --uki-border-soft: #b14c0e40;
+  --uki-border-table: #ad480e59;
+  --uki-brand-text: rgb(185, 77, 31);
+  --uki-brand-weak: rgba(185,77,31,0.18);
+  --uki-brand-tint: rgba(185, 77, 31, 0.12);
+  --uki-brand-hairline: rgba(185, 77, 31, 0.3);
+  --uki-brand-glass: rgba(185, 77, 31, 0.85);
+  --uki-on-brand: #ffe5d0;
+  --uki-brand-mid: #fbbf77;
+  /* ---- TABEL: token yang dikontrol pilihan user (data-table) ---- */
+  --uki-table-head: var(--uki-brand);
+  --uki-table-border: var(--uki-border-table);
+  --uki-table-head-strong: var(--uki-brand-deep);
+  --uki-table-border-strong: var(--uki-brand-deep);
+  /* ---- TEKS: token yang dikontrol pilihan user (data-text) ---- */
+  --uki-text-body: var(--uki-brand);
+  --uki-text-secondary: var(--uki-brand-deep);
+  --uki-text-accent: var(--uki-brand-solid);
+  --uki-text-strong: var(--uki-brand-text);
+  --uki-text-link: var(--uki-link);
+  --uki-text-link-hover: var(--uki-link-hover);
+  --uki-text-header: var(--uki-header-text);
+  /* ---- BACKGROUND (di-set inline oleh utils/theme.js -> applyBackground) ---- */
+  /* --uki-bg-image, --uki-bg-color, --uki-bg-opacity, --uki-bg-blur,
+     --uki-bg-overlay sengaja TIDAK diisi di sini; nilainya dari :root fallback
+     di _custom.scss supaya default lama (abs_2.jpeg) tetap identik. */
+  --uki-text-auto: #ffffff;
+}
+
+/* warna tema sekarang di-set inline oleh JS (utils/theme.js -> applyTheme).
+   :root di atas adalah baseline default; data-theme="custom" hanya penanda,
+   nilai sebenarnya diambil dari inline style di <html>. */
+[data-theme="custom"] { }
+
+
+
+/* ==== PILIHAN WARNA TEKS (data-text) — urutan WAJIB setelah semua [data-theme] ==== */
+/* data-text="brand" (default): teks ikut tema — didefinisikan di :root via var(--uki-*) */
+[data-text="dark"] {
+  --uki-text-body: #111827;
+  --uki-text-secondary: #374151;
+  --uki-text-accent: #1f2937;
+  --uki-text-strong: #111827;
+  --uki-text-header: #1f2937;
+  /* --uki-text-link & --uki-text-link-hover sengaja TIDAK di-override: link tetap ikut tema */
+}
+
+[data-text="gray"] {
+  --uki-text-body: #4b5563;
+  --uki-text-secondary: #6b7280;
+  --uki-text-accent: #374151;
+  --uki-text-strong: #4b5563;
+  --uki-text-header: #374151;
+  /* --uki-text-link & --uki-text-link-hover sengaja TIDAK di-override: link tetap ikut tema */
+}
+
+[data-text="navy"] {
+  --uki-text-body: #1e3a5f;
+  --uki-text-secondary: #274e7d;
+  --uki-text-accent: #1e3a5f;
+  --uki-text-strong: #1e3a5f;
+  --uki-text-header: #1e3a5f;
+  /* --uki-text-link & --uki-text-link-hover sengaja TIDAK di-override: link tetap ikut tema */
+}
+
+/* ==== PILIHAN WARNA TABEL (data-table) — urutan WAJIB paling akhir ==== */
+/* data-table="theme" (default): tabel ikut Color Theme, tidak perlu override karena
+   :root & [data-theme] sudah set --uki-table-head/--uki-table-border */
+[data-table="theme"] {
+  --uki-table-head: var(--uki-brand);
+  --uki-table-border: var(--uki-border-table);
+  --uki-table-head-strong: var(--uki-brand-deep);
+  --uki-table-border-strong: var(--uki-brand-deep);
+}
+
+[data-table="dark"] {
+  --uki-table-head: #1f2937;                 /* header tabel */
+  --uki-table-border: rgba(31, 41, 55, 0.35); /* border-bottom, alpha mengikuti pola #...59 */
+  --uki-table-head-strong: #111827;
+  --uki-table-border-strong: #1f2937;
+}
+
+[data-table="gray"] {
+  --uki-table-head: #6b7280;
+  --uki-table-border: rgba(107, 114, 128, 0.35);
+  --uki-table-head-strong: #4b5563;
+  --uki-table-border-strong: #6b7280;
+}
+
+[data-table="navy"] {
+  --uki-table-head: #1e3a5f;
+  --uki-table-border: rgba(30, 58, 95, 0.35);
+  --uki-table-head-strong: #16304f;
+  --uki-table-border-strong: #1e3a5f;
+}

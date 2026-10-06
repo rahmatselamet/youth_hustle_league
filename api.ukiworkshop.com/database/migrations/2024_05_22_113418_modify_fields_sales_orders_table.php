@@ -1,0 +1,34 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class ModifyFieldsSalesOrdersTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::table('sales_orders', function (Blueprint $table) {
+            $table->dropColumn('wo_number');
+            $table->dropColumn('work_order_id');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::table('sales_orders', function (Blueprint $table) {
+            $table->string('wo_number')->nullable();
+            $table->integer('work_order_id')->nullable();
+        });
+    }
+}
