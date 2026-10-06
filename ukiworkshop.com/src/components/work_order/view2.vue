@@ -137,7 +137,15 @@
       <div class="wo-status-detail" v-if="showStatusDetail">
         <div class="wo-status-detail-item">
           <span class="wo-status-detail-label">Checklist</span>
-          <a href="javascript:void(0);" class="wo-status-detail-value text-success" @click="$emit('openUnitChecklist')">{{ models.status_unit_checklist_display || '-' }}</a>
+          <a
+            href="javascript:void(0);"
+            class="wo-status-detail-value is-link"
+            :class="models.status_unit_checklist === 'done' ? 'text-success' : ''"
+            title="Open Unit Checklist"
+            @click="$emit('openUnitChecklist')"
+          >
+            <i class="fa fa-file-o"></i>{{ models.status_unit_checklist_display || '-' }}
+          </a>
         </div>
         <div class="wo-status-detail-item">
           <span class="wo-status-detail-label">Part</span>
@@ -449,7 +457,7 @@
                             </div>
                           </div>
                           <div class="wo-mec-svc-meta">
-                            <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : 'badge-info')">
+                            <span :class="'badge ' + mechanicBadgeClass(v.status)">
                               {{ v.status_display }}
                             </span>
                           </div>
@@ -619,7 +627,7 @@
                       <span v-else>-</span>
                     </td>
                     <td>
-                      <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : ((v.status === 'reject' || v.status === 'cancel') ? 'badge-danger' : 'badge-muted'))">
+                      <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : ((v.status === 'reject' || v.status === 'cancel') ? 'badge-danger' : 'badge-info'))">
                         {{ v.status }}
                       </span>
                     </td>
@@ -1086,7 +1094,7 @@
                         <span
                           :class="{
                             'badge badge-success': item.available_stock === 'ready stock',
-                            'badge badge-warning': item.available_stock === 'limited stock',
+                            'badge badge-info': item.available_stock === 'limited stock',
                             'badge badge-danger': item.available_stock === 'out of stock'
                           }"
                         >
@@ -1625,6 +1633,17 @@
                     ? this.$options.filters.formatDateTime(item.finish_at)
                     : '-';
                 return 'Finish : ' + value;
+            },
+            mechanicBadgeClass(status) {
+                switch (status) {
+                    case 'waiting_queue':  return 'badge-warning';
+                    case 'on_progress':    return 'badge-info';
+                    case 'pause_progress': return 'badge-muted';
+                    case 'finish':         return 'badge-dark-green';
+                    case 'done':           return 'badge-success';
+                    case 'cancel':         return 'badge-danger';
+                    default:               return 'badge-muted';
+                }
             },
 			uploadSecondPart(event) {
 				const _ = this;

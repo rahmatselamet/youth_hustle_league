@@ -195,7 +195,7 @@
     								v-model="masters.selected_assigment.advice"
     								@input="validateAdvice"
 									:placeholder="`tuliskan saran perbaikan / detail perbaikan\ncontoh :\n- yang diganti bearing depan kiri\n- bearing depan kanan sudah gejala`"
-									style="resize: none;"
+									style="resize: none; height: 150px;"
   								></textarea>
   								<small v-if="noteError" class="text-danger">{{ noteError }}</small>
 							</b-form-group>
@@ -234,7 +234,7 @@
 								</div>
 							</b-form-group>
                     		<b-form-group label="Request">
-                        		<textarea class="form-control" v-model="wo_request.request" required></textarea>
+                        		<textarea class="form-control" style="height: 150px;" v-model="wo_request.request" required></textarea>
                     		</b-form-group>
                     		<b-form-group label="Image">
                         		<input type="file" class="form-control" @change="storeImage"/>

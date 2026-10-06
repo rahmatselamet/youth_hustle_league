@@ -96,7 +96,7 @@
                             <div class="wo-status-detail" v-if="showStatusDetail">
                                 <div class="wo-status-detail-item">
                                     <span class="wo-status-detail-label">Checklist</span>
-                                    <span class="wo-status-detail-value text-success">{{ models.status_unit_checklist_display || '-' }}</span>
+                                    <span class="wo-status-detail-value" :class="models.status_unit_checklist === 'done' ? 'text-success' : ''">{{ models.status_unit_checklist_display || '-' }}</span>
                                 </div>
                                 <div class="wo-status-detail-item">
                                     <span class="wo-status-detail-label">Part</span>
@@ -349,7 +349,7 @@
                                                                         </div>
                                                                     </div>
                                                                     <div class="wo-mec-svc-meta">
-                                                                        <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : 'badge-info')">
+                                                                        <span :class="'badge ' + mechanicBadgeClass(v.status)">
                                                                             {{ v.status_display }}
                                                                         </span>
                                                                     </div>
@@ -411,7 +411,7 @@
                                                         <span v-else>-</span>
                                                     </td>
                                                     <td>
-                                                        <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : ((v.status === 'reject' || v.status === 'cancel') ? 'badge-danger' : 'badge-muted'))">
+                                                        <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : ((v.status === 'reject' || v.status === 'cancel') ? 'badge-danger' : 'badge-info'))">
                                                             {{ v.status }}
                                                         </span>
                                                     </td>
@@ -667,7 +667,7 @@
                                                                 <span
                                                                     :class="{
                                                                         'badge badge-success': item.available_stock === 'ready stock',
-                                                                        'badge badge-warning': item.available_stock === 'limited stock',
+                                                                        'badge badge-info': item.available_stock === 'limited stock',
                                                                         'badge badge-danger': item.available_stock === 'out of stock'
                                                                     }"
                                                                 >
@@ -1375,6 +1375,17 @@
 				const left = window.screenX + Math.max(0, (window.outerWidth - width) / 2);
 				const top  = window.screenY + Math.max(0, (window.outerHeight - height) / 2);
 				window.open(url, 'StooringMapsPopup', `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+			},
+            mechanicBadgeClass(status) {
+				switch (status) {
+					case 'waiting_queue':  return 'badge-warning';
+					case 'on_progress':    return 'badge-info';
+					case 'pause_progress': return 'badge-muted';
+					case 'finish':         return 'badge-dark-green';
+					case 'done':           return 'badge-success';
+					case 'cancel':         return 'badge-danger';
+					default:               return 'badge-muted';
+				}
 			},
 		},
 		watch:{

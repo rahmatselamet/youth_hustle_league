@@ -316,7 +316,7 @@
 									</div>
 									<div class="issue-instruction">
 										<h6 class="area-title">Instruction</h6>
-										<textarea rows="4" class="form-control" v-model="models.instruction"></textarea>
+										<textarea rows="4" class="form-control" style="font-size: 16px;"v-model="models.instruction"></textarea>
 									</div>
 								</div>
 							</div>

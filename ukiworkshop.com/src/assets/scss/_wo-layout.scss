@@ -1023,6 +1023,7 @@
   .wo-advice-row td {
     font-size: 13px;
     background: rgba(255, 255, 255, 0.35);
+    white-space: pre-line;   /* newline dari Shift+Enter di modal ChecklistProgress DIPERTAHANKAN */
 
     /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
     --wo-advice-icon-size: 18px;          /* ukuran icon sticky_notes.png */
@@ -1746,7 +1747,8 @@
   }
   .wo-mid-table th,
   .wo-mid-table td {
-    white-space: normal;
+    // white-space: normal;
+    white-space: pre-line;   /* newline dari Shift+Enter di kolom Request DIPERTAHANKAN */
     word-break: break-word;
     overflow-wrap: break-word;
     padding: 6px 8px;
@@ -2477,6 +2479,26 @@
   .wo-status-detail-value {
     font-size: 12px;
     font-weight: 700;
+  }
+
+  /* ---------- Checklist yang BISA DIKLIK (khusus view) ----------
+     penanda "bisa diklik" : garis bawah + cursor pointer + hover warna brand
+     (gaya underline mengikuti .wo-used-link di Parts Information) */
+  a.wo-status-detail-value.is-link {
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.2s;
+  }
+  a.wo-status-detail-value.is-link:hover,
+  a.wo-status-detail-value.is-link:focus {
+    /* !important dibutuhkan karena .text-success di _custom.scss juga pakai !important */
+    color: var(--uki-brand, rgba(185, 77, 31, 0.8)) !important;
+  }
+  /* icon fa-tasks di depan teks */
+  a.wo-status-detail-value.is-link .fa {
+    margin-right: 4px;
+    font-size: 11px;
   }
 
   /* ---------- layar kecil : blok menumpuk ke bawah ---------- */
