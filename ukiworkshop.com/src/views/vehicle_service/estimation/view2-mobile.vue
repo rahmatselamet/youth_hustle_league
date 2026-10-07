@@ -379,7 +379,7 @@ export default {
   align-items: center;
   gap: 10px;
   padding: 8px 0;
-  border-bottom: 1px dashed rgba(185, 77, 31, 0.2);
+  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
   font-size: 13px;
 }
 .est2m-daterow:last-child { border-bottom: none; }
@@ -468,7 +468,7 @@ export default {
 /* ---- INSTRUCTION ---- */
 .est2-instr {
   margin-top: 10px;
-  border-top: 1px dashed rgba(185, 77, 31, 0.3);
+  border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
   padding-top: 8px;
 }
 .est2-instr-text {
@@ -504,7 +504,7 @@ export default {
   gap: 10px;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 2px solid rgba(185, 77, 31, 0.35);
+  border-top: 2px solid var(--uki-border-table, rgba(185, 77, 31, 0.35));
   font-size: 17px;
   font-weight: 700;
 }

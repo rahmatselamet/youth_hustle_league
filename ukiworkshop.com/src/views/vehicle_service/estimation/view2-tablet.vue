@@ -406,7 +406,15 @@
       <h6 class="area-title">Calculation</h6>
       <div class="est2t-calc-row">
         <span>Total Service</span>
-        <b>{{ models.total_service | currency }}</b>
+        <div class="est2t-calc-val">
+          <b>{{ models.total_service | currency }}</b>
+          <!-- keterangan diskon : SAMA PERSIS dengan di service-footer -->
+          <div v-if="helpers.hasAnyServiceDiscount" class="est2t-calc-disc">
+            <div v-for="(opt, idx) in helpers.serviceDiscountOptions" :key="'tsdo'+idx" class="text-success">
+              - w/ disc : {{ opt | currency }}
+            </div>
+          </div>
+        </div>
       </div>
       <div class="est2t-calc-row">
         <span>Total Parts</span>
@@ -692,7 +700,7 @@ export default {
 /* ---- INSTRUCTION (newline dari Enter dipertahankan) ---- */
 .est2-instr {
   margin-top: 10px;
-  border-top: 1px dashed rgba(185, 77, 31, 0.3);
+  border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
   padding-top: 8px;
 }
 .est2-instr-text {
@@ -729,7 +737,7 @@ export default {
   gap: 10px;
   font-size: 14px;
   padding: 6px 0;
-  border-bottom: 1px dashed rgba(185, 77, 31, 0.2);
+  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
 }
 .est2t-est-row:last-child { border-bottom: none; }
 .est2t-est-label {
@@ -754,9 +762,25 @@ export default {
   gap: 10px;
   font-size: 14px;
   padding: 6px 0;
-  border-bottom: 1px dashed rgba(185, 77, 31, 0.2);
+  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
 }
 .est2t-calc-row span { color: #888; font-weight: 600; }
+
+/* nilai Total Service : sejajar kanan, opsi "- w/ disc" di bawahnya
+   (identik dengan keterangan diskon di service-footer) */
+.est2t-calc-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+}
+.est2t-calc-disc {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: right;
+}
+
 .est2t-calc-grand {
   display: flex;
   justify-content: space-between;
