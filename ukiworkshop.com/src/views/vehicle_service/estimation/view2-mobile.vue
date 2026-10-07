@@ -42,6 +42,18 @@
           <span>Receive</span>
           <b>{{ models.submission_date | formatDate }}</b>
         </div>
+        <div class="est2m-tag">
+          <span>Color</span>
+          <b>{{ models.vehicle_detail.color_detail ? models.vehicle_detail.color_detail.name : '-' }}</b>
+        </div>
+        <div class="est2m-tag">
+          <span>Vehicle Type</span>
+          <b>{{ models.vehicle_detail.type_detail ? models.vehicle_detail.type_detail.name : '-' }}</b>
+        </div>
+        <div class="est2m-tag">
+          <span>STNK Date</span>
+          <b>{{ models.vehicle_detail.stnk_date | formatDate }}</b>
+        </div>
       </div>
 
       <button type="button" class="wo-odo-history est2m-history" @click="actions.openVehicleHistoryModal()" title="Vehicle History">
@@ -142,26 +154,37 @@
             <div class="est2m-card-title">
               <b>{{ v.service_detail ? v.service_detail.service_name : '-' }}</b>
               <div class="est2-sub" v-if="v.service_detail">
-                {{ v.service_detail.code }} &middot; {{ v.service_detail.service_time }} Hours
+                {{ v.service_detail.code }} &middot; {{ v.service_detail.other_name }}<br>
+                <i class="fa fa-clock-o mr-1"></i><b>{{ v.service_detail.service_time }} Hours</b>
+                <template v-if="v.service_detail.other_information">
+                  <br>{{ v.service_detail.other_information }}
+                </template>
               </div>
             </div>
             <div class="est2m-price">{{ v.service_price | currency }}</div>
           </div>
-          <div
-            v-for="(d, i) in (v.discounts || [])"
-            :key="'sd'+i"
-            class="text-success est2m-disc"
-          >
-            <template v-if="d.discount_type === 'percent'">
-              - w/ disc {{ d.value | decimalCurrency }} <i class="fa fa-percent mr-1"></i>
-              : {{ (v.service_price - (v.service_price * d.value / 100)) | currency }}
-            </template>
-            <template v-else-if="d.discount_type === 'nominal'">
-              - w/ disc {{ d.value | currency }}
-              : {{ v.service_price - d.value | currency }}
-            </template>
-            <template v-else>- w/ disc : {{ d.value }}</template>
-          </div>
+          <template v-if="v.discounts && v.discounts.length > 0 && (v.service_price >= (v.service_detail ? v.service_detail.price : 0))">
+            <div
+              v-for="(d, i) in v.discounts"
+              :key="'sd'+i"
+              class="text-success est2m-disc"
+            >
+              <template v-if="d.discount_type === 'percent'">
+                - w/ disc {{ d.value | decimalCurrency }} <i class="fa fa-percent mr-1"></i>
+                : {{ (v.service_price - (v.service_price * d.value / 100)) | currency }}
+              </template>
+              <template v-else-if="d.discount_type === 'nominal'">
+                - w/ disc {{ d.value | currency }}
+                : {{ (v.service_price - d.value) | currency }}
+              </template>
+              <template v-else>- w/ disc : {{ d.value }}</template>
+              <template v-if="d.terms_cond">
+                <div class="text-muted" style="font-size:11px;">
+                  <b>Terms:</b> {{ d.terms_cond }}
+                </div>
+              </template>
+            </div>
+          </template>
         </div>
       </template>
       <div v-else class="est2m-empty">No Data Available</div>

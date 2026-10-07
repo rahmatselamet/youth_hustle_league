@@ -253,7 +253,9 @@
                       <template v-if="models.complaints.length > 0">
                         <tr v-for="(v,k) in models.complaints" :key="k">
                           <td>{{ v.complaint }}</td>
-                          <td>{{ v.status }}</td>
+                          <td>
+                            <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : 'badge-info')">{{ v.status }}</span>
+                          </td>
                         </tr>
                       </template>
                       <tr v-else>
