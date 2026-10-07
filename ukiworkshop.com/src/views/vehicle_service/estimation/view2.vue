@@ -517,13 +517,13 @@
                       </div>
                     </b-form-group>
 							      <b-form-group v-bind:class="{ 'is-invalid': errors.has('Estimation Complete')}" label="Estimation Complete">
-                      <vue-timepicker
-                        format="HH:mm"
+                      <input
+                        type="time"
+                        step="60"
+                        class="form-control"
                         v-model="models.estimation_note"
                         v-validate="'required'"
                         data-vv-name="Estimation Complete"
-                        :input-class="'form-control w-100 text-left'"
-                        style="font-size: 16px; font-weight: bold;"
                       />
                       <div v-if="errors.has('Estimation Complete')">
                         <p class="text-danger">{{ errors.first('Estimation Complete') }}</p>
@@ -743,15 +743,12 @@
 	import api from '@/utils/api.js'
 	import ResponseAlert from '@/components/response_alert';
 	import ReportUnitService from '@/views/report/unit_service/index.vue';
-	import VueTimepicker from 'vue2-timepicker';
-	import 'vue2-timepicker/dist/VueTimepicker.css';
 
 	export default {
 		name: 'ViewEstimation',
 		components: {
 			ResponseAlert,
 			ReportUnitService,
-			VueTimepicker,
 		},
 		data() {
 			return {

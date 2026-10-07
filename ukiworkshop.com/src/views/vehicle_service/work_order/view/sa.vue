@@ -118,7 +118,7 @@
 								<textarea 
     								class="form-control" 
     								required 
-    								rows="4" 
+    								style="height: 150px; white-space: pre-line;"
     								v-model="models.note"
     								@input="validateNote"
 									:placeholder="`tuliskan saran perbaikan\ncontoh :\n- bearing depan kanan sudah gejala\n- berikutnya service berkala 70.000 km`"
