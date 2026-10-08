@@ -1,129 +1,207 @@
 <template>
   <div class="view-estimation-2 est2-responsive est2-mobile">
-    <!-- ========== 1. KENDARAAN ========== -->
-    <div class="area-box">
-      <div class="est2m-pic">
-        <img
-          v-if="models.vehicle_detail.model_detail && models.vehicle_detail.model_detail.image"
-          :src="models.vehicle_detail.model_detail.image"
-          alt="Vehicle Picture"
-        />
-        <div v-else class="wo-pic-noimage">
-          <i class="fa fa-car"></i>
-          <p>Vehicle Picture</p>
-        </div>
-      </div>
+    <!-- ============================================================
+         BAGIAN ATAS : section & isi SAMA dengan tablet/desktop
+         (info-3, info-1, info-2, wo-vehicle-pic, info-4, info-5 —
+          icon & gambar identik, hanya PELETAKAN diatur ulang utk HP) :
+           baris 1 = info-3
+           baris 2 = info-1 | info-2
+           baris 3 = wo-vehicle-pic
+           baris 4 = info-4 (engine)
+           baris 5 = info-5 (customer)
+    ============================================================ -->
 
-      <div class="est2m-badges">
-        <span class="badge badge-primary">{{ models.no || '-' }}</span>
-        <span class="badge badge-brown">{{ helpers.typeAbbr }}</span>
-        <span class="est2m-estimator"><i class="fa fa-user mr-1"></i>{{ models.created_by ? models.created_by.name : '-' }}</span>
-      </div>
-
-      <p class="est2m-brand" v-if="models.vehicle_detail.brand_detail">{{ models.vehicle_detail.brand_detail.name }}</p>
-      <p class="est2m-model" v-if="models.vehicle_detail.model_detail">
-        {{ models.vehicle_detail.model_detail.model }} | {{ models.vehicle_detail.year_production }}
-      </p>
-
-      <div class="est2m-tags">
-        <div class="est2m-tag">
-          <span>Plate</span>
-          <b>{{ models.vehicle_detail.vehicle_number || '-' }}</b>
-        </div>
-        <div class="est2m-tag">
-          <span>VIN</span>
-          <b>{{ models.vehicle_detail.chassis_number || '-' }}</b>
-        </div>
-        <div class="est2m-tag">
-          <span>Odometer</span>
-          <b>{{ models.odometer_in | currency }}</b>
-        </div>
-        <div class="est2m-tag">
-          <span>Receive</span>
-          <b>{{ models.submission_date | formatDate }}</b>
-        </div>
-        <div class="est2m-tag">
-          <span>Color</span>
-          <b>{{ models.vehicle_detail.color_detail ? models.vehicle_detail.color_detail.name : '-' }}</b>
-        </div>
-        <div class="est2m-tag">
-          <span>Vehicle Type</span>
-          <b>{{ models.vehicle_detail.type_detail ? models.vehicle_detail.type_detail.name : '-' }}</b>
-        </div>
-        <div class="est2m-tag">
-          <span>STNK Date</span>
-          <b>{{ models.vehicle_detail.stnk_date | formatDate }}</b>
-        </div>
-      </div>
-
-      <button type="button" class="wo-odo-history est2m-history" @click="actions.openVehicleHistoryModal()" title="Vehicle History">
-        <img class="wo-odo-img" src="/img/icon/history.png" alt="History" />
-        <span>Vehicle History</span>
-      </button>
-    </div>
-
-    <!-- ========== 2. TANGGAL ========== -->
-    <div class="area-box">
-      <div class="est2m-daterow">
-        <span>Estimation Date</span>
-        <b>{{ models.date | formatDate }}</b>
-      </div>
-      <div class="est2m-daterow">
-        <span>Expire Date</span>
-        <b>{{ models.expired_at | formatDate }}</b>
-      </div>
-      <div class="est2m-daterow">
-        <span>Date of Receive Car</span>
-        <b>{{ models.submission_date | formatDate }}</b>
-      </div>
-    </div>
-
-    <!-- ========== 3. ENGINE ========== -->
-    <div class="area-box" v-if="models.vehicle_detail.model_detail">
-      <h6 class="area-title">Engine Information</h6>
-      <div class="est2m-specgrid">
-        <div class="est2m-spec">
-          <span>Engine Name</span>
-          <b>{{ models.vehicle_detail.model_detail.engine_name }}</b>
-        </div>
-        <div class="est2m-spec">
-          <span>Engine Number</span>
-          <b>{{ models.vehicle_detail.engine_number }}</b>
-        </div>
-        <div class="est2m-spec">
-          <span>Volume</span>
-          <b>{{ models.vehicle_detail.model_detail.cc }} CC</b>
-        </div>
-        <div class="est2m-spec">
-          <span>Cylinder</span>
-          <b>{{ models.vehicle_detail.model_detail.cylinder }}</b>
-        </div>
-        <div class="est2m-spec">
-          <span>Transmission</span>
-          <b>{{ models.vehicle_detail.transmission }}</b>
+    <!-- ---------- BARIS 1 : info-3 (No + tanggal) ---------- -->
+    <div class="est2m-row1">
+      <div class="info-3">
+        <div class="area-box">
+          <!-- KOLOM KIRI : No + Date of Receive Car -->
+          <div class="info-3-left">
+            <div class="badge badge-primary info-3-no">{{ models.no }}</div>
+            <div class="info-3-date">
+              <p class="info-3-date-title">Date of Receive Car</p>
+              <p class="info-3-date-val">{{ models.submission_date | formatDate }}</p>
+            </div>
+          </div>
+          <!-- KOLOM KANAN : judul halaman + estimation date / expire date -->
+          <div class="info-3-right">
+            <div class="area-title-info-3">{{ $route.meta.label }}</div>
+            <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
+              <div class="group-item">
+                <p class="input-title">Estimation Date</p>
+                <p>{{ models.date | formatDate }}</p>
+              </div>
+              <div class="separator text-muted">
+                /
+              </div>
+              <div class="group-item">
+                <p class="input-title">Expire Date</p>
+                <p>{{ models.expired_at | formatDate }}</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- ========== 4. CUSTOMER ========== -->
-    <div class="area-box" v-if="models.customer_detail">
-      <h6 class="area-title">Customer</h6>
-      <p class="est2m-cust-name">{{ models.customer_detail.name }}</p>
-      <div class="est2m-daterow">
-        <span>Phone</span>
-        <b>{{ models.customer_detail.phone }}</b>
+    <!-- ---------- BARIS 2 : info-1 (type) | info-2 (estimator) ---------- -->
+    <div class="est2m-row2">
+      <div class="info-1">
+        <div class="area-box area-box-type">
+          <div class="type-badge">
+            <span class="type-abbr-info1">{{ helpers.typeAbbr }}</span>
+            <span class="type-full-info1">{{ models.type }}</span>
+          </div>
+        </div>
       </div>
-      <div class="est2m-daterow">
-        <span>PIC</span>
-        <b>{{ models.pic_name }} | {{ models.pic_phone }}</b>
+      <div class="info-2">
+        <div class="area-box area-box-type">
+          <div class="type-badge">
+            <span class="type-full-info2"><i class="fa fa-user"></i> Estimator</span>
+            <span class="type-abbr-info2">{{ models.created_by ? models.created_by.name : '-' }}</span>
+          </div>
+        </div>
       </div>
-      <p class="est2m-addr">
-        <i class="fa fa-map-marker text-danger mr-1"></i>
-        {{ models.customer_detail.address }}
-        <template v-if="models.customer_detail.city && models.customer_detail.province">
-          - {{ models.customer_detail.city.name }} / {{ models.customer_detail.province.name }}
-        </template>
-      </p>
+    </div>
+
+    <!-- ---------- BARIS 3 : wo-vehicle-pic (foto + caption + plat + odo) ---------- -->
+    <div class="wo-vehicle-pic">
+      <div class="area-box area-vehicle-pic">
+        <div class="wo-pic-wrapper">
+          <!-- GAMBAR kendaraan (sama desktop) -->
+          <img
+            v-if="models.vehicle_detail.model_detail && models.vehicle_detail.model_detail.image"
+            :src="models.vehicle_detail.model_detail.image"
+            class="wo-pic-img"
+            alt="Vehicle Picture"
+          />
+          <div v-else class="wo-pic-noimage">
+            <i class="fa fa-car"></i>
+            <p>Vehicle Picture</p>
+          </div>
+          <!-- CAPTION : brand / type / model / warna + VIN (sama desktop) -->
+          <div class="wo-pic-caption">
+            <div class="wo-pc-top">
+              <p class="wo-pc-brand" v-if="models.vehicle_detail.brand_detail">{{ models.vehicle_detail.brand_detail.name }}</p>
+              <p class="wo-pc-type" v-if="models.vehicle_detail.type_detail">{{ models.vehicle_detail.type_detail.name }}</p>
+              <p class="wo-pc-model" v-if="models.vehicle_detail.model_detail">
+                {{ models.vehicle_detail.model_detail.model }} | {{ models.vehicle_detail.year_production }}<br>
+                <img class="wo-pc-ic-img-small" src="/img/icon/color_wheel.png"/> {{ models.vehicle_detail.color_detail ? models.vehicle_detail.color_detail.name : 'N/A' }}
+              </p>
+            </div>
+            <div class="wo-pc-row">
+              <img class="wo-pc-ic-img" src="/img/icon/chassis.png" alt="VIN" />
+              <div class="wo-pc-info">
+                <span class="wo-pc-label">VIN</span>
+                <span class="wo-pc-val">{{ models.vehicle_detail.chassis_number }}</span>
+              </div>
+            </div>
+          </div>
+          <!-- PLAT NOMOR (sama desktop) -->
+          <div class="wo-pic-plate">
+            <p class="wo-plate-nopol">{{ models.vehicle_detail.vehicle_number }}</p>
+            <span class="wo-plate-line"></span>
+            <p class="wo-plate-stnk">{{ models.vehicle_detail.stnk_date | formatDate }}</p>
+          </div>
+          <!-- ODOMETER + HISTORY (sama desktop, fungsi Vehicle History tetap) -->
+          <div class="wo-pic-odo">
+            <div class="wo-odo-block">
+              <img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
+              <div class="wo-odo-info">
+                <span class="wo-odo-label">Odometer</span>
+                <span class="wo-odo-val">{{ models.odometer_in | currency }}</span>
+              </div>
+            </div>
+            <button type="button" class="wo-odo-history" @click="actions.openVehicleHistoryModal()" title="Vehicle History">
+              <img class="wo-odo-img" src="/img/icon/history.png" alt="History" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- BARIS 4 : info-4 (5 item engine + icon, sama desktop) ---------- -->
+    <div class="info-4">
+      <div class="area-box area-box-info-4">
+        <div class="wo-info4-grid" v-if="models.vehicle_detail.model_detail">
+          <div class="info4-item">
+            <div class="info4-icon"><img src="/img/icon/engine.png" alt="Engine" /></div>
+            <div class="info4-info">
+              <p class="info4-title">Engine Name</p>
+              <p class="info4-value">{{ models.vehicle_detail.model_detail.engine_name }}</p>
+            </div>
+          </div>
+          <div class="info4-item">
+            <div class="info4-icon"><img src="/img/icon/eight.png" alt="Engine Number" /></div>
+            <div class="info4-info">
+              <p class="info4-title">Engine Number</p>
+              <p class="info4-value">{{ models.vehicle_detail.engine_number }}</p>
+            </div>
+          </div>
+          <div class="info4-item">
+            <div class="info4-icon"><img src="/img/icon/cc.png" alt="Volume" /></div>
+            <div class="info4-info">
+              <p class="info4-title">Volume</p>
+              <p class="info4-value">{{ models.vehicle_detail.model_detail.cc }} CC</p>
+            </div>
+          </div>
+          <div class="info4-item">
+            <div class="info4-icon"><img src="/img/icon/piston.png" alt="Cylinder" /></div>
+            <div class="info4-info">
+              <p class="info4-title">Cylinder</p>
+              <p class="info4-value">{{ models.vehicle_detail.model_detail.cylinder }}</p>
+            </div>
+          </div>
+          <div class="info4-item">
+            <div class="info4-icon">
+              <img
+                v-if="(models.vehicle_detail.transmission || '').toUpperCase() === 'MT'"
+                src="/img/icon/mt.png"
+                alt="MT"
+              />
+              <img v-else src="/img/icon/at.png" alt="AT" />
+            </div>
+            <div class="info4-info">
+              <p class="info4-title">Transmission</p>
+              <p class="info4-value">{{ models.vehicle_detail.transmission }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- BARIS 5 : info-5 (customer + icon cuaca, sama desktop) ---------- -->
+    <div class="info-5">
+      <div
+        class="area-box area-box-info-5"
+        :style="{ backgroundImage: 'url(' + helpers.cloudBackground + ')' }"
+      >
+        <div class="wo-info5-weather">
+          <img :src="helpers.weatherIcon" alt="Weather" />
+        </div>
+        <div class="wo-info5-overlay"></div>
+        <div class="wo-info5-content" v-if="models.customer_detail">
+          <div class="wo-info5-customer">
+            <div class="wo-info5-avatar">
+              <img src="/img/user.png" alt="Customer" />
+            </div>
+            <div class="wo-info5-nama">
+              <p class="wo-info5-name">{{ models.customer_detail.name }}</p>
+              <p class="wo-info5-line"><i class="fa fa-phone text-success"></i> Phone : {{ models.customer_detail.phone }}</p>
+              <p class="wo-info5-line"><i class="fa fa-user text-muted"></i> PIC : {{ models.pic_name }} | {{ models.pic_phone }}</p>
+            </div>
+          </div>
+          <div class="wo-info5-address">
+            <i class="fa fa-map-marker text-danger"></i>
+            <span>
+              {{ models.customer_detail.address }}<br>
+              <template v-if="models.customer_detail.city && models.customer_detail.province">
+                {{ models.customer_detail.city.name }} - {{ models.customer_detail.province.name }}
+              </template>
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ========== 5. ISSUE (card list) ========== -->
@@ -300,122 +378,238 @@ export default {
 <style scoped>
 /* =============================================================
    KHUSUS HP (<= 540px) — halaman view estimation
-   Gaya card list mengikuti pola delivery_schedule/mobile.vue
+   Gaya card list mengikuti pola delivery_schedule/mobile.vue.
+   Ukuran teks/icon disesuaikan untuk HP (bukan copy desktop),
+   kecuali info-1 & info-2 : pakai container query -> SUDAH AMAN,
+   gayanya TIDAK diubah di sini.
    ============================================================= */
+
+/* =============================================================
+   VARIABEL — kalau mau adjust, ubah cukup di sini saja
+   ============================================================= */
+.est2-mobile {
+  --est2m-row2-info1: 50%;        /* lebar info-1 (type) di baris 2   */
+  --est2m-row2-info2: 50%;        /* lebar info-2 (estimator)          */
+  --est2m-no-size: 18px;          /* ukuran badge No estimation        */
+  --est2m-veh-height: 240px;      /* tinggi box foto kendaraan         */
+  --est2m-pic-caption-w: 56%;     /* lebar caption mobil (desktop 60%) */
+  --est2m-engine-height: 220px;   /* tinggi box engine (isi absolute)  */
+  --est2m-engine-left: 50%;       /* posisi mulai teks engine dari kiri
+                                     (desktop 55%; HP lebih lega di 50%) */
+  --est2m-cust-height: 200px;     /* tinggi box customer (isi absolute)*/
+}
+
 .est2-responsive {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;                      /* desktop / tablet : 12px */
 }
 .est2-responsive > .area-box {
   height: auto;
-  padding: 14px;
+  padding: 12px;                  /* desktop : 12px 14px */
 }
 
-/* ---- 1. KENDARAAN ---- */
-.est2m-pic {
-  text-align: center;
-  margin-bottom: 8px;
+/* ---- judul section (Issue / Service / Parts / Calculation)
+      desktop : 18px -> HP : 15px ---- */
+.est2-mobile .area-title {
+  font-size: 15px;
+  margin: 0 0 6px 0;
+  padding-bottom: 4px;
 }
-.est2m-pic img {
+
+/* =============================================================
+   BAGIAN ATAS : peletakan ulang (isi & icon sama dengan tablet)
+   ============================================================= */
+
+/* ---------- BARIS 1 : info-3 (full width) ---------- */
+.est2m-row1 {
   width: 100%;
-  max-height: 170px;
-  object-fit: contain;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.6);
-  display: block;
+  box-sizing: border-box;
 }
-.est2m-badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
+.est2-mobile .est2m-row1 .info-3 {
+  width: 100%;
+  padding: 0;                     /* jarak pakai gap container */
 }
-.est2m-estimator { font-size: 12px; font-weight: 600; color: #888; }
-.est2m-brand { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.1; }
-.est2m-model { margin: 0 0 10px 0; font-size: 14px; font-weight: 600; }
-.est2m-tags {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.est2m-tag {
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 10px;
+
+/* info-3 versi HP : kolom kiri/kanan tetap sejajar seperti tablet,
+   tapi dirapatkan supaya No & tanggal tidak meluber di 390px */
+.est2-mobile .info-3 .area-box {
   padding: 8px 10px;
+  overflow: hidden;               /* pengaman : isi tidak keluar box */
+}
+.est2-mobile .info-3 .info-3-left {
+  gap: 4px;                       /* desktop : 8px */
+}
+.est2-mobile .info-3 .info-3-no {
+  font-size: var(--est2m-no-size, 18px);   /* desktop : 25px */
+}
+.est2-mobile .info-3 .info-3-date-title {
+  font-size: 9px;
+  margin: 0;
+}
+.est2-mobile .info-3 .info-3-date-val {
+  font-size: 13px;                /* desktop : 14px */
+}
+.est2-mobile .info-3 .info-3-right {
+  padding: 0;                     /* desktop : 12px 12px 0 */
+  gap: 2px;                       /* desktop : 4px */
+}
+.est2-mobile .info-3 .area-title-info-3 {
+  font-size: 14px;                /* desktop : 18px */
+  line-height: 1.2;
+}
+.est2-mobile .info-3 .group-item .input-title {
+  font-size: 10px;                /* desktop : 11px */
+  line-height: 1.1;
+  margin: 0;
+}
+.est2-mobile .info-3 .group-item > p:not(.input-title) {
+  font-size: 13px;
+  line-height: 1.2;
+  margin: 0;                      /* hilangkan margin <p> bawaan 16px */
+}
+.est2-mobile .info-3 .separator {
+  padding: 0 6px;                 /* desktop : 0 15px */
+}
+
+/* ---------- BARIS 2 : info-1 | info-2 (50 : 50)
+     >>> TIDAK DIUBAH : sudah aman (container query) <<< ---------- */
+.est2m-row2 {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;           /* tinggi kedua area sama */
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.est2-mobile .est2m-row2 .info-1 {
+  width: var(--est2m-row2-info1, 50%);
+  min-width: 0;
+  padding: 0;                     /* media global memberi padding 0 0 12px 0 */
+}
+.est2-mobile .est2m-row2 .info-2 {
+  width: var(--est2m-row2-info2, 50%);
+  min-width: 0;
+  padding: 0;
+}
+
+/* ---------- BARIS 3 : wo-vehicle-pic (full width + tinggi pasti)
+     tinggi HARUS ditentukan karena caption / plat / odo posisinya absolute ---------- */
+.est2-mobile .wo-vehicle-pic {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  height: var(--est2m-veh-height, 240px);
+}
+.est2-mobile .wo-pic-wrapper { overflow: hidden; }   /* pengaman : isi tidak keluar box */
+.est2-mobile .wo-pic-img {
+  max-height: calc(var(--est2m-veh-height, 240px) - 20px);
+}
+.est2-mobile .wo-pic-noimage .fa { font-size: 22px; }  /* desktop : 28px */
+.est2-mobile .wo-pic-noimage p { font-size: 12px; }
+
+/* --- CAPTION : brand / type / model / VIN (desktop -> HP) --- */
+.est2-mobile .wo-pic-caption {
+  width: var(--est2m-pic-caption-w, 56%);  /* desktop : 60% */
+  padding: 8px 10px;                       /* desktop : 12px 14px */
+}
+.est2-mobile .wo-pc-brand { font-size: 20px; }        /* desktop : 32px */
+.est2-mobile .wo-pc-type  { font-size: 11px; }        /* desktop : 14px */
+.est2-mobile .wo-pc-model { font-size: 10px; }        /* desktop : 13px */
+.est2-mobile .wo-pc-row   { gap: 6px; }               /* desktop : 10px */
+.est2-mobile .wo-pc-label { font-size: 10px; }        /* desktop : 14px */
+.est2-mobile .wo-pc-val   { font-size: 12px; }        /* desktop : 16px */
+.est2-mobile .wo-pc-ic-img { width: 20px; height: 20px; }        /* desktop : 28px */
+.est2-mobile .wo-pc-ic-img-small { width: 12px; height: 12px; }  /* desktop : 18px */
+
+/* --- PLAT NOMOR : min-width 183px desktop -> ikut isi --- */
+.est2-mobile .wo-pic-plate {
+  top: 8px;
+  right: 8px;                     /* desktop : 14px */
+  min-width: 0;                   /* desktop : 183px — ini bikin kebesaran di HP */
+  min-height: 0;                  /* desktop : 70px  */
+  padding: 4px 10px;              /* desktop : 6px 16px */
+}
+.est2-mobile .wo-plate-nopol { font-size: 15px; letter-spacing: 1.5px; } /* desktop : 20px / 2px */
+.est2-mobile .wo-plate-line  { margin: 3px 0; }
+.est2-mobile .wo-plate-stnk  { font-size: 11px; }      /* desktop : 14px */
+
+/* --- ODOMETER + tombol history --- */
+.est2-mobile .wo-pic-odo {
+  bottom: 8px;
+  right: 8px;                     /* desktop : 12px / 14px */
+  gap: 6px;                       /* desktop : 12px */
+}
+.est2-mobile .wo-odo-block { gap: 6px; }               /* desktop : 8px */
+.est2-mobile .wo-odo-img { width: 22px; height: 22px; } /* desktop : 28px */
+.est2-mobile .wo-odo-label { font-size: 10px; }         /* desktop : 14px */
+.est2-mobile .wo-odo-val   { font-size: 13px; }         /* desktop : 16px */
+.est2-mobile .wo-odo-history { padding: 4px; }          /* desktop : 6px */
+
+/* ---------- BARIS 4 : info-4 (engine, isi absolute -> tinggi pasti) ---------- */
+.est2-mobile .info-4 {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  height: var(--est2m-engine-height, 220px);
+}
+/* gambar engine nempel di kiri -> crop hanya mengenai sisi kanan (area teks) */
+.est2-mobile .area-box.area-box-info-4 {
+  background-position: left center;   /* desktop : center */
+}
+.est2-mobile .wo-info4-grid {
+  left: var(--est2m-engine-left, 50%);   /* desktop : 55% */
+  gap: 5px;                          /* desktop : 6px */
+  padding: 8px 12px;                 /* desktop : 12px 16px */
+  grid-template-columns: minmax(0, 1fr); /* track bisa menyusut (cegah luber) */
+}
+.est2-mobile .info4-item {
+  gap: 8px;                          /* desktop : 10px */
   min-width: 0;
 }
-.est2m-tag span {
-  display: block;
-  font-size: 10px;
-  color: #888;
-  font-weight: 600;
-  margin-bottom: 2px;
+.est2-mobile .info4-icon { font-size: 24px; }               /* desktop : 32px */
+.est2-mobile .info4-icon img { width: 22px; height: 22px; } /* desktop : 28px */
+.est2-mobile .info4-info { min-width: 0; }                  /* syarat supaya ellipsis jalan */
+.est2-mobile .info4-title { font-size: 9px; }               /* desktop : 10px */
+.est2-mobile .info4-value {
+  font-size: 14px;                   /* desktop : 18px */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;           /* nilai panjang dipotong rapi, bukan hilang */
 }
-.est2m-tag b {
-  font-size: 13px;
-  display: block;
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-.est2m-history {
+
+/* ---------- BARIS 5 : info-5 (customer, isi absolute -> tinggi pasti) ---------- */
+.est2-mobile .info-5 {
   width: 100%;
-  min-height: 44px;                 /* target sentuh nyaman */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* ---- baris label : nilai (dipakai tanggal / customer / calculation) ---- */
-.est2m-daterow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
-  font-size: 13px;
-}
-.est2m-daterow:last-child { border-bottom: none; }
-.est2m-daterow span { color: #888; font-weight: 600; }
-.est2m-daterow b { text-align: right; }
-
-/* ---- 3. ENGINE ---- */
-.est2m-specgrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.est2m-spec {
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 10px;
-  padding: 8px 10px;
   min-width: 0;
+  padding: 0;
+  height: var(--est2m-cust-height, 200px);
 }
-.est2m-spec span {
-  display: block;
-  font-size: 10px;
-  color: #888;
-  font-weight: 600;
-  margin-bottom: 2px;
+.est2-mobile .wo-info5-weather { top: 8px; right: 8px; }   /* desktop : 12px */
+.est2-mobile .wo-info5-weather img { width: 34px; height: 34px; } /* desktop : 45px */
+.est2-mobile .wo-info5-content {
+  left: 12px;                       /* desktop : 14px */
+  right: 12px;
+  bottom: 12px;                     /* desktop : 16px */
+  gap: 8px;                         /* desktop : 12px */
 }
-.est2m-spec b {
-  font-size: 13px;
-  display: block;
-  overflow-wrap: break-word;
-  word-break: break-word;
+.est2-mobile .wo-info5-customer { gap: 8px; }              /* desktop : 12px */
+.est2-mobile .wo-info5-avatar img { width: 58px; height: 58px; } /* desktop : 75px */
+.est2-mobile .wo-info5-name {
+  font-size: 16px;                  /* desktop : 18px */
+  margin: 0 0 2px 0;
 }
-
-/* ---- 4. CUSTOMER ---- */
-.est2m-cust-name { font-size: 17px; font-weight: 700; margin: 0 0 4px 0; }
-.est2m-addr { font-size: 12px; line-height: 1.5; margin: 8px 0 0 0; }
+.est2-mobile .wo-info5-line {
+  font-size: 13px;                  /* desktop : 14px */
+  margin: 1px 0;
+}
+.est2-mobile .wo-info5-line .fa { width: 14px; margin-right: 4px; } /* desktop : 16px / 6px */
+.est2-mobile .wo-info5-address {
+  font-size: 11px;                  /* desktop : 12px */
+  gap: 6px;                         /* desktop : 8px */
+  margin-left: 0;                   /* desktop : 12px */
+  margin-bottom: 2px;               /* desktop : 8px */
+}
 
 /* ---- card list (issue / service / parts / customer order part) ---- */
 .est2m-card {
@@ -454,7 +648,6 @@ export default {
   font-size: 12px;
   color: #666;
 }
-.est2m-disc { font-size: 12px; margin-top: 4px; }
 .est2m-empty {
   text-align: center;
   font-size: 13px;
@@ -488,15 +681,31 @@ export default {
   flex: 0 0 auto;
 }
 
-/* ---- footer service/parts : wrap di layar sempit ---- */
+/* ---- footer service/parts : wrap di layar sempit + ukuran HP ---- */
 .service-footer,
 .parts-footer {
   flex-wrap: wrap;
   row-gap: 6px;
 }
-.service-total { font-size: 14px; }
+.est2-mobile .service-footer-left { font-size: 11px; gap: 5px; }  /* global : 10px */
+.est2-mobile .service-footer-left strong { font-size: 11px; }     /* global : 10px */
+.service-total { font-size: 14px; }                               /* global : 16px */
+.est2-mobile .parts-footer-right { font-size: 14px; }             /* global : 16px */
 
 /* ---- 9. CALCULATION ---- */
+.est2m-daterow {                    /* <<< BARU : sebelumnya belum ada style-nya */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
+}
+.est2m-daterow span {
+  color: #888;
+  font-weight: 600;
+}
 .est2m-grand {
   display: flex;
   justify-content: space-between;
@@ -505,8 +714,8 @@ export default {
   margin-top: 8px;
   padding-top: 8px;
   border-top: 2px solid var(--uki-border-table, rgba(185, 77, 31, 0.35));
-  font-size: 17px;
+  font-size: 16px;                  /* desktop : 18px */
   font-weight: 700;
 }
-.est2m-disc { text-align: right; }
+.est2m-disc { margin-top: 4px; text-align: right; font-size: 12px; }
 </style>

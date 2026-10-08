@@ -507,8 +507,8 @@
    ============================================================= */
 
 /* Lebar kolom SERVICE / PARTS khusus view (45% : 55%)
-   Patokan : desktop >= 1025px (cermin dari patokan tablet 1024px) */
-@media (min-width: 1025px) {
+   Patokan : desktop >= 1025px (cermin dari patokan tablet 1032px) */
+@media (min-width: 1032px) {
   .row-down-service { width: 45%; }
   .row-down-parts   { width: 55%; }
 }

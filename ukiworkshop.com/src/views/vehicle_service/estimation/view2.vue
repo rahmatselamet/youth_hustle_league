@@ -5,7 +5,7 @@
         <!-- ============================================================
              TAMPILAN MENYESUAIKAN LEBAR LAYAR (pola delivery_schedule,
              patokan sama dengan dashboard.vue):
-               desktop >= 1025px  |  tablet 541-1024px  |  HP <= 540px
+               desktop >= 1025px  |  tablet 541-1032px  |  HP <= 540px
         ============================================================ -->
         <component
           :is="activeView"
@@ -174,7 +174,7 @@
 				customerDeposits: [],
 				serviceDiscounts: [],
         // ==== RESPONSIVE : deteksi lebar layar ====
-				isTabletView: false,     // 541 - 1024 px
+				isTabletView: false,     // 541 - 1032 px
 				isMobileView: false,     // <= 540 px
 				viewportQueries: null,
 				viewportHandler: null,
@@ -270,7 +270,7 @@
       },
       // =============================================================
 			// RESPONSIVE : pilih tampilan sesuai lebar layar
-			//   desktop >= 1025px | tablet 541-1024px | HP <= 540px
+			//   desktop >= 1025px | tablet 541-1032px | HP <= 540px
 			// =============================================================
 			activeView() {
 				if (this.isMobileView) return 'ViewEstimationMobile';
@@ -303,14 +303,14 @@
 			syncViewport() {
 				const width = typeof window !== 'undefined' ? window.innerWidth : 999;
 				this.isMobileView = width <= 540;                  // HP (patokan dashboard)
-				this.isTabletView = width > 540 && width <= 1024;  // tablet / iPad (patokan dashboard)
+				this.isTabletView = width > 540 && width <= 1032;  // tablet / iPad (patokan dashboard)
 			},
 			bindViewport() {
 				if (typeof window === 'undefined') return;
 				this.syncViewport();
 				if (window.matchMedia) {
 					this.viewportQueries = [
-						window.matchMedia('(max-width: 1024px)'),
+						window.matchMedia('(max-width: 1032px)'),
 						window.matchMedia('(max-width: 540px)'),
 					];
 					this.viewportQueries.forEach((q) => {

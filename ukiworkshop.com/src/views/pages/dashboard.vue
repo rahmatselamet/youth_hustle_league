@@ -1428,7 +1428,7 @@
 }
 
 /* Tablet: col1 & col2 sejajar, col3 di bawah */
-@media (max-width: 1024px) {
+@media (max-width: 1032px) {
   .dashboard-row-custom {
     flex-wrap: wrap;
     gap: 1vw;

@@ -447,7 +447,7 @@ export default {
 
 <style scoped>
 /* =============================================================
-   KHUSUS TABLET (541 - 1024px) — halaman view estimation
+   KHUSUS TABLET (541 - 1032px) — halaman view estimation
    (patokan max-width sama dengan dashboard.vue)
 
    Section & isi SAMA dengan desktop (icon/img dipertahankan),
@@ -495,7 +495,7 @@ export default {
    Catatan: media query global _wo-layout.scss (max-width:992) mengubah
    ketiganya jadi width:100% untuk layar <=992 -> di sini selalu
    dikembalikan ke persen seperti desktop (berlaku utk seluruh rentang
-   tablet 541-1024, termasuk 993-1024 yang tidak kena media global).
+   tablet 541-1032, termasuk 993-1032 yang tidak kena media global).
    ============================================================= */
 .est2t-row1 {
   display: flex;
