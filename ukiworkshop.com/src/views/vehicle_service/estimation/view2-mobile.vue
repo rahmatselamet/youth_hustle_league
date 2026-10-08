@@ -11,55 +11,64 @@
            baris 5 = info-5 (customer)
     ============================================================ -->
 
-    <!-- ---------- BARIS 1 : info-3 (No + tanggal) ---------- -->
+    <!-- ---------- BARIS 1 : info-3 (layout khusus HP) ----------
+         ATAS BOX (di luar) = label halaman (kiri) | Est Date / Exp. Date (kanan)
+         DALAM BOX          = badge No (kiri) | Date of Receive Car (kanan)
+    -->
     <div class="est2m-row1">
-      <div class="info-3">
-        <div class="area-box">
-          <!-- KOLOM KIRI : No + Date of Receive Car -->
-          <div class="info-3-left">
-            <div class="badge badge-primary info-3-no">{{ models.no }}</div>
-            <div class="info-3-date">
-              <p class="info-3-date-title">Date of Receive Car</p>
-              <p class="info-3-date-val">{{ models.submission_date | formatDate }}</p>
-            </div>
+      <!-- TOPBAR : label halaman di kiri, tanggal di kanan -->
+      <div class="est2m-topbar">
+        <div class="est2m-topbar-label">{{ $route.meta.label }}</div>
+        <div class="est2m-dates-top input-group align-items-center" style="justify-content: flex-end; text-align: right;">
+          <div class="group-item">
+            <p class="input-title">Estimation Date</p>
+            <p>{{ models.date | formatDate }}</p>
           </div>
-          <!-- KOLOM KANAN : judul halaman + estimation date / expire date -->
-          <div class="info-3-right">
-            <div class="area-title-info-3">{{ $route.meta.label }}</div>
-            <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
-              <div class="group-item">
-                <p class="input-title">Estimation Date</p>
-                <p>{{ models.date | formatDate }}</p>
-              </div>
-              <div class="separator text-muted">
-                /
-              </div>
-              <div class="group-item">
-                <p class="input-title">Expire Date</p>
-                <p>{{ models.expired_at | formatDate }}</p>
-              </div>
-            </div>
+          <div class="separator text-muted">
+            /
+          </div>
+          <div class="group-item">
+            <p class="input-title">Expire Date</p>
+            <p>{{ models.expired_at | formatDate }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOX : badge No (kiri, menggantikan posisi label lama) | Date of Receive Car (kanan) -->
+      <div class="area-box">
+        <div class="est2m-no-foot">
+          <span class="badge badge-primary info-3-no">{{ models.no }}</span>
+          <div class="est2m-no-foot-right">
+            <p class="est2m-no-foot-title">Date of Receive Car</p>
+            <p class="est2m-no-foot-val">{{ models.submission_date | formatDate }}</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ---------- BARIS 2 : info-1 (type) | info-2 (estimator) ---------- -->
+    <!-- ---------- BARIS 2 : info-1 (type) | info-2 (estimator) ----------
+         Tanpa background / border / box-shadow — hanya teks + foto lingkaran
+         info-1 : GR - General Service            (value 11px)
+         info-2 : foto lingkaran | Estimator      (title 9px)
+                              | nama estimator    (value 11px)
+    -->
     <div class="est2m-row2">
       <div class="info-1">
-        <div class="area-box area-box-type">
-          <div class="type-badge">
-            <span class="type-abbr-info1">{{ helpers.typeAbbr }}</span>
-            <span class="type-full-info1">{{ models.type }}</span>
-          </div>
-        </div>
+        <span class="est2m-type-val">
+          {{ helpers.typeAbbr }}<template v-if="helpers.typeAbbr !== models.type"> - {{ models.type }}</template>
+        </span>
       </div>
       <div class="info-2">
-        <div class="area-box area-box-type">
-          <div class="type-badge">
-            <span class="type-full-info2"><i class="fa fa-user"></i> Estimator</span>
-            <span class="type-abbr-info2">{{ models.created_by ? models.created_by.name : '-' }}</span>
-          </div>
+        <img
+          v-if="models.created_by && models.created_by.photo"
+          class="est2m-avatar"
+          :src="models.created_by.photo"
+          :alt="models.created_by.name"
+        />
+        <img v-else class="est2m-avatar" src="/img/avatars/male.jpeg" alt="Estimator" />
+        <div class="est2m-est">
+          <span class="est2m-est-title">Estimator</span>
+          <span class="est2m-est-name">{{ models.created_by ? models.created_by.name : '-' }}</span>
         </div>
       </div>
     </div>
@@ -380,8 +389,7 @@ export default {
    KHUSUS HP (<= 540px) — halaman view estimation
    Gaya card list mengikuti pola delivery_schedule/mobile.vue.
    Ukuran teks/icon disesuaikan untuk HP (bukan copy desktop),
-   kecuali info-1 & info-2 : pakai container query -> SUDAH AMAN,
-   gayanya TIDAK diubah di sini.
+   info-1 & info-2 : teks polos tanpa box (lihat blok BARIS 2).
    ============================================================= */
 
 /* =============================================================
@@ -390,7 +398,7 @@ export default {
 .est2-mobile {
   --est2m-row2-info1: 50%;        /* lebar info-1 (type) di baris 2   */
   --est2m-row2-info2: 50%;        /* lebar info-2 (estimator)          */
-  --est2m-no-size: 18px;          /* ukuran badge No estimation        */
+  --est2m-no-size: 14px;          /* ukuran badge No estimation        */
   --est2m-veh-height: 240px;      /* tinggi box foto kendaraan         */
   --est2m-pic-caption-w: 56%;     /* lebar caption mobil (desktop 60%) */
   --est2m-engine-height: 220px;   /* tinggi box engine (isi absolute)  */
@@ -418,68 +426,142 @@ export default {
 }
 
 /* =============================================================
-   BAGIAN ATAS : peletakan ulang (isi & icon sama dengan tablet)
+   BARIS 1 : info-3 versi HP
+   -------------------------------------------------------------
+     ATAS BOX (di luar) = label halaman (kiri)
+                          | Estimation Date / Expire Date (kanan)
+     DALAM BOX          = badge No (kiri, gantikan posisi label)
+                          | Date of Receive Car (kanan)
    ============================================================= */
-
-/* ---------- BARIS 1 : info-3 (full width) ---------- */
 .est2m-row1 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;                       /* jarak antara topbar & box */
   width: 100%;
   box-sizing: border-box;
 }
-.est2-mobile .est2m-row1 .info-3 {
+
+/* --- TOPBAR : label kiri | tanggal kanan (di luar box) --- */
+.est2m-topbar {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;        /* label sejajar baris atas blok tanggal */
+  gap: 8px;
   width: 100%;
-  padding: 0;                     /* jarak pakai gap container */
+  box-sizing: border-box;
+}
+.est2m-topbar-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 16px;                /* proporsional dgn tanggal (11px) */
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
-/* info-3 versi HP : kolom kiri/kanan tetap sejajar seperti tablet,
-   tapi dirapatkan supaya No & tanggal tidak meluber di 390px */
-.est2-mobile .info-3 .area-box {
-  padding: 8px 10px;
+/* --- tanggal : isi sisa lebar topbar, konten tetap rata kanan --- */
+.est2m-topbar .est2m-dates-top {
+  flex: 1 1 auto;
+  width: auto;                    /* sebelumnya 100% -> di topbar pakai sisa ruang */
+  max-width: 100%;
+}
+
+/* --- ATAS BOX : Estimation Date | / | Expire Date (rata kanan) ---
+   class input-group + inline style ada di template (sama persis
+   dgn tablet/desktop) -> align-items center membuat "/" sejajar
+   di tengah pasangan title+nilai */
+.est2m-dates-top {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  row-gap: 2px;                   /* kalau wrap, jarak antar baris rapat */
+}
+.est2m-dates-top .group-item {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.est2m-dates-top .group-item .input-title {
+  margin: 0;
+  font-size: 9px;                 /* desktop : 11px */
+  font-weight: 600;
+  line-height: 1.1;
+}
+.est2m-dates-top .group-item > p:not(.input-title) {
+  margin: 0;
+  font-size: 11px;                /* desktop : 13px */
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.est2m-dates-top .separator {
+  padding: 0 6px;                 /* desktop : 0 15px */
+  font-size: 11px;
+}
+
+/* --- BOX : column, rapi & tidak meluber --- */
+.est2m-row1 .area-box {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
   overflow: hidden;               /* pengaman : isi tidak keluar box */
 }
-.est2-mobile .info-3 .info-3-left {
-  gap: 4px;                       /* desktop : 8px */
-}
-.est2-mobile .info-3 .info-3-no {
-  font-size: var(--est2m-no-size, 18px);   /* desktop : 25px */
-}
-.est2-mobile .info-3 .info-3-date-title {
-  font-size: 9px;
-  margin: 0;
-}
-.est2-mobile .info-3 .info-3-date-val {
-  font-size: 13px;                /* desktop : 14px */
-}
-.est2-mobile .info-3 .info-3-right {
-  padding: 0;                     /* desktop : 12px 12px 0 */
-  gap: 2px;                       /* desktop : 4px */
-}
-.est2-mobile .info-3 .area-title-info-3 {
-  font-size: 14px;                /* desktop : 18px */
-  line-height: 1.2;
-}
-.est2-mobile .info-3 .group-item .input-title {
-  font-size: 10px;                /* desktop : 11px */
-  line-height: 1.1;
-  margin: 0;
-}
-.est2-mobile .info-3 .group-item > p:not(.input-title) {
-  font-size: 13px;
-  line-height: 1.2;
-  margin: 0;                      /* hilangkan margin <p> bawaan 16px */
-}
-.est2-mobile .info-3 .separator {
-  padding: 0 6px;                 /* desktop : 0 15px */
+
+/* --- badge No : mengisi tempat label lama (kiri di dalam box),
+     ukuran disesuaikan supaya proporsional dgn tanggal kanan --- */
+.est2m-no-foot .info-3-no {
+  display: inline-block;
+  flex: 0 0 auto;
+  font-size: var(--est2m-no-size, 14px);  /* atur di variable --est2m-no-size */
+  padding: 4px 10px;                       /* override .badge bawaan (6px 16px) */
+  white-space: nowrap;
 }
 
-/* ---------- BARIS 2 : info-1 | info-2 (50 : 50)
-     >>> TIDAK DIUBAH : sudah aman (container query) <<< ---------- */
+/* --- Baris dalam box : badge No (kiri) | Date of Receive Car (kanan) --- */
+.est2m-no-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;          /* badge sejajar baris nilai tanggal kanan */
+  gap: 10px;
+  min-width: 0;
+}
+.est2m-no-foot-right {
+  text-align: right;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.est2m-no-foot-title {
+  margin: 0;
+  font-size: 9px;
+  font-weight: 500;
+  color: #888;
+  line-height: 1.2;
+}
+.est2m-no-foot-val {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* ---------- /* =============================================================
+   BARIS 2 : info-1 (type) | info-2 (estimator)
+   -------------------------------------------------------------
+   TANPA background / border / box-shadow (class area-box sudah
+   dilepas dari template) — hanya teks + foto lingkaran :
+     info-1 : "GR - General Service"            value 11px
+     info-2 : foto lingkaran | "Estimator"      title 9px
+                             | nama estimator   value 11px
+   ============================================================= */
 .est2m-row2 {
   display: flex;
   flex-direction: row;
-  align-items: stretch;           /* tinggi kedua area sama */
-  gap: 12px;
+  align-items: center;            /* teks kiri sejajar tengah dgn foto kanan */
+  gap: 10px;
   width: 100%;
+  padding: 2px 0;                 /* jarak tipis ke baris atas & bawah */
   box-sizing: border-box;
 }
 .est2-mobile .est2m-row2 .info-1 {
@@ -491,6 +573,46 @@ export default {
   width: var(--est2m-row2-info2, 50%);
   min-width: 0;
   padding: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* --- info-1 : "GR - General Service" (tanpa box) --- */
+.est2m-type-val {
+  font-size: 13px;                /* value : sama dgn nama estimator */
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+/* --- info-2 : foto lingkaran + label & nama estimator --- */
+.est2m-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;             /* lingkaran */
+  object-fit: cover;
+  display: block;
+  flex: 0 0 auto;
+}
+.est2m-est {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.est2m-est-title {
+  font-size: 9px;                 /* label "Estimator" */
+  font-weight: 500;
+  color: #888;
+  line-height: 1.2;
+}
+.est2m-est-name {
+  font-size: 11px;                /* value : nama estimator */
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 /* ---------- BARIS 3 : wo-vehicle-pic (full width + tinggi pasti)
