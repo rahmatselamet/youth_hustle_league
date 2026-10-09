@@ -80,7 +80,7 @@
 
         <!-- ============ FOOTER BUTTONS (tetap di container) ============ -->
         <template #footer>
-          <div class="d-flex justify-content-between align-items-center est2-footer">
+          <div v-if="!isMobileView" class="d-flex justify-content-between align-items-center est2-footer">
             <div>
               <button type="button" variant="light" class="btn-action text-muted" @click="$router.go(-1)">
                 <i class="fa fa-arrow-left mr-2"></i>
@@ -111,32 +111,337 @@
           </div>
         </template>
       </b-card>
-    </div>
+	  <!-- ============================================================
+           FAB SPEED-DIAL "BUNGA MATAHARI" (khusus HP)
+           - Pusat bunga = tombol utama (pojok kanan bawah)
+           - Kelopak ICON-ONLY melingkar, urutan bawah -> atas :
+             Delete -> Edit -> Print -> Set as WO
+           - Back = lingkaran terpisah di pojok KIRI, sejajar tombol utama
+           - Ubah jarak kelopak lewat --est2-fab-radius di <style>
+      ============================================================ -->
+      <div v-if="isMobileView" class="est2-fab-wrap" :class="{ 'is-open': fabOpen }">
+        <!-- BACKDROP : klik area gelap untuk menutup -->
+        <div v-if="fabOpen" class="est2-fab-backdrop" @click="closeFab"></div>
+
+        <!-- BACK : pojok KIRI layar, sejajar dgn tombol utama -->
+        <button
+          type="button"
+          class="est2-fab-side"
+          title="Back"
+          @click="closeFab(); $router.go(-1)"
+        >
+          <i class="fa fa-arrow-left"></i>
+        </button>
+
+        <!-- AREA KANAN : pusat bunga = tombol utama -->
+        <div class="est2-fab-anchor">
+          <!-- SUBMENU PRINT : panel di ATAS bunga -->
+          <div v-if="fabPrintOpen" class="est2-fab-sub">
+            <button type="button" class="est2-fab-subitem" @click="closeFab(); printWorkOrder()">
+              <i class="fa fa-file-pdf-o"></i> Work Order (PDF)
+            </button>
+            <button type="button" class="est2-fab-subitem" @click="closeFab(); printWorkOrderImage()">
+              <i class="fa fa-picture-o"></i> Work Order (Image)
+            </button>
+          </div>
+
+          <!-- KELOPAK : icon-only melingkar.
+               --est2-fab-angle : -90deg = kiri (paling bawah), 0deg = atas
+               --est2-fab-delay : jeda mekar (bawah dulu -> atas kemudian) -->
+          <div class="est2-fab-menu">
+            <!-- 1. DELETE (kelopak paling bawah) : hanya user ber-akses delete -->
+            <div class="est2-fab-slot" style="--est2-fab-angle: -90deg; --est2-fab-delay: 0s;">
+              <button
+                v-if="$store.state.permission.delete"
+                type="button"
+                class="est2-fab-item is-danger"
+                title="Delete"
+                @click="closeFab(); destroy()"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
+
+            <!-- 2. EDIT -->
+            <div class="est2-fab-slot" style="--est2-fab-angle: -60deg; --est2-fab-delay: 0.05s;">
+              <router-link
+                v-if="$store.state.permission.update"
+                :to="`/${config.uri}/edit/${models.id}`"
+                class="est2-fab-item  is-primary"
+                title="Edit"
+                @click.native="closeFab"
+              >
+                <i class="fa fa-pencil"></i>
+              </router-link>
+            </div>
+
+            <!-- 3. PRINT -> buka submenu -->
+            <div class="est2-fab-slot" style="--est2-fab-angle: -30deg; --est2-fab-delay: 0.10s;">
+              <button
+                type="button"
+                class="est2-fab-item"
+                :class="{ 'is-sub-open': fabPrintOpen }"
+                title="Print"
+                @click="fabPrintOpen = !fabPrintOpen"
+              >
+                <i class="fa fa-print text-tinfo"></i>
+              </button>
+            </div>
+
+            <!-- 4. SET AS WO (kelopak paling ATAS) -->
+            <div class="est2-fab-slot" style="--est2-fab-angle: 0deg; --est2-fab-delay: 0.15s;">
+              <button
+                v-if="$store.state.permission.send"
+                type="button"
+                class="est2-fab-item"
+                title="Set as WO"
+                @click="closeFab(); openSendWoModal()"
+              >
+                <i class="fa fa-upload text-success"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- TOMBOL UTAMA (pusat bunga) -->
+          <button
+            type="button"
+            class="est2-fab-main"
+            :title="fabOpen ? 'Close' : 'More actions'"
+            @click="toggleFab()"
+          >
+            <i class="fa" :class="fabOpen ? 'fa-times' : 'fa-ellipsis-h'"></i>
+          </button>
+        </div>
+      </div>
+	  </div>
   </div>
 </template>
 <style scoped>
 /* =============================================================
    KHUSUS CONTAINER view2.vue
-   Style tampilan desktop pindah ke view2-desktop.vue.
    ============================================================= */
 
-/* Footer tombol : jangan overflow di layar kecil */
+/* Footer tombol : jangan overflow di layar kecil (tablet) */
 .est2-footer {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* =============================================================
+   FAB SPEED-DIAL "BUNGA MATAHARI" (khusus HP <= 540px)
+   -------------------------------------------------------------
+   Pusat bunga = .est2-fab-main (pojok kanan bawah).
+   Kelopak icon melingkar mengelilinginya, mekar dari bawah ke atas.
+   Back = lingkaran terpisah di pojok KIRI, sejajar tombol utama.
+   VARIABEL ADJUST ada di blok .est2-fab-wrap.
+   ============================================================= */
+.est2-fab-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(40px + env(safe-area-inset-bottom, 0px));  /* aman utk iPhone */
+  z-index: 1030;                 /* di bawah modal bootstrap (1050) */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  pointer-events: none;          /* hanya tombol yang bisa diklik —
+                                    konten halaman di belakang tetap jalan */
+
+  /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+  --est2-fab-size: 42px;         /* diameter tombol utama & tombol Back */
+  --est2-fab-item-size: 32px;    /* diameter kelopak (icon) */
+  --est2-fab-radius: 75px;      /* jarak kelopak dari pusat
+                                    (makin besar = makin melebar) */
+}
+
+/* BACKDROP gelap di seluruh layar (hanya saat terbuka) */
+.est2-fab-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+  z-index: 0;
+}
+
+/* ---------- BACK : pojok KIRI, sejajar dgn tombol utama ----------
+   HANYA muncul saat FAB terbuka (lihat aturan
+   ".est2-fab-wrap:not(.is-open) .est2-fab-side" di bawah) */
+.est2-fab-side {
+  position: relative;
+  z-index: 2;                    /* di atas backdrop : Back tetap bisa diklik */
+  pointer-events: auto;
+  width: var(--est2-fab-size, 42px);
+  height: var(--est2-fab-size, 42px);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(190, 190, 190);
+  color: #888;
+  font-size: 16px;
+  cursor: pointer;
+  /* box-shadow: 0 0 12px var(--uki-brand, rgba(187, 62, 8, 0.4)); */
+  /* animasi : meluncur masuk dari kiri saat FAB dibuka */
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.18s ease, transform 0.22s ease;
+}
+.est2-fab-side:active { transform: scale(0.93); }
+
+/* kondisi TERTUTUP : Back disembunyikan + tidak bisa diklik */
+.est2-fab-wrap:not(.is-open) .est2-fab-side {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-16px);  /* meluncur keluar ke kiri */
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.18s ease, visibility 0.18s;
+}
+
+/* ---------- AREA KANAN : pusat bunga = tombol utama ---------- */
+.est2-fab-anchor {
+  position: relative;
+  z-index: 1;
+  width: var(--est2-fab-size, 42px);
+  height: var(--est2-fab-size, 42px);
+  pointer-events: auto;
+}
+
+/* ---------- KELOPAK : panel lingkar icon ---------- */
+.est2-fab-menu {
+  position: absolute;
+  left: 50%;
+  top: 50%;                      /* pusat = tengah tombol utama */
+  width: 0;
+  height: 0;
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s ease, visibility 0.18s;
+}
+.est2-fab-wrap.is-open .est2-fab-menu {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 1 slot = 1 kelopak : diputar ke sudut lalu digeser sejauh radius,
+   lalu diputar BALIK supaya icon selalu tegak (tidak ikut miring) */
+.est2-fab-slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform:
+    rotate(var(--est2-fab-angle, 0deg))
+    translateY(calc(-1 * var(--est2-fab-radius, 110px)))
+    rotate(calc(-1 * var(--est2-fab-angle, 0deg)));
+}
+
+/* kelopak : lingkaran ICON SAJA (tanpa label) */
+.est2-fab-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--est2-fab-item-size, 32px);
+  height: var(--est2-fab-item-size, 32px);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #444444;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  /* animasi : kuncup -> mekar */
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.3);
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.est2-fab-wrap.is-open .est2-fab-item {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  /* mekar BERURUTAN dari bawah (Delete) ke atas (Set as WO) */
+  transition-delay: var(--est2-fab-delay, 0s);
+}
+.est2-fab-item:active { transform: translate(-50%, -50%) scale(0.92); }
+
+/* warna per aksi (nuansa tombol footer lama) */
+.est2-fab-item.is-danger { color: #dc3545; }
+.est2-fab-item.is-primary {
+  background: linear-gradient(135deg, var(--uki-brand-solid, #bb3e08), var(--uki-brand-deep, #b94d1f));
+  color: #ffffff;
+}
+/* item Print saat submenu terbuka : ditandai glow brand */
+.est2-fab-item.is-sub-open {
+  color: var(--uki-brand, #bb3e08);
+  box-shadow: 0 4px 14px rgba(185, 77, 31, 0.45);
+}
+
+/* ---------- SUBMENU PRINT : panel di ATAS bunga ---------- */
+.est2-fab-sub {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--est2-fab-radius, 80px) + var(--est2-fab-item-size, 32px) / 2 + 6px);  /* di atas kelopak Print */
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  animation: est2-fab-pop 0.18s ease;
+}
+.est2-fab-subitem {
+  border: none;
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #444444;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.est2-fab-subitem:active { background: rgba(185, 77, 31, 0.12); }
+@keyframes est2-fab-pop {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- TOMBOL UTAMA (pusat bunga) ---------- */
+.est2-fab-main {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.4);
+  color: #888;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 0 12px var(--uki-brand, rgba(187, 62, 8, 0.4));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.est2-fab-main:active { transform: scale(0.93); }
+.est2-fab-main .fa { transition: transform 0.2s ease; }
+.est2-fab-wrap.is-open .est2-fab-main .fa { transform: rotate(90deg); }
+
+/* Footer lama sudah tidak dipakai di HP (di-v-if kan) */
 @media (max-width: 540px) {
-  .est2-footer {
-    justify-content: center !important;
-  }
-  .est2-footer > div {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
+  .est2-footer { display: none; }
 }
 </style>
 
@@ -176,6 +481,9 @@
         // ==== RESPONSIVE : deteksi lebar layar ====
 				isTabletView: false,     // 541 - 1032 px
 				isMobileView: false,     // <= 540 px
+				// ==== FAB SPEED-DIAL (khusus HP) ====
+				fabOpen: false,        // menu FAB terbuka / tertutup
+				fabPrintOpen: false,   // submenu Print (PDF / Image) terbuka / tertutup
 				viewportQueries: null,
 				viewportHandler: null,
 			}
@@ -460,6 +768,15 @@
 				this.models.estimation_note = "";
             	this.$bvModal.show('sendWoModal');
         	},
+			// ==== FAB SPEED-DIAL (khusus HP) ====
+			toggleFab() {
+				this.fabOpen = !this.fabOpen;
+				if (!this.fabOpen) this.fabPrintOpen = false;
+			},
+			closeFab() {
+				this.fabOpen = false;
+				this.fabPrintOpen = false;
+			},
 			async fetchServiceDiscounts() {
   				const serviceIds = this.models.services.map(s => s.service_id);
   				const customerTypeId = this.models.customer_detail && this.models.customer_detail.customer_type_id;
