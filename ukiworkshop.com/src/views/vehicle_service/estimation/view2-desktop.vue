@@ -1,7 +1,4 @@
 <template>
-  <div class="form-horizontal">
-		<div class="animated fadeIn">
-			<b-card>
         <div class="view-estimation-2">
           <!-- ============================================================
           WO ROW UP (baris atas utama) — width: 100%
@@ -495,9 +492,6 @@
           </div>
           <!-- /wo-row-down -->
         </div>
-      </b-card>
-	  </div>
-	</div>
 </template>
 <style scoped>
 /* =============================================================

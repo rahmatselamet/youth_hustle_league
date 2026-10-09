@@ -649,7 +649,7 @@ export default {
 .est2t-row2 .wo-pic-plate {
   top: 10px;
   right: 10px;
-  min-width: 0;                      /* desktop : 183px */
+  min-width: 150px;                      /* desktop : 183px */
   min-height: 0;                     /* desktop : 70px  */
   padding: 5px 12px;                 /* desktop : 6px 16px */
 }
@@ -787,8 +787,10 @@ export default {
   align-items: center;
   gap: 10px;
   margin-top: 8px;
+  padding-top: 8px;
   font-size: 18px;
   font-weight: 700;
+  border-top: 3px solid var(--uki-border-table, rgba(185, 77, 31, 0.35));
 }
 .est2t-disc { margin-top: 4px; text-align: right; font-size: 12px; }
 
