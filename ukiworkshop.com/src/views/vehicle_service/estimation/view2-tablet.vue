@@ -60,60 +60,8 @@
 
     <!-- ---------- BARIS 2 : wo-vehicle-pic (60%) | info-4 (40%) ---------- -->
     <div class="est2t-row2">
-      <div class="wo-vehicle-pic">
-        <div class="area-box area-vehicle-pic">
-          <div class="wo-pic-wrapper">
-            <!-- GAMBAR kendaraan (sama desktop) -->
-            <img
-              v-if="models.vehicle_detail.model_detail && models.vehicle_detail.model_detail.image"
-              :src="models.vehicle_detail.model_detail.image"
-              class="wo-pic-img"
-              alt="Vehicle Picture"
-            />
-            <div v-else class="wo-pic-noimage">
-              <i class="fa fa-car"></i>
-              <p>Vehicle Picture</p>
-            </div>
-            <!-- CAPTION : brand / type / model + VIN (sama desktop) -->
-            <div class="wo-pic-caption">
-              <div class="wo-pc-top">
-                <p class="wo-pc-brand" v-if="models.vehicle_detail.brand_detail">{{ models.vehicle_detail.brand_detail.name }}</p>
-                <p class="wo-pc-type" v-if="models.vehicle_detail.type_detail">{{ models.vehicle_detail.type_detail.name }}</p>
-                <p class="wo-pc-model" v-if="models.vehicle_detail.model_detail">
-                  {{ models.vehicle_detail.model_detail.model }} | {{ models.vehicle_detail.year_production }}<br>
-                  <img class="wo-pc-ic-img-small" src="/img/icon/color_wheel.png"/> {{ models.vehicle_detail.color_detail ? models.vehicle_detail.color_detail.name : 'N/A' }}
-                </p>
-              </div>
-              <div class="wo-pc-row">
-                <img class="wo-pc-ic-img" src="/img/icon/chassis.png" alt="VIN" />
-                <div class="wo-pc-info">
-                  <span class="wo-pc-label">VIN</span>
-                  <span class="wo-pc-val">{{ models.vehicle_detail.chassis_number }}</span>
-                </div>
-              </div>
-            </div>
-            <!-- PLAT NOMOR (sama desktop) -->
-            <div class="wo-pic-plate">
-              <p class="wo-plate-nopol">{{ models.vehicle_detail.vehicle_number }}</p>
-              <span class="wo-plate-line"></span>
-              <p class="wo-plate-stnk">{{ models.vehicle_detail.stnk_date | formatDate }}</p>
-            </div>
-            <!-- ODOMETER + HISTORY (sama desktop) -->
-            <div class="wo-pic-odo">
-              <div class="wo-odo-block">
-                <img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
-                <div class="wo-odo-info">
-                  <span class="wo-odo-label">Odometer</span>
-                  <span class="wo-odo-val">{{ models.odometer_in | currency }}</span>
-                </div>
-              </div>
-              <button type="button" class="wo-odo-history" @click="actions.openVehicleHistoryModal()" title="Vehicle History">
-                <img class="wo-odo-img" src="/img/icon/history.png" alt="History" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- wo-vehicle-pic : component bersama VehiclePic -->
+      <vehicle-pic :models="models" @open-history="actions.openVehicleHistoryModal" />
 
       <div class="info-4">
         <div class="area-box area-box-info-4">
@@ -434,8 +382,11 @@
 </template>
 
 <script>
+import VehiclePic from '@/components/vehicle_pic.vue';
+
 export default {
   name: 'ViewEstimationTablet',
+  components: { VehiclePic },
   props: {
     models: { type: Object, required: true },
     customerDeposits: { type: Array, default: () => [] },
@@ -469,15 +420,117 @@ export default {
                                      auto  = ikut isi konten (perilaku sekarang)
                                      ganti jadi angka, mis. 160px,
                                      maka ketiga area tingginya pas 160px */
-  --est2t-row2-pic: 60%;          /* lebar wo-vehicle-pic         */
-  --est2t-row2-engine: 40%;       /* lebar info-4 (engine)        */
+  --est2t-row2-pic: 55%;          /* lebar wo-vehicle-pic         */
+  --est2t-row2-engine: 45%;       /* lebar info-4 (engine)        */
   --est2t-row2-height: 280px;     /* tinggi minimum baris 2       */
   --est2t-engine-grid-left: 46%;  /* <<< BARU : posisi mulai teks engine dari kiri box
                                      (desktop 55%; tablet ikut tepi gambar ±46%) */
-  --est2t-pic-caption-w: 52%;     /* <<< BARU : lebar caption mobil
-                                     (desktop 60%; jangan di atas 55% agar tidak
-                                      menabrak plat & odometer) */
   --est2t-cust-height: 240px;     /* tinggi box Customer (baris 3)*/
+}
+
+/* =============================================================
+   ADJUST VehiclePic — KHUSUS view estimation TABLET (541-1032px)
+   -------------------------------------------------------------
+   File INI yang me-render <vehicle-pic> -> [data-v-xxx] milik file
+   ini yang menempel di root component -> override di sini yang
+   berlaku. BUKAN di container view2.vue.
+   ".est2-tablet .vehicle-pic" meng-compile jadi
+   "... .vehicle-pic[data-v-xxx]" = 0-3-0 -> MENANG atas scoped
+   component (0-2-0) & TIDAK bocor ke desktop/mobile/WO/form.
+   SEMUA nilai = DEFAULT component (tampil 100% sama dengan sebelumnya).
+   Catatan tablet : pic ada di .est2t-row2 (align-items: stretch,
+   min-height = --est2t-row2-height 280px, lebar 60%) -> kalau kartu
+   ada ruang kosong, kecilkan --est2t-row2-height atau aktifkan
+   align-self di bawah.
+   ============================================================= */
+.est2-tablet .vehicle-pic {
+  /* ---- GAMBAR ---- */
+  --veh-img-h: 160px;        /* viewport sempit : kalau gambar terasa
+                                besar, turunkan ke 140-150px */
+  --veh-img-out: 0.6;
+  --veh-img-maxw: 88%;
+  --veh-noicon-size: 22px;
+  --veh-noicon-font: 12px;
+
+  /* ---- ISI KARTU ---- */
+  --veh-flow-gap: 5px;
+  --veh-flow-pad-under: 0px;
+  --veh-flow-pad-x: 15px;
+  --veh-flow-pad-bottom: 12px;
+
+  /* ---- TINGGI KARTU (area-vehicle-pic) ---- */
+  --veh-card-h: 280px;   /* patok tinggi kartu desktop. auto = ikut stretch baris.
+                            >>> lihat catatan penting di bawah sebelum mematok! */
+
+  /* ---- TINGGI KARTU (hanya jika STEP 3 sudah dikerjakan) ---- */
+  /* --veh-card-h: 300px; */   /* auto = ikut tinggi .est2t-row2 */
+
+  /* ---- PLAT NOMOR + STNK ---- */
+  --veh-plate-min-w: 45%;
+  --veh-plate-pad: 4px 14px;
+  --veh-plate-mt: 2px;
+  --veh-plate-bg: rgb(85, 85, 85);
+  --veh-plate-radius: 6px;
+  --veh-plate-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.35);
+  --veh-plate-color: #ffffff;
+  --veh-nopol-size: 14px;
+  --veh-nopol-space: 3px;
+  --veh-plate-line-h: 2px;
+  --veh-plate-line-bg: #ffffff;
+  --veh-plate-line-margin: 3px 0;
+  --veh-stnk-size: 9px;
+  --veh-stnk-space: 2px;
+
+  /* ---- ODOMETER ---- */
+  --veh-odo-gap: 6px;
+  --veh-odo-icon: 22px;
+  --veh-odo-size: 16px;
+
+  /* ---- GARIS JALAN (animasi) ---- */
+  --veh-road-speed: 1.5s;
+  --veh-road-thick: 10px;
+  --veh-road-tilt: -40deg;
+  --veh-road-radius: 4px;
+  --veh-road-gap: 6px;
+  --veh-road-pad: 4px;
+  --veh-road-end-gap: 8px;
+  --veh-road-dot-size: 10px;
+  --veh-road-dot-border: 2px;
+  --veh-road-dot-color: var(--uki-focus, rgba(185, 77, 31, 0.55));
+  --veh-road-dot-bg: #ffffff;
+  --veh-road-idle: rgba(185, 77, 31, 0.14);
+  --veh-road-lit: linear-gradient(90deg, var(--uki-brand-deep, #b94d1f) 0%, var(--uki-brand-solid, #bb3e08) 100%);
+
+  /* ---- BRAND / TYPE / WARNA / MODEL ---- */
+  --veh-spec-gap: 2px;
+  --veh-line1-gap: 8px;
+  --veh-name-gap: 4px;
+  --veh-brand-size: 17px;
+  --veh-type-size: 14px;
+  --veh-color-size: 13px;
+  --veh-color-icon: 13px;
+  --veh-color-gap: 4px;
+  --veh-model-size: 12px;
+  --veh-model-color: #666666;
+
+  /* ---- VIN + TOMBOL HISTORY ---- */
+  --veh-vin-icon: 22px;
+  --veh-vin-gap: 8px;
+  --veh-vin-info-gap: 2px;
+  --veh-vin-label-size: 11px;
+  --veh-vin-label-color: #888888;
+  --veh-vin-val-size: 14px;
+  --veh-hist-pad: 5px 8px;
+  --veh-hist-icon: 20px;
+  --veh-hist-bg: rgba(255, 255, 255, 0.55);
+  --veh-hist-radius: 8px;
+  --veh-hist-hover-bg: rgba(192, 192, 192, 0.55);
+
+  /* ---- OPSIONAL : blok pic TIDAK ikut stretch baris 2 ----
+     Aktifkan kalau .est2t-row2 (dipaksa --est2t-row2-height / tinggi
+     engine) lebih tinggi dari isi kartu -> ruang kosong di bawah kartu.
+     Aman saat <=767px (row2 jadi column + width pic dipaksa 100%). */
+  /* align-self: flex-start; */
 }
 
 .est2-responsive {
@@ -629,43 +682,6 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;           /* nilai panjang dipotong rapi, bukan hilang */
 }
-
-/* --- [4] GAMBAR + CAPTION mobil --- */
-.est2t-row2 .wo-pic-wrapper { overflow: hidden; }  /* pengaman : isi tidak keluar box */
-.est2t-row2 .wo-pic-img { max-height: 100%; }      /* ikut tinggi box (object-fit contain -> rasio aman) */
-.est2t-row2 .wo-pic-caption {
-  width: var(--est2t-pic-caption-w, 52%);  /* desktop : 60% — biar tidak ketimpa plat & odometer */
-  padding: 8px 10px;                       /* desktop : 12px 14px */
-}
-.est2t-row2 .wo-pc-brand { font-size: 22px; }        /* desktop : 32px */
-.est2t-row2 .wo-pc-type  { font-size: 12px; }        /* desktop : 14px */
-.est2t-row2 .wo-pc-model { font-size: 11px; }        /* desktop : 13px */
-.est2t-row2 .wo-pc-label { font-size: 11px; }        /* desktop : 14px */
-.est2t-row2 .wo-pc-val   { font-size: 13px; }        /* desktop : 16px */
-.est2t-row2 .wo-pc-ic-img { width: 22px; height: 22px; }        /* desktop : 28px */
-.est2t-row2 .wo-pc-ic-img-small { width: 14px; height: 14px; }  /* desktop : 18px */
-
-/* --- [4] PLAT NOMOR : min-width 183px desktop -> ikut isi --- */
-.est2t-row2 .wo-pic-plate {
-  top: 10px;
-  right: 10px;
-  min-width: 150px;                      /* desktop : 183px */
-  min-height: 0;                     /* desktop : 70px  */
-  padding: 5px 12px;                 /* desktop : 6px 16px */
-}
-.est2t-row2 .wo-plate-nopol { font-size: 17px; letter-spacing: 1.5px; } /* desktop : 20px / 2px */
-.est2t-row2 .wo-plate-stnk  { font-size: 12px; }          /* desktop : 14px */
-
-/* --- [4] ODOMETER + tombol history --- */
-.est2t-row2 .wo-pic-odo {
-  bottom: 10px;
-  right: 10px;
-  gap: 8px;                          /* desktop : 12px */
-}
-.est2t-row2 .wo-odo-img { width: 24px; height: 24px; }   /* desktop : 28px */
-.est2t-row2 .wo-odo-label { font-size: 11px; }           /* desktop : 14px */
-.est2t-row2 .wo-odo-val   { font-size: 14px; }           /* desktop : 16px */
-.est2t-row2 .wo-odo-history { padding: 4px; }
 
 /* --- [5] 541-767px : dua kolom di-stack ke bawah ---
    Di bawah 768px kolom engine (40%) terlalu sempit utk 5 item,

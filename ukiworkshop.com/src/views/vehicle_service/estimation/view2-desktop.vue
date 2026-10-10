@@ -4,69 +4,8 @@
           WO ROW UP (baris atas utama) — width: 100%
           ============================================================= -->
           <div class="wo-row-up">
-            <!-- ============ Kolom 1 : WO VEHICLE PIC ============ -->
-            <div class="wo-vehicle-pic">
-              <div class="area-box area-vehicle-pic">
-                <!-- ============================================================
-                    WO VEHICLE PIC : pola dashboard-profile
-                    LAYER 1 = gambar (seperti .img-profile di dashboard)
-                    LAYER 2 = caption nilai2 (seperti .img-profile-caption) DI ATAS gambar
-                ============================================================ -->
-                <div class="wo-pic-wrapper">
-                  <!-- LAYER 1 : GAMBAR kendaraan (80% box, max 300x185) -->
-                  <img
-                    v-if="models.vehicle_detail.model_detail && models.vehicle_detail.model_detail.image"
-                    :src="models.vehicle_detail.model_detail.image"
-                    class="wo-pic-img"
-                    alt="Vehicle Picture"
-                  />
-                  <div v-else class="wo-pic-noimage">
-                    <i class="fa fa-car"></i>
-                    <p>Vehicle Picture</p>
-                  </div>
-                  <!-- LAYER 2 : CAPTION panel KIRI (gaya area-box-info-4) -->
-                  <div class="wo-pic-caption">
-                    <!-- BAGIAN 1 : Brand / Type / Model | Tahun -->
-                    <div class="wo-pc-top">
-                      <p class="wo-pc-brand" v-if="models.vehicle_detail.brand_detail">{{ models.vehicle_detail.brand_detail.name }}</p>
-                      <p class="wo-pc-type" v-if="models.vehicle_detail.type_detail">{{ models.vehicle_detail.type_detail.name }}</p>
-                      <p class="wo-pc-model" v-if="models.vehicle_detail.model_detail">
-                        {{ models.vehicle_detail.model_detail.model }} | {{ models.vehicle_detail.year_production }}<br>
-                        <img class="wo-pc-ic-img-small" src="/img/icon/color_wheel.png"/> {{ models.vehicle_detail.color_detail ? models.vehicle_detail.color_detail.name : 'N/A' }}
-                      </p>
-                    </div>
-                    <!-- BAGIAN 3 : VIN -->
-                    <div class="wo-pc-row">
-                      <img class="wo-pc-ic-img" src="/img/icon/chassis.png" alt="VIN" />
-                      <div class="wo-pc-info">
-                        <span class="wo-pc-label">VIN</span>
-                        <span class="wo-pc-val">{{ models.vehicle_detail.chassis_number }}</span>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- PLAT NOMOR : pojok kanan atas (background hitam, teks putih) -->
-                  <div class="wo-pic-plate">
-                    <p class="wo-plate-nopol">{{ models.vehicle_detail.vehicle_number }}</p>
-                    <span class="wo-plate-line"></span>
-                    <p class="wo-plate-stnk">{{ models.vehicle_detail.stnk_date | formatDate }}</p>
-                  </div>
-                  <!-- ODOMETER + HISTORY : pojok kanan bawah -->
-                  <div class="wo-pic-odo">
-                    <div class="wo-odo-block">
-                      <img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
-                      <div class="wo-odo-info">
-                        <span class="wo-odo-label">Odometer</span>
-                        <span class="wo-odo-val">{{ models.odometer_in | currency }}</span>
-                      </div>
-                    </div>
-                    <!-- ICON HISTORY : klik -> buka VehicleHistoryModal -->
-                    <button type="button" class="wo-odo-history" @click="actions.openVehicleHistoryModal()" title="Vehicle History">
-                      <img class="wo-odo-img" src="/img/icon/history.png" alt="History" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <!-- ============ Kolom 1 : WO VEHICLE PIC (component bersama) ============ -->
+            <vehicle-pic :models="models" @open-history="actions.openVehicleHistoryModal" />
             <!-- ============ Kolom 2 : WO INFO ============ -->
             <div class="wo-info">
               <!-- Baris ATAS dari wo-info (3 kolom) -->
@@ -500,6 +439,104 @@
    Style layout yang dipakai BERSAMA ada di src/assets/scss/_wo-layout.scss
    ============================================================= */
 
+   /* =============================================================
+   ADJUST VehiclePic — KHUSUS view estimation DESKTOP (>= 1033px)
+   -------------------------------------------------------------
+   File INI yang me-render <vehicle-pic> -> [data-v-xxx] milik file
+   ini yang menempel di root component -> override di sini yang
+   berlaku. BUKAN di container view2.vue (lihat catatan di bawah).
+   Selector ".view-estimation-2 .vehicle-pic" meng-compile jadi
+   "... .vehicle-pic[data-v-xxx]" = spesifisitas 0-3-0 -> MENANG atas
+   scoped component (0-2-0), tidak tergantung urutan CSS bundle, dan
+   TIDAK bocor ke tablet/mobile/WO/form.
+   SEMUA nilai di bawah = DEFAULT component (tampil 100% sama dengan
+   sebelum blok ini ada). Ubah angkanya sesuai kebutuhan desktop.
+   ============================================================= */
+.view-estimation-2 .vehicle-pic {
+  /* ---- GAMBAR ---- */
+  --veh-img-h: 200px;        /* contoh ubah: 190px seperti WO */
+  --veh-img-out: 0.54;        /* 0.6 = 60% gambar di atas tepi kartu */
+  --veh-img-maxw: 88%;
+  --veh-noicon-size: 18px;
+  --veh-noicon-font: 12px;
+
+  /* ---- ISI KARTU ---- */
+  --veh-flow-gap: 5px;
+  --veh-flow-pad-under: 0px;
+  --veh-flow-pad-x: 20px;
+  --veh-flow-pad-bottom: 12px;
+
+  /* ---- TINGGI KARTU (area-vehicle-pic) ---- */
+  --veh-card-h: 300px;   /* patok tinggi kartu desktop. auto = ikut stretch baris.
+                            >>> lihat catatan penting di bawah sebelum mematok! */
+
+  /* ---- PLAT NOMOR + STNK ---- */
+  --veh-plate-min-w: 35%;
+  --veh-plate-pad: 4px 14px;
+  --veh-plate-mt: 2px;
+  --veh-plate-bg: rgb(85, 85, 85);
+  --veh-plate-radius: 6px;
+  --veh-plate-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.35);
+  --veh-plate-color: #ffffff;
+  --veh-nopol-size: 22px;
+  --veh-nopol-space: 3px;
+  --veh-plate-line-h: 2px;
+  --veh-plate-line-bg: #ffffff;
+  --veh-plate-line-margin: 3px 0;
+  --veh-stnk-size: 11px;
+  --veh-stnk-space: 2px;
+
+  /* ---- ODOMETER ---- */
+  --veh-odo-gap: 6px;
+  --veh-odo-icon: 20px;
+  --veh-odo-size: 18px;
+
+  /* ---- GARIS JALAN (animasi) ---- */
+  --veh-road-speed: 1.5s;
+  --veh-road-thick: 10px;
+  --veh-road-tilt: -40deg;
+  --veh-road-radius: 4px;
+  --veh-road-gap: 6px;
+  --veh-road-pad: 4px;
+  --veh-road-end-gap: 8px;
+  --veh-road-dot-size: 10px;
+  --veh-road-dot-border: 2px;
+  --veh-road-dot-color: var(--uki-focus, rgba(185, 77, 31, 0.55));
+  --veh-road-dot-bg: #ffffff;
+  --veh-road-idle: rgba(185, 77, 31, 0.14);
+  --veh-road-lit: linear-gradient(90deg, var(--uki-brand-deep, #b94d1f) 0%, var(--uki-brand-solid, #bb3e08) 100%);
+
+  /* ---- BRAND / TYPE / WARNA / MODEL ---- */
+  --veh-spec-gap: 2px;
+  --veh-line1-gap: 8px;
+  --veh-name-gap: 6px;
+  --veh-brand-size: 18px;
+  --veh-type-size: 14px;
+  --veh-color-size: 12px;
+  --veh-color-icon: 14px;
+  --veh-color-gap: 4px;
+  --veh-model-size: 12px;
+  --veh-model-color: #666666;
+
+  /* ---- VIN + TOMBOL HISTORY ---- */
+  --veh-vin-icon: 28px;
+  --veh-vin-gap: 8px;
+  --veh-vin-info-gap: 2px;
+  --veh-vin-label-size: 12px;
+  --veh-vin-label-color: #888888;
+  --veh-vin-val-size: 18px;
+  --veh-hist-pad: 5px 8px;
+  --veh-hist-icon: 28px;
+  --veh-hist-bg: rgba(255, 255, 255, 0.55);
+  --veh-hist-radius: 8px;
+  --veh-hist-hover-bg: rgba(192, 192, 192, 0.55);
+
+  /* ---- OPSIONAL : blok pic TIDAK ikut stretch .wo-row-up ----
+     Aktifkan kalau ada ruang kosong di bawah isi kartu (kolom wo-info
+     lebih tinggi). Tinggi blok pic jadi = isi. */
+  /* align-self: flex-start; */
+}
+
 /* Lebar kolom SERVICE / PARTS khusus view (45% : 55%)
    Patokan : desktop >= 1025px (cermin dari patokan tablet 1032px) */
 @media (min-width: 1032px) {
@@ -629,8 +666,11 @@
 
 </style>
 <script>
+import VehiclePic from '@/components/vehicle_pic.vue';
+
 export default {
     name: 'ViewEstimationDesktop',
+    components: { VehiclePic },
     props: {
         models: { type: Object, required: true },
         customerDeposits: { type: Array, default: () => [] },

@@ -250,8 +250,8 @@
 
   /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
   --est2-fab-size: 42px;         /* diameter tombol utama & tombol Back */
-  --est2-fab-item-size: 32px;    /* diameter kelopak (icon) */
-  --est2-fab-radius: 75px;      /* jarak kelopak dari pusat
+  --est2-fab-item-size: 42px;    /* diameter kelopak (icon) */
+  --est2-fab-radius: 90px;      /* jarak kelopak dari pusat
                                     (makin besar = makin melebar) */
 }
 

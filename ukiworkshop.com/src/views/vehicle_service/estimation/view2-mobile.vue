@@ -77,94 +77,8 @@
       </div>
     </div>
 
-    <!-- ---------- BARIS 3 : wo-vehicle-pic (layout khusus HP)
-         urutan : gambar polos -> plat -> odometer -> garis jalan (animasi)
-                  -> brand/warna -> model|tahun -> VIN -> tombol History ---------- -->
-    <div class="wo-vehicle-pic">
-      <div class="area-box area-vehicle-pic">
-        <div class="wo-pic-flow">
-
-          <!-- 1. GAMBAR : polos — TANPA background / border / box-shadow -->
-          <div class="wo-pic-imgbox">
-            <img
-              v-if="models.vehicle_detail.model_detail && models.vehicle_detail.model_detail.image"
-              :src="models.vehicle_detail.model_detail.image"
-              class="wo-pic-img"
-              alt="Vehicle Picture"
-            />
-            <div v-else class="wo-pic-noimage">
-              <i class="fa fa-car"></i>
-              <p>Vehicle Picture</p>
-            </div>
-          </div>
-
-          <!-- 2. PLAT NOMOR + STNK (center, di bawah gambar) -->
-          <div class="wo-pic-plate">
-            <p class="wo-plate-nopol">{{ models.vehicle_detail.vehicle_number }}</p>
-            <span class="wo-plate-line"></span>
-            <p class="wo-plate-stnk">{{ models.vehicle_detail.stnk_date | formatDate }}</p>
-          </div>
-
-          <!-- 3. ODOMETER : icon + nilai (mis. 205.201) -->
-          <div class="wo-pic-odo">
-            <img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
-            <span class="wo-odo-val">{{ models.odometer_in | currency }}</span>
-          </div>
-
-          <!-- 4. GARIS JALAN : deretan JAJAR GENGGANG rounded,
-               lampu brand menyala BERURUT kiri -> kanan lalu berulang.
-               Jumlah segmen : ubah angka 10 pada v-for DAN pembagi 10 di :style
-               (dua-duanya harus sama).
-               Speed : variabel --est2m-road-speed di <style> -->
-          <div class="wo-road">
-            <span class="wo-road-dot"></span>
-            <span class="wo-road-track">
-              <span
-                v-for="n in 10"
-                :key="'woRoadSeg' + n"
-                class="wo-road-seg"
-                :style="{ animationDelay: 'calc(var(--est2m-road-speed, 2.6s) * ' + ((n - 1) / 10) + ')' }"
-              ></span>
-            </span>
-            <span class="wo-road-dot"></span>
-          </div>
-
-          <!-- 5. BRAND + TYPE (kiri) .......... icon warna + WARNA (kanan) -->
-          <div class="wo-pic-spec">
-            <div class="wo-pc-line1">
-              <span class="wo-pc-name">
-                <span class="wo-pc-brand" v-if="models.vehicle_detail.brand_detail">{{ models.vehicle_detail.brand_detail.name }}</span>
-                <span class="wo-pc-type" v-if="models.vehicle_detail.type_detail">{{ models.vehicle_detail.type_detail.name }}</span>
-              </span>
-              <span class="wo-pc-color" v-if="models.vehicle_detail.model_detail">
-                <img class="wo-pc-ic-img-small" src="/img/icon/color_wheel.png" alt="Color" />
-                {{ models.vehicle_detail.color_detail ? models.vehicle_detail.color_detail.name : 'N/A' }}
-              </span>
-            </div>
-            <!-- MODEL | TAHUN -->
-            <p class="wo-pc-model" v-if="models.vehicle_detail.model_detail">
-              {{ models.vehicle_detail.model_detail.model }} | {{ models.vehicle_detail.year_production }}
-            </p>
-          </div>
-
-          <!-- 6. VIN : icon membentang 2 baris + tombol History di KANAN -->
-          <div class="wo-pic-vin">
-            <img class="wo-pc-ic-img" src="/img/icon/chassis.png" alt="VIN" />
-            <div class="wo-vin-info">
-              <span class="wo-pc-label">VIN</span>
-              <span class="wo-pc-val">{{ models.vehicle_detail.chassis_number }}</span>
-            </div>
-            <!-- TOMBOL HISTORY : sebelah KANAN blok VIN (fungsi tetap) -->
-            <div class="wo-pic-actions">
-              <button type="button" class="wo-odo-history" @click="actions.openVehicleHistoryModal()" title="Vehicle History">
-                <img class="wo-odo-img" src="/img/icon/history.png" alt="History" />
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
+    <!-- ---------- BARIS 3 : wo-vehicle-pic (component bersama VehiclePic) ---------- -->
+    <vehicle-pic :models="models" @open-history="actions.openVehicleHistoryModal" />
 
     <!-- ---------- BARIS 4 : info-4 (5 item engine + icon, sama desktop) ---------- -->
     <div class="info-4">
@@ -441,8 +355,11 @@
 </template>
 
 <script>
+import VehiclePic from '@/components/vehicle_pic.vue';
+
 export default {
   name: 'ViewEstimationMobile',
+  components: { VehiclePic },
   props: {
     models: { type: Object, required: true },
     customerDeposits: { type: Array, default: () => [] },
@@ -459,32 +376,6 @@ export default {
    Ukuran teks/icon disesuaikan untuk HP (bukan copy desktop),
    info-1 & info-2 : teks polos tanpa box (lihat blok BARIS 2).
    ============================================================= */
-
-/* =============================================================
-   VARIABEL — kalau mau adjust, ubah cukup di sini saja
-   ============================================================= */
-.est2-mobile {
-  --est2m-row2-info1: 40%;        /* lebar info-1 (type) di baris 2   */
-  --est2m-row2-info2: 60%;        /* lebar info-2 (estimator)          */
-  --est2m-no-size: 16px;          /* ukuran teks badge No (pita 90%)   */
-  --est2m-engine-height: 220px;   /* tinggi box engine (isi absolute)  */
-  --est2m-engine-left: 50%;       /* posisi mulai teks engine dari kiri
-                                     (desktop 55%; HP lebih lega di 50%) */
-  --est2m-cust-height: 180px;     /* tinggi box customer (isi absolute)*/
-  /* --- IMAGE MENONJOL DI ATAS BOX (baris 3) --- */
-  --est2m-img-h: 160px;            /* tinggi image — adjust di sini */
-  --est2m-img-out: 0.6;            /* fraksi image DI ATAS tepi box :
-                                      0.6 = 60% di atas, 40% masuk box.
-                                      HARUS angka desimal, jangan 60% */
-
-  /* --- GARIS JALAN : jajar genjang berurut --- */
-  --est2m-road-speed: 1.5s;       /* durasi 1 putaran lampu berurut
-                                     (makin KECIL = makin cepat) */
-  --est2m-road-thick: 10px;       /* tinggi tiap jajar genjang */
-  --est2m-road-tilt: -40deg;      /* kemiringan (makin negatif = makin miring) */
-  --est2m-road-radius: 4px;       /* border radius tiap sudut */
-  --est2m-road-gap: 6px;          /* jarak antar jajar genjang */
-}
 
 .est2-responsive {
   display: flex;
@@ -715,284 +606,20 @@ export default {
 }
 
 /* =============================================================
-   BARIS 3 : wo-vehicle-pic — IMAGE MENONJOL DI ATAS BOX (khusus HP)
-   -------------------------------------------------------------
-   layering : 60% tinggi image berada DI ATAS tepi box (menonjol ke
-              baris atas), 40% sisanya MASUK ke dalam box.
-              Rasio diatur dari variabel --est2m-img-out (0.6).
-   isi box  : plat -> odometer -> garis jalan animasi -> brand/warna
-              -> model|tahun -> VIN -> tombol History
-   image    : polos — TANPA background / border / box-shadow
+   BARIS 3 : style wo-vehicle-pic PINDAH ke component
+   src/components/vehicle_pic.vue (termasuk variabel --veh-*).
+   Rule di bawah hanya override KONTEKS lebar di HP
+   (global _wo-layout.scss mengatur .wo-vehicle-pic = 40%).
+   Catatan: margin-top lama DIHAPUS — tonjolan gambar kini
+   ditangani di dalam component (veh-stage), tidak menggeser
+   konten lain.
    ============================================================= */
 .est2-mobile .wo-vehicle-pic {
   width: 100%;
   min-width: 0;
   padding: 0;
-  height: auto;                    /* isi box mengikuti isi (auto) */
-
-  /* RUANG di atas box : mendorong box turun sebesar bagian image yang
-     menonjol (60% tinggi image) supaya TIDAK menimpa baris info-1/2 */
-  margin-top: calc(var(--est2m-img-h, 170px) * var(--est2m-img-out, 0.6));
-}
-
-/* kontainer isi : tumpuk vertikal */
-.wo-pic-flow {
-  position: relative;              /* <<< anchor untuk image absolute */
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;                       /* jarak antar blok isi */
-  /* padding atas = bagian image yang MASUK ke dalam box (40% tinggi image)
-     + jarak 10px ke konten pertama (plat nomor) */
-  padding: calc(var(--est2m-img-h, 170px) * (1 - var(--est2m-img-out, 0.6)) + 10px) 12px 12px;
-  box-sizing: border-box;
-}
-
-/* --- 1. GAMBAR : layer ATAS — menonjol 60% di atas tepi box, 40% masuk box.
-     polos : TANPA background / border / box-shadow --- */
-.wo-pic-imgbox {
-  position: absolute;
-  left: 0;
-  right: 0;                        /* lebar penuh -> image center dgn flex */
-  /* 60% tinggi image berada DI ATAS tepi box (top negatif) */
-  top: calc(var(--est2m-img-h, 170px) * var(--est2m-img-out, 0.6) * -1);
-  height: var(--est2m-img-h, 170px);   /* <<< adjust tinggi image di sini */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-width: 0;
-  z-index: 3;                      /* layer atas (di atas background box) */
-}
-.wo-pic-imgbox .wo-pic-img {
-  height: 100%;
-  width: auto;
-  max-width: 88%;
-  object-fit: contain;
-  background: none;                /* <<< sesuai permintaan : polos */
-  border: none;
-  box-shadow: none;
-}
-.wo-pic-imgbox .wo-pic-noimage .fa { font-size: 22px; }   /* desktop : 28px */
-.wo-pic-imgbox .wo-pic-noimage p { margin: 4px 0 0 0; font-size: 12px; }
-
-/* --- 2. PLAT NOMOR + STNK : center, di bawah gambar --- */
-.est2-mobile .wo-pic-plate {
-  position: static;                /* desktop : absolute pojok kanan atas */
-  top: auto;
-  right: auto;
-  align-self: center;              /* center horizontal */
-  min-width: 90%;                    /* desktop : 183px */
-  min-height: 0;                   /* desktop : 70px  */
-  padding: 4px 14px;               /* desktop : 6px 16px */
-  margin-top: 2px;
-}
-.est2-mobile .wo-plate-nopol { font-size: 16px; letter-spacing: 3px; } /* desktop : 20px / 2px */
-.est2-mobile .wo-plate-line  { margin: 3px 0; }
-.est2-mobile .wo-plate-stnk  { font-size: 11px; letter-spacing: 2px; }         /* desktop : 14px */
-
-/* --- 3. ODOMETER : icon + nilai (center, tanpa label) --- */
-.est2-mobile .wo-pic-odo {
-  position: static;                /* desktop : absolute pojok kanan bawah */
-  bottom: auto;
-  right: auto;
-  justify-content: center;         /* icon + nilai di tengah */
-  align-items: center;
-  gap: 6px;
-}
-.est2-mobile .wo-pic-odo .wo-odo-img { width: 22px; height: 22px; }  /* desktop : 28px */
-.est2-mobile .wo-pic-odo .wo-odo-val {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-/* --- 4. GARIS JALAN : deretan JAJAR GENGGANG rounded (o / / / o)
-     segmen  = kotak miring (skewX) + border-radius -> jajar genjang membulat,
-               lebar sama, berurut penuh sampai akhir
-     animasi = lampu brand menyala BERURUT dari kiri -> kanan lalu berulang
-               (hanya opacity -> GPU composited, ringan)
-     delay   = per segmen dikirim dari template (inline) lewat
-               "animation-delay: inherit" di ::after
-     speed   = --est2m-road-speed (1 putaran penuh) --- */
-.wo-road {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 4px;
-  box-sizing: border-box;
-}
-.wo-road-dot {                     /* titik ujung : o ....... o */
-  width: 10px;
-  height: 10px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 2px solid rgba(185, 77, 31, 0.55);
-  background: #ffffff;
-  flex: 0 0 auto;
-}
-
-/* track : baris flex berisi N jajar genjang (tanpa rail/tanpa overflow
-   supaya sudut miring segmen ujung tidak terpotong) */
-.wo-road-track {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--est2m-road-gap, 6px);
-  flex: 1 1 auto;
-  min-width: 0;
-  height: var(--est2m-road-thick, 14px);
-}
-
-/* 1 SEGMENT : kotak dimiringkan + sudut membulat = jajar genjang */
-.wo-road-seg {
-  position: relative;
-  flex: 1 1 0;                     /* semua segmen sama lebar -> penuh s.d. akhir */
-  min-width: 0;
-  height: 100%;
-  border-radius: var(--est2m-road-radius, 5px);
-  transform: skewX(var(--est2m-road-tilt, -20deg));
-  background: rgba(185, 77, 31, 0.14);      /* kondisi idle (redup) */
-}
-
-/* lapisan CAHAYA brand di atas segmen — yang dianimasikan hanya opacity */
-.wo-road-seg::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: inherit;          /* sudut mengikuti segmen (ikut miring) */
-  background: linear-gradient(
-    90deg,
-    var(--uki-brand-deep, #b94d1f) 0%,
-    var(--uki-brand-solid, #bb3e08) 100%
-  );
-  opacity: 0;
-  animation-name: est2m-seg-chase;
-  animation-duration: var(--est2m-road-speed, 2.6s);
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  animation-delay: inherit;        /* <<< jeda per segmen datang dari inline
-                                      style elemen induk (STEP 2) */
-}
-/* lampu : nyala cepat -> hold -> padam -> menunggu giliran siklus berikutnya.
-   Karena delay tiap segmen berurut, lampu berjalan kiri -> kanan -> ulang */
-@keyframes est2m-seg-chase {
-  0%   { opacity: 0; }
-  3%   { opacity: 1; }
-  15%  { opacity: 1; }
-  21%  { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-/* --- 5. BRAND + TYPE .......... icon warna + WARNA / MODEL | TAHUN --- */
-.wo-pic-spec {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.wo-pc-line1 {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-}
-.wo-pc-name {
-  display: flex;
-  flex-direction: column;         /* <<< TYPE turun DI BAWAH brand (bukan sebaris) */
-  align-items: flex-start;
-  gap: 1px;
-  min-width: 0;
-  flex: 1 1 auto;                 /* kolom kiri mengisi sisa ruang -> type wrap
-                                     di sini dan TIDAK menimpa color di kanan */
-}
-.wo-pic-spec .wo-pc-brand {
-  margin: 0;
-  font-size: 17px;                 /* desktop : 32px */
-  font-weight: 700;
-  line-height: 1.2;
-}
-.wo-pic-spec .wo-pc-type {
-  margin: 0;
-  font-size: 14px;                 /* desktop : 14px */
-  font-weight: 600;
-  overflow-wrap: break-word;
-}
-.wo-pc-color {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex: 0 0 auto;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.wo-pic-spec .wo-pc-ic-img-small { width: 13px; height: 13px; }  /* desktop : 18px */
-.wo-pic-spec .wo-pc-model {
-  margin: 0;
-  font-size: 12px;                 /* desktop : 13px */
-  font-weight: 600;
-  color: #666;
-}
-
-/* --- 6. VIN : icon membentang MENCAKUP 2 baris (label + nilai)
-     [icon]  VIN
-             MHKA4DB3JGJ068993
-     tinggi icon = tinggi label + nilai (align-items stretch,
-     object-fit contain supaya gambar tidak gepeng) --- */
-.wo-pic-vin {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;            /* <<< icon ikut membentang 2 baris */
-  gap: 8px;
-  min-width: 0;
-}
-.wo-pic-vin .wo-pc-ic-img {
-  width: var(--est2m-vin-icon, 22px);   /* lebar icon — tinggi ikut 2 baris */
   height: auto;
-  align-self: stretch;             /* icon naik-turun mengikuti tinggi teks */
-  object-fit: contain;             /* gambar tetap proporsional (tidak gepeng) */
-  flex: 0 0 auto;
 }
-.wo-vin-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.wo-pic-vin .wo-pc-label {
-  font-size: 11px;                 /* desktop : 14px */
-  font-weight: 500;
-  color: #888;
-  line-height: 1.2;
-}
-.wo-pic-vin .wo-pc-val {
-  font-size: 12px;                 /* desktop : 16px */
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: normal;
-  overflow-wrap: break-word;
-  word-break: break-all;           /* VIN panjang -> aman walau sempit */
-}
-
-/* --- 7. TOMBOL HISTORY : di sebelah KANAN blok VIN (anak dari .wo-pic-vin)
-     margin-left : auto = dorong tombol ke tepi kanan baris VIN.
-     Kalau mau tombol MENEMPEL persis di sebelah teks VIN
-     (bukan di tepi kanan), hapus baris margin-left. --- */
-.wo-pic-actions {
-  display: flex;
-  align-items: center;
-  margin-left: auto;              /* dorong ke tepi kanan baris VIN */
-  align-self: center;             /* center vertikal terhadap 2 baris VIN */
-  flex: 0 0 auto;                 /* tombol tidak ikut menyusut */
-}
-.est2-mobile .wo-pic-actions .wo-odo-history { padding: 5px 8px; }
-.est2-mobile .wo-pic-actions .wo-odo-img { width: 20px; height: 20px; }
 
 /* ---------- BARIS 4 : info-4 (engine, isi absolute -> tinggi pasti) ---------- */
 .est2-mobile .info-4 {
