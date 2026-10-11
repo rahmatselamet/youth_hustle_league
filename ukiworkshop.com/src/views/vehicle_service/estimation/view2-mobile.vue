@@ -1,5 +1,5 @@
 <template>
-  <div class="view-estimation-2 est2-responsive est2-mobile">
+  <div class="view-estimation-2 wo-r-wrap est2-mobile">
     <!-- ============================================================
          BAGIAN ATAS : section & isi SAMA dengan tablet/desktop
          (info-3, info-1, info-2, wo-vehicle-pic, info-4, info-5 —
@@ -168,18 +168,18 @@
     <div class="area-box">
       <h6 class="area-title">Issue Information</h6>
       <template v-if="models.complaints.length > 0">
-        <div class="est2m-card" v-for="(v,k) in models.complaints" :key="'iss'+k">
-          <div class="est2m-card-head">
-            <b class="est2m-card-title">{{ v.complaint }}</b>
+        <div class="wo-r-card" v-for="(v,k) in models.complaints" :key="'iss'+k">
+          <div class="wo-r-card-head">
+            <b class="wo-r-card-title">{{ v.complaint }}</b>
             <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : 'badge-info')">{{ v.status }}</span>
           </div>
         </div>
       </template>
-      <div v-else class="est2m-empty">No Data Available</div>
+      <div v-else class="wo-r-empty">No Data Available</div>
 
-      <div class="est2-instr">
+      <div class="wo-r-instr">
         <h6 class="area-title">Instruction</h6>
-        <div class="est2-instr-text">{{ models.instruction || "-" }}</div>
+        <div class="wo-r-instr-text">{{ models.instruction || "-" }}</div>
       </div>
     </div>
 
@@ -187,11 +187,11 @@
     <div class="area-box">
       <h6 class="area-title">Service Information</h6>
       <template v-if="models.services.length > 0">
-        <div class="est2m-card" v-for="(v,k) in models.services" :key="'svc'+k">
-          <div class="est2m-card-head">
-            <div class="est2m-card-title">
+        <div class="wo-r-card" v-for="(v,k) in models.services" :key="'svc'+k">
+          <div class="wo-r-card-head">
+            <div class="wo-r-card-title">
               <b>{{ v.service_detail ? v.service_detail.service_name : '-' }}</b>
-              <div class="est2-sub" v-if="v.service_detail">
+              <div class="wo-r-sub" v-if="v.service_detail">
                 {{ v.service_detail.code }} &middot; {{ v.service_detail.other_name }}<br>
                 <i class="fa fa-clock-o mr-1"></i><b>{{ v.service_detail.service_time }} Hours</b>
                 <template v-if="v.service_detail.other_information">
@@ -201,13 +201,13 @@
             </div>
             <!-- DISKON : pindah ke KANAN ATAS (posisi price sebelumnya) -->
             <div
-              class="est2m-disc-col"
+              class="wo-r-disc-col"
               v-if="v.discounts && v.discounts.length > 0 && (v.service_price >= (v.service_detail ? v.service_detail.price : 0))"
             >
               <div
                 v-for="(d, i) in v.discounts"
                 :key="'sd'+i"
-                class="text-success est2m-disc"
+                class="text-success wo-r-disc"
               >
                 <template v-if="d.discount_type === 'percent'">
                   {{ d.value | decimalCurrency }} <i class="fa fa-percent mr-1"></i>
@@ -227,10 +227,10 @@
             </div>
           </div>
           <!-- PRICE : pindah ke BAWAH, rata kanan (posisi disc sebelumnya) -->
-          <div class="est2m-price est2m-price-under">{{ v.service_price | currency }}</div>
+          <div class="wo-r-price wo-r-price-under">{{ v.service_price | currency }}</div>
         </div>
       </template>
-      <div v-else class="est2m-empty">No Data Available</div>
+      <div v-else class="wo-r-empty">No Data Available</div>
 
       <!-- FOOTER : hanya Total + disc (Est. Time pindah ke box ESTIMATION) -->
       <div class="service-footer">
@@ -248,15 +248,15 @@
     <!-- ========== 7. CUSTOMER ORDER PART (card list, kalau ada) ========== -->
     <div class="area-box signature" v-if="customerDeposits.length > 0">
       <h6 class="area-title">Customer Order Part</h6>
-      <div class="est2m-card" v-for="item in customerDeposits.flatMap(d => d.items)" :key="'cop'+item.id">
-        <div class="est2m-card-head">
-          <div class="est2m-card-title">
+      <div class="wo-r-card" v-for="item in customerDeposits.flatMap(d => d.items)" :key="'cop'+item.id">
+        <div class="wo-r-card-head">
+          <div class="wo-r-card-title">
             <b>{{ item.part_detail ? item.part_detail.part_name : '-' }}</b>
-            <div class="est2-sub">{{ item.part_detail ? item.part_detail.code : '-' }}</div>
+            <div class="wo-r-sub">{{ item.part_detail ? item.part_detail.code : '-' }}</div>
           </div>
           <!-- TUKAR : badge available stock naik ke KANAN head -->
           <span
-            class="est2m-stock"
+            class="wo-r-stock"
             :class="{
               'badge badge-success': item.available_stock === 'ready stock',
               'badge badge-warning': item.available_stock === 'limited stock',
@@ -264,10 +264,10 @@
             }"
           >{{ item.available_stock }}</span>
         </div>
-        <div class="est2m-card-foot">
+        <div class="wo-r-card-foot">
           <span>Qty : <b>{{ item.qty }}</b></span>
           <!-- TUKAR : price turun ke KANAN foot (style = TOTAL Parts: 14px tebal) -->
-          <div class="est2m-price est2m-price-under">{{ item.price | currency }}</div>
+          <div class="wo-r-price wo-r-price-under">{{ item.price | currency }}</div>
         </div>
       </div>
     </div>
@@ -276,25 +276,25 @@
     <div class="area-box">
       <h6 class="area-title">Parts Information</h6>
       <template v-if="models.parts.length > 0">
-        <div class="est2m-card" v-for="(v,k) in models.parts" :key="'prt'+k">
-          <div class="est2m-card-head">
-            <div class="est2m-card-title">
+        <div class="wo-r-card" v-for="(v,k) in models.parts" :key="'prt'+k">
+          <div class="wo-r-card-head">
+            <div class="wo-r-card-title">
               <b>{{ v.part_detail ? v.part_detail.part_name : '-' }}</b>
-              <div class="est2-sub">{{ v.part_detail ? v.part_detail.barcode : '-' }}</div>
+              <div class="wo-r-sub">{{ v.part_detail ? v.part_detail.barcode : '-' }}</div>
             </div>
             <!-- UNIT naik ke KANAN head (12px #666, TANPA label "Price :") -->
-            <div class="est2m-card-foot">
+            <div class="wo-r-card-foot">
               <b>{{ v.price | currency }}</b>
             </div>
           </div>
            <!-- QTY (kiri) + TOTAL (kanan) dalam 1 baris -->
-          <div class="est2m-card-foot">
+          <div class="wo-r-card-foot">
             <span>Qty : <b>{{ v.qty }}</b></span>
-            <div class="est2m-price est2m-price-under">{{ (v.qty * v.price) | currency }}</div>
+            <div class="wo-r-price wo-r-price-under">{{ (v.qty * v.price) | currency }}</div>
           </div>
         </div>
       </template>
-      <div v-else class="est2m-empty">No Data Available</div>
+      <div v-else class="wo-r-empty">No Data Available</div>
 
       <div class="parts-footer">
         <div class="parts-footer-right">
@@ -306,16 +306,16 @@
     <!-- ========== 8. ESTIMATION (Est. Time + Est. Cost, seperti tablet) ========== -->
     <div class="area-box">
       <h6 class="area-title">Estimation</h6>
-      <div class="est2m-est-row">
-        <span class="est2m-est-label">
-          <img class="est2m-est-icon" src="/img/icon/hourglass.png" alt="Est. Time" title="Est. Time" />
+      <div class="wo-r-est-row">
+        <span class="wo-r-est-label">
+          <img class="wo-r-est-icon" src="/img/icon/hourglass.png" alt="Est. Time" title="Est. Time" />
           Est. Time
         </span>
         <b>{{ Number(models.estimation_time || 0).toFixed(3) }} Hour</b>
       </div>
-      <div class="est2m-est-row">
-        <span class="est2m-est-label">
-          <img class="est2m-est-icon" src="/img/icon/money.png" alt="Est. Cost" title="Est. Cost" />
+      <div class="wo-r-est-row">
+        <span class="wo-r-est-label">
+          <img class="wo-r-est-icon" src="/img/icon/money.png" alt="Est. Cost" title="Est. Cost" />
           Est. Cost
         </span>
         <b>{{ models.estimation_cost | currency }}</b>
@@ -325,27 +325,27 @@
     <!-- ========== 9. CALCULATION (Est. Cost pindah ke box ESTIMATION) ========== -->
     <div class="area-box">
       <h6 class="area-title">Calculation</h6>
-      <div class="est2m-daterow">
+      <div class="wo-r-calc-row">
         <span>Total Service</span>
-        <div class="est2m-calc-val">
+        <div class="wo-r-calc-val">
           <b>{{ models.total_service | currency }}</b>
           <!-- keterangan diskon muncul di Total Service (seperti tablet) -->
-          <div v-if="helpers.hasAnyServiceDiscount" class="est2m-calc-disc">
+          <div v-if="helpers.hasAnyServiceDiscount" class="wo-r-calc-disc">
             <div v-for="(opt, idx) in helpers.serviceDiscountOptions" :key="'tsdo'+idx" class="text-success">
               - w/ disc : {{ opt | currency }}
             </div>
           </div>
         </div>
       </div>
-      <div class="est2m-daterow">
+      <div class="wo-r-calc-row">
         <span>Total Parts</span>
         <b>{{ models.total_part | currency }}</b>
       </div>
-      <div class="est2m-grand">
+      <div class="wo-r-grand">
         <span>Grand Total</span>
         <b>{{ models.grand_total | currency }}</b>
       </div>
-      <div v-if="helpers.hasAnyServiceDiscount" class="est2m-disc">
+      <div v-if="helpers.hasAnyServiceDiscount" class="wo-r-disc">
         <div v-for="(opt, idx) in helpers.grandTotalDiscountOptions" :key="'gd'+idx" class="text-success">
           - w/ disc : {{ opt | currency }}
         </div>
@@ -371,29 +371,24 @@ export default {
 
 <style scoped>
 /* =============================================================
+   VARIABEL gaya global (wo-r-*) untuk halaman HP ini
+   (default global = nilai tablet; HP pakai nilai di bawah)
+   ============================================================= */
+.est2-mobile {
+  --wo-r-gap: 10px;            /* jarak antar box (global : 12px) */
+  --wo-r-pad: 12px;            /* padding box (global : 12px 14px) */
+  --wo-r-sub-size: 9px;        /* teks kecil abu (global : 11px) */
+  --wo-r-grand-size: 16px;     /* Grand Total (global : 18px) */
+  --wo-r-grand-border: 2px;    /* garis atas Grand Total (global : 3px) */
+  --wo-r-disc-size: 10px;      /* keterangan disc (global : 12px) */
+}
+
+/* =============================================================
    KHUSUS HP (<= 540px) — halaman view estimation
    Gaya card list mengikuti pola delivery_schedule/mobile.vue.
    Ukuran teks/icon disesuaikan untuk HP (bukan copy desktop),
    info-1 & info-2 : teks polos tanpa box (lihat blok BARIS 2).
    ============================================================= */
-
-.est2-responsive {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;                      /* desktop / tablet : 12px */
-}
-.est2-responsive > .area-box {
-  height: auto;
-  padding: 12px;                  /* desktop : 12px 14px */
-}
-
-/* ---- judul section (Issue / Service / Parts / Calculation)
-      desktop : 18px -> HP : 15px ---- */
-.est2-mobile .area-title {
-  font-size: 15px;
-  margin: 0 0 6px 0;
-  padding-bottom: 4px;
-}
 
 /* =============================================================
    BARIS 1 : info-3 versi HP — SATU BOX
@@ -686,118 +681,6 @@ export default {
   margin-bottom: 2px;               /* desktop : 8px */
 }
 
-/* ---- card list (issue / service / parts / customer order part) ---- */
-.est2m-card {
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-  box-shadow: 0 4px 10px rgba(31, 38, 135, 0.06);
-}
-.est2m-card:last-of-type { margin-bottom: 0; }
-.est2m-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-}
-.est2m-card-title {
-  min-width: 0;
-  font-size: 12px;
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-.est2m-price {
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-  flex: 0 0 auto;
-}
-/* --- SERVICE card : posisi DISKON & PRICE ditukar ---
-     disc  = kolom KANAN di dalam card-head (rata kanan)
-     price = baris terpisah di BAWAH head (rata kanan) */
-.est2m-disc-col {
-  flex: 0 1 auto;
-  min-width: 0;
-  text-align: right;
-}
-.est2m-card-head .est2m-disc {
-  margin-top: 0;                 /* disc pertama tidak tambah jarak */
-}
-.est2m-card-head .est2m-disc + .est2m-disc {
-  margin-top: 4px;               /* opsi disc ke-2, dst. */
-}
-.est2m-price-under {
-  display: block;
-  margin-top: 4px;
-  text-align: right;
-  color: var(--uki-text-body, #666);
-}
-.est2m-card-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-  font-size: 12px;
-  color: #666;
-}
-/* --- PARTS card : UNIT di kanan atas head (12px #666, tanpa label),
-     QTY tetap di bawah kiri (tempat asal) --- */
-.est2m-card-head .est2m-card-foot {
-  display: block;                /* isi 1 nilai -> tidak perlu flex row */
-  flex: 0 0 auto;
-  min-width: 0;
-  margin-top: 0;                 /* global foot : 6px */
-  text-align: right;
-  white-space: nowrap;           /* "Rp 205.201" tidak pecah baris */
-}
-/* TOTAL di dalam baris QTY : tempel kanan, margin bawaan dibuang */
-.est2m-card-foot .est2m-price-under {
-  margin-top: 0;                 /* aslinya 4px untuk block terpisah */
-}
-/* --- COP card : badge available stock di KANAN head (lebar dikurangi) --- */
-.est2m-card-head .est2m-stock {
-  flex: 0 0 auto;                /* tidak ikut menyusut */
-  min-width: 0;
-  max-width: 45%;                /* <<< batasi lebar badge */
-  font-size: 10px;               /* badge bawaan : lebih besar */
-  padding: 3px 8px;              /* badge bawaan : lebih lega */
-  white-space: nowrap;           /* "out of stock" tidak pecah baris */
-  overflow: hidden;
-  text-overflow: ellipsis;       /* kepanjangan -> dipotong rapi */
-}
-
-/* --- PARTS footer : Total Parts menempel KANAN ---
-     (global space-between + 1 anak = jatuh ke kiri, jadi dipaksa ke kanan) */
-.est2-mobile .parts-footer {
-  justify-content: flex-end;
-}
-.est2m-empty {
-  text-align: center;
-  font-size: 13px;
-  color: #888;
-  padding: 12px 0;
-}
-
-/* ---- teks kecil abu ---- */
-.est2-sub { font-size: 9px; color: #888; line-height: 1.35; }
-
-/* ---- INSTRUCTION ---- */
-.est2-instr {
-  margin-top: 10px;
-  border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
-  padding-top: 8px;
-}
-.est2-instr-text {
-  white-space: pre-wrap;            /* newline dari Enter dipertahankan */
-  word-break: break-word;
-  overflow-wrap: break-word;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 /* ---- ikon Est. Time (aslinya hanya dibuat untuk .view-wo-2) ---- */
 .service-footer-left .wo-est-time-icon {
   width: 16px;
@@ -833,71 +716,4 @@ export default {
   margin-left: auto;               /* Total & "- w/ disc" -> kanan */
   text-align: right;
 }
-
-/* ---- 8. ESTIMATION (Est. Time + Est. Cost, seperti tablet) ---- */
-.est2m-est-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  padding: 6px 0;
-  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
-}
-.est2m-est-row:last-child { border-bottom: none; }
-.est2m-est-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #888;
-  font-weight: 600;
-}
-.est2m-est-icon {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  display: block;
-  flex: 0 0 auto;
-}
-
-/* nilai Total Service : nilai + "- w/ disc" di bawahnya (seperti tablet) */
-.est2m-calc-val {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  min-width: 0;
-}
-.est2m-calc-disc {
-  margin-top: 2px;
-  font-size: 12px;
-  font-weight: 400;
-  text-align: right;
-}
-
-/* ---- 9. CALCULATION ---- */
-.est2m-daterow {                    /* <<< BARU : sebelumnya belum ada style-nya */
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  padding: 6px 0;
-  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
-}
-.est2m-daterow span {
-  color: #888;
-  font-weight: 600;
-}
-.est2m-grand {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 2px solid var(--uki-border-table, rgba(185, 77, 31, 0.35));
-  font-size: 16px;                  /* desktop : 18px */
-  font-weight: 700;
-}
-.est2m-disc { margin-top: 4px; text-align: right; font-size: 10px; }
 </style>

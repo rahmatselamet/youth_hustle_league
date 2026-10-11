@@ -1,5 +1,5 @@
 <template>
-  <div class="view-estimation-2 est2-responsive est2-tablet">
+  <div class="view-estimation-2 wo-r-wrap est2-tablet">
     <!-- ============================================================
          BAGIAN ATAS : section & isi SAMA dengan desktop
          (icon, img, caption, plate, odo, engine, customer dipertahankan)
@@ -177,9 +177,9 @@
           </tbody>
         </table>
       </div>
-      <div class="est2-instr">
+      <div class="wo-r-instr">
         <h6 class="area-title">Instruction</h6>
-        <div class="est2-instr-text">{{ models.instruction || "-" }}</div>
+        <div class="wo-r-instr-text">{{ models.instruction || "-" }}</div>
       </div>
     </div>
 
@@ -201,9 +201,9 @@
                   <template v-if="v.service_detail">
                     <p class="m-0 fw-700">{{ v.service_detail.code }}</p>
                     <p class="m-0 fw-500">{{ v.service_detail.service_name }}</p>
-                    <div class="est2-sub">{{ v.service_detail.other_name }}</div>
+                    <div class="wo-r-sub">{{ v.service_detail.other_name }}</div>
                     <i class="fa fa-clock-o mr-1"></i> <b>{{ v.service_detail.service_time }} Hours</b>
-                    <div class="est2-sub" v-if="v.service_detail.other_information">{{ v.service_detail.other_information }}</div>
+                    <div class="wo-r-sub" v-if="v.service_detail.other_information">{{ v.service_detail.other_information }}</div>
                   </template>
                 </td>
                 <td>
@@ -271,7 +271,7 @@
             <tr v-for="item in customerDeposits.flatMap(d => d.items)" :key="'cop'+item.id">
               <td>
                 <div class="fw-700">{{ item.part_detail ? item.part_detail.code : '-' }}</div>
-                <div class="est2-sub">{{ item.part_detail ? item.part_detail.part_name : '-' }}</div>
+                <div class="wo-r-sub">{{ item.part_detail ? item.part_detail.part_name : '-' }}</div>
               </td>
               <td>{{ item.qty }}</td>
               <td>{{ item.price | currency }}</td>
@@ -333,16 +333,16 @@
     <!-- ========== 8. ESTIMATION (Est. Time + Est. Cost) ========== -->
     <div class="area-box">
       <h6 class="area-title">Estimation</h6>
-      <div class="est2t-est-row">
-        <span class="est2t-est-label">
-          <img class="est2t-est-icon" src="/img/icon/hourglass.png" alt="Est. Time" title="Est. Time" />
+      <div class="wo-r-est-row">
+        <span class="wo-r-est-label">
+          <img class="wo-r-est-icon" src="/img/icon/hourglass.png" alt="Est. Time" title="Est. Time" />
           Est. Time
         </span>
         <b>{{ Number(models.estimation_time || 0).toFixed(3) }} Hour</b>
       </div>
-      <div class="est2t-est-row">
-        <span class="est2t-est-label">
-          <img class="est2t-est-icon" src="/img/icon/money.png" alt="Est. Cost" title="Est. Cost" />
+      <div class="wo-r-est-row">
+        <span class="wo-r-est-label">
+          <img class="wo-r-est-icon" src="/img/icon/money.png" alt="Est. Cost" title="Est. Cost" />
           Est. Cost
         </span>
         <b>{{ models.estimation_cost | currency }}</b>
@@ -352,27 +352,27 @@
     <!-- ========== 9. CALCULATION ========== -->
     <div class="area-box">
       <h6 class="area-title">Calculation</h6>
-      <div class="est2t-calc-row">
+      <div class="wo-r-calc-row">
         <span>Total Service</span>
-        <div class="est2t-calc-val">
+        <div class="wo-r-calc-val">
           <b>{{ models.total_service | currency }}</b>
           <!-- keterangan diskon : SAMA PERSIS dengan di service-footer -->
-          <div v-if="helpers.hasAnyServiceDiscount" class="est2t-calc-disc">
+          <div v-if="helpers.hasAnyServiceDiscount" class="wo-r-calc-disc">
             <div v-for="(opt, idx) in helpers.serviceDiscountOptions" :key="'tsdo'+idx" class="text-success">
               - w/ disc : {{ opt | currency }}
             </div>
           </div>
         </div>
       </div>
-      <div class="est2t-calc-row">
+      <div class="wo-r-calc-row">
         <span>Total Parts</span>
         <b>{{ models.total_part | currency }}</b>
       </div>
-      <div class="est2t-calc-grand">
+      <div class="wo-r-grand">
         <span>Grand Total</span>
         <b>{{ models.grand_total | currency }}</b>
       </div>
-      <div v-if="helpers.hasAnyServiceDiscount" class="est2t-disc">
+      <div v-if="helpers.hasAnyServiceDiscount" class="wo-r-disc">
         <div v-for="(opt, idx) in helpers.grandTotalDiscountOptions" :key="'gd'+idx" class="text-success">
           - w/ disc : {{ opt | currency }}
         </div>
@@ -423,9 +423,17 @@ export default {
   --est2t-row2-pic: 55%;          /* lebar wo-vehicle-pic         */
   --est2t-row2-engine: 45%;       /* lebar info-4 (engine)        */
   --est2t-row2-height: 280px;     /* tinggi minimum baris 2       */
-  --est2t-engine-grid-left: 46%;  /* <<< BARU : posisi mulai teks engine dari kiri box
+  --est2t-engine-grid-left: 48%;  /* <<< BARU : posisi mulai teks engine dari kiri box
                                      (desktop 55%; tablet ikut tepi gambar ±46%) */
   --est2t-cust-height: 240px;     /* tinggi box Customer (baris 3)*/
+
+  /* ---- gaya global (wo-r-*) : nilai tablet (= default global) ---- */
+  --wo-r-gap: 12px;
+  --wo-r-pad: 12px 14px;
+  --wo-r-sub-size: 11px;
+  --wo-r-grand-size: 18px;
+  --wo-r-grand-border: 3px;
+  --wo-r-disc-size: 12px;
 }
 
 /* =============================================================
@@ -531,16 +539,6 @@ export default {
      engine) lebih tinggi dari isi kartu -> ruang kosong di bawah kartu.
      Aman saat <=767px (row2 jadi column + width pic dipaksa 100%). */
   /* align-self: flex-start; */
-}
-
-.est2-responsive {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.est2-responsive > .area-box {
-  height: auto;
-  padding: 12px 14px;
 }
 
 /* =============================================================
@@ -710,23 +708,6 @@ export default {
   height: var(--est2t-cust-height, 240px);
 }
 
-/* ---- teks kecil abu-abu (pengganti .wo-muted-small khusus .view-wo-2) ---- */
-.est2-sub { font-size: 11px; color: #888; line-height: 1.35; }
-
-/* ---- INSTRUCTION (newline dari Enter dipertahankan) ---- */
-.est2-instr {
-  margin-top: 10px;
-  border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
-  padding-top: 8px;
-}
-.est2-instr-text {
-  white-space: pre-wrap;
-  word-break: break-word;
-  overflow-wrap: break-word;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 /* ---- ikon Est. Time (aslinya hanya dibuat untuk .view-wo-2) ---- */
 .service-footer-left .wo-est-time-icon {
   width: 16px;
@@ -745,69 +726,6 @@ export default {
   justify-content: flex-end;
 }
 
-/* ---- BOX ESTIMATION (Est. Time + Est. Cost) ---- */
-.est2t-est-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  padding: 6px 0;
-  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
-}
-.est2t-est-row:last-child { border-bottom: none; }
-.est2t-est-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #888;
-  font-weight: 600;
-}
-.est2t-est-icon {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  display: block;
-  flex: 0 0 auto;
-}
-
-/* ---- CALCULATION (baris terakhir, tidak berubah) ---- */
-.est2t-calc-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 14px;
-  padding: 6px 0;
-  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
-}
-.est2t-calc-row span { color: #888; font-weight: 600; }
-
-/* nilai Total Service : sejajar kanan, opsi "- w/ disc" di bawahnya
-   (identik dengan keterangan diskon di service-footer) */
-.est2t-calc-val {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  min-width: 0;
-}
-.est2t-calc-disc {
-  margin-top: 2px;
-  font-size: 12px;
-  font-weight: 400;
-  text-align: right;
-}
-
-.est2t-calc-grand {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  padding-top: 8px;
-  font-size: 18px;
-  font-weight: 700;
-  border-top: 3px solid var(--uki-border-table, rgba(185, 77, 31, 0.35));
-}
-.est2t-disc { margin-top: 4px; text-align: right; font-size: 12px; }
+/* ---- CALCULATION : gaya pindah ke global (wo-r-calc-*) ---- */
 
 </style>
