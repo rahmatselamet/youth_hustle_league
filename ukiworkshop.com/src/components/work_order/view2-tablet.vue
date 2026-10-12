@@ -1410,5 +1410,5 @@ export default {
   --wo-wr-label-min-height: 26px;
 }
 .view-wo-tablet .wo-mec-svc-info { --wo-mec-svc-gap: 0px; }
-.view-wo-tablet .wo-mec-svc-name { --wo-mec-svc-name-line-height: 0.7; }
+.view-wo-tablet .wo-mec-svc-name { --wo-mec-svc-name-line-height: 1.1; }
 </style>

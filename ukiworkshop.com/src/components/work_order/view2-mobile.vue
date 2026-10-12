@@ -766,6 +766,15 @@ export default {
               click: () => _.$emit('deleteWo'),
             });
           }
+          if (['on_progress', 'checking_karu', 'checking_sa'].includes(status)
+              && m.status_payment === 'waiting_facture') {
+            items.push({
+              icon: 'fa fa-ban',
+              title: 'Cancel',
+              class: 'is-danger',
+              click: () => _.$emit('openCancelModal'),
+            });
+          }
           if (['pending', 'on_progress', 'checking_karu', 'checking_sa'].includes(status)
               && !m.wo_return_number) {
             items.push({
@@ -787,15 +796,6 @@ export default {
               icon: 'fa fa-flag-checkered text-success',
               title: 'Close Work Order',
               click: () => _.$emit('openCloseWoModal'),
-            });
-          }
-          if (['on_progress', 'checking_karu', 'checking_sa'].includes(status)
-              && m.status_payment === 'waiting_facture') {
-            items.push({
-              icon: 'fa fa-ban',
-              title: 'Cancel',
-              class: 'is-danger',
-              click: () => _.$emit('openCancelModal'),
             });
           }
           if (status === 'close' && m.status_payment === 'waiting_facture' && perm.reopen) {
@@ -1144,8 +1144,103 @@ export default {
 .view-wo-mobile .wom-mec-id { min-width: 0; }
 .view-wo-mobile .wom-mec-name { margin: 0; font-size: 14px; font-weight: 700; overflow-wrap: break-word; }
 .view-wo-mobile .wom-mec-nik { margin: 0; font-size: 11px; color: #888; }
-.view-wo-mobile .wo-mec-svc-info { --wo-mec-svc-gap: 0px; }
-.view-wo-mobile .wo-mec-svc-name { --wo-mec-svc-name-line-height: 1.3; }
+
+/* =============================================================
+   MECHANICS : daftar service per mekanik (HP)
+   -------------------------------------------------------------
+   Semua komponen di dalam .wo-mec-services bisa di-adjust lewat
+   variabel di blok INI saja.
+
+   (a) --wo-mec-*  : nama variabel yang SUDAH dipakai _wo-layout.scss
+       -> cukup dideklarasikan, rule global langsung membacanya.
+   (b) --wom-mec-* : knob tambahan khusus HP, dipakai rule di bawah.
+   ============================================================= */
+.view-wo-mobile .wom-mec-card {
+  /* ---- (a) variabel yang sudah dipakai global ---- */
+  --wo-mec-services-max-height: 250px;  /* daftar service : none = tanpa scroll */
+  --wo-mec-svc-gap: 0px;               /* jarak nama service <-> note/other_name */
+  --wo-mec-svc-name-line-height: 1.3;  /* line-height nama service */
+  --wo-mec-track-gap: 8px;             /* jarak track dari tepi kiri/kanan kartu */
+  --wo-mec-pin-size: 20px;             /* icon gears.png / vehicle_check.png */
+  --wo-mec-bar-height: 6px;            /* tebal bar progress */
+  --wo-mec-foot-pad: 0px;              /* geser tombol kiri/kanan */
+  --wo-mec-stall-max-width: 50%;       /* lebar maks block stall (beri ruang utk tombol) */
+
+  /* ---- (b) knob tambahan khusus HP ---- */
+  --wom-mec-svc-gap: 8px;              /* jarak antar kartu service */
+  --wom-mec-svc-pad: 8px 10px;         /* padding dalam kartu service */
+  --wom-mec-svc-radius: 10px;          /* sudut kartu service */
+  --wom-mec-svc-top-gap: 8px;          /* jarak info service <-> badge status */
+  --wom-mec-svc-name-size: 13px;       /* ukuran nama service */
+  --wom-mec-badge-size: 10px;          /* ukuran badge status */
+  --wom-mec-time-size: 12px;           /* ukuran time_display */
+  --wom-mec-rows-gap: 4px;             /* jarak time <-> bar <-> baris stall */
+  --wom-mec-track-inner-gap: 6px;      /* jarak pin <-> bar */
+  --wom-mec-foot-gap: 6px;             /* jarak slot kiri <-> stall <-> slot kanan */
+  --wom-mec-stall-gap: 2px;            /* jarak icon <-> nama stall */
+  --wom-mec-stall-icon: 22px;          /* ukuran icon lift.png */
+  --wom-mec-stall-name-size: 10px;     /* ukuran nama stall */
+  --wom-mec-actions-gap: 4px;          /* jarak tombol aksi foreman */
+}
+
+/* --- container daftar service --- */
+.view-wo-mobile .wo-mec-services {
+  gap: var(--wom-mec-svc-gap, 8px);
+}
+
+/* --- kartu 1 service --- */
+.view-wo-mobile .wo-mec-service {
+  padding: var(--wom-mec-svc-pad, 8px 10px);
+  border-radius: var(--wom-mec-svc-radius, 10px);
+}
+.view-wo-mobile .wo-mec-svc-top {
+  gap: var(--wom-mec-svc-top-gap, 8px);
+}
+.view-wo-mobile .wo-mec-svc-name {
+  font-size: var(--wom-mec-svc-name-size, 13px);
+}
+.view-wo-mobile .wo-mec-svc-meta .badge {
+  font-size: var(--wom-mec-badge-size, 10px);
+  padding: 2px 6px;
+}
+
+/* --- time + track --- */
+.view-wo-mobile .wo-mec-time {
+  font-size: var(--wom-mec-time-size, 12px);
+}
+.view-wo-mobile .wo-mec-track-wrap {
+  row-gap: var(--wom-mec-rows-gap, 4px);
+}
+.view-wo-mobile .wo-mec-track {
+  gap: var(--wom-mec-track-inner-gap, 6px);
+}
+
+/* --- baris bawah : tombol kiri | stall | tombol kanan --- */
+.view-wo-mobile .wo-mec-stall-row {
+  gap: var(--wom-mec-foot-gap, 6px);
+}
+
+/* ===== STALL : NAMA DI BAWAH ICON ===== */
+.view-wo-mobile .wo-mec-stall {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wom-mec-stall-gap, 2px);
+}
+.view-wo-mobile .wo-mec-stall-icon {
+  width: var(--wom-mec-stall-icon, 22px);
+  height: var(--wom-mec-stall-icon, 22px);
+}
+.view-wo-mobile .wo-mec-stall-name {
+  font-size: var(--wom-mec-stall-name-size, 10px);
+  white-space: normal;                 /* nama boleh turun baris di bawah icon */
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+/* --- tombol aksi foreman --- */
+.view-wo-mobile .wo-mec-actions {
+  gap: var(--wom-mec-actions-gap, 4px);
+}
 
 /* REQUEST card */
 .view-wo-mobile .wom-req-card { background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.45); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 4px 10px rgba(31,38,135,0.06); }
