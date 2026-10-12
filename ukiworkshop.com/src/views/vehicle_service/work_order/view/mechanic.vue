@@ -15,7 +15,7 @@
 					@pauseProgress="pauseProgress"
 					@finishProgress="finishProgress"/>
 				<template #footer>
-					<button type="button" variant="light" class="btn-action text-muted float-left" @click="$router.go(-1)">
+					<button type="button" variant="light" class="btn-action text-muted float-left wo-view-footer" @click="$router.go(-1)">
 						<i class="fa fa-arrow-left mr-2"></i>
 						Back
 					</button>

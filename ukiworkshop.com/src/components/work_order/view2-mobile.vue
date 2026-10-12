@@ -647,17 +647,217 @@
       </div>
     </div>
 
+    <!-- ============================================================
+         17. FAB SPEED-DIAL (HP) — component bersama fab_speed_dial.vue
+           Item mengikuti role (computed fabItems di bawah).
+           Back : default $router.go(-1) sama seperti estimation,
+                  kecuali partman -> kembali ke list work-order.
+    ============================================================ -->
+    <fab-speed-dial :items="fabItems" :back-action="backAction" />
+
   </div>
 </template>
 
 <script>
 import woView2 from './view2-mixin.js';
+import FabSpeedDial from '@/components/fab_speed_dial.vue';
 
-/* Logika (props / data / watch / computed / methods) ada di view2-mixin.js
-   -> template di atas TIDAK memanggil helper apa pun, semuanya langsung. */
+/* Logika bersama (props / data / watch / computed / methods) ada di view2-mixin.js.
+   FAB (backAction + fabItems) KHUSUS mobile -> ditulis di file ini. */
 export default {
   name: 'ViewWoMobile',
   mixins: [woView2],
+  components: {
+    FabSpeedDial,
+  },
+  computed: {
+    /* =============================================================
+       BACK — perilaku SAMA dengan estimation :
+         null        -> component pakai default $router.go(-1)
+         partman     -> tetap push ke list work-order (spt footer lama)
+    ============================================================= */
+    backAction() {
+      if (this.role === 'partman') {
+        return () => this.$router.push({ name: 'work-order' });
+      }
+      return null;
+    },
+
+    /* =============================================================
+       FAB ITEMS — daftar tombol per role
+         - Urutan array = BAWAH -> ATAS (item pertama terdekat tombol utama)
+         - Kondisi tampil = SALINAN persis dari v-if tombol footer di
+           views/vehicle_service/work_order/view/*.vue
+         - Aksi milik container role dikirim lewat $emit
+           (container tinggal menambah listener -> STEP 2)
+         - Navigasi (Edit / Purchase) langsung $router, spt estimation
+    ============================================================= */
+    fabItems() {
+      const _ = this;
+      const m = _.models || {};
+      const perm = _.$store.state.permission || {};
+      const status = m.status;
+      const items = [];
+
+      switch (_.role) {
+
+        /* ---------------- ADMIN : Print saja ---------------- */
+        case 'admin': {
+          if (status !== 'cancel') {
+            items.push({
+              icon: 'fa fa-print text-tinfo',
+              title: 'Print',
+              children: [
+                { label: 'Work Order (PDF)',   click: () => _.$emit('printWorkOrder') },
+                { label: 'Work Order (Image)', click: () => _.$emit('printWorkOrderImage') },
+              ],
+            });
+          }
+          break;
+        }
+
+        /* ---------------- FOREMAN : Checklist saja ---------------- */
+        case 'foreman': {
+          if (['on_progress', 'checking_karu', 'checking_sa'].includes(status)
+              && m.status_unit_checklist !== 'done') {
+            items.push({
+              icon: 'fa fa-file-text text-success',
+              title: 'Checklist',
+              click: () => _.$emit('openUnitChecklist'),
+            });
+          }
+          break;
+        }
+
+        /* ---------------- MECHANIC : tanpa aksi (Back saja) ---------------- */
+        case 'mechanic': {
+          break;
+        }
+
+        /* ---------------- PARTMAN : Approve / Edit / Purchase ---------------- */
+        case 'partman': {
+          if (m.partman_status === 'open') {
+            items.push({
+              icon: 'fa fa-check text-success',
+              title: 'Approve Parts',
+              click: () => _.$emit('openApproveModal'),
+            });
+            items.push({
+              icon: 'fa fa-pencil text-primary',
+              title: 'Edit Parts',
+              click: () => _.$router.push('/' + _.$route.meta.permission.link + '/edit/' + m.id),
+            });
+            items.push({
+              icon: 'fa fa-truck text-info',
+              title: 'Purchase Parts',
+              click: () => _.$router.push('/purchase-order/add?wo_id=' + m.id),
+            });
+          }
+          break;
+        }
+
+        /* ---------------- SERVICE ADVISOR ---------------- */
+        case 'service_advisor': {
+          if (status === 'pending') {
+            items.push({
+              icon: 'fa fa-trash',
+              title: 'Delete',
+              class: 'is-danger',
+              click: () => _.$emit('deleteWo'),
+            });
+          }
+          if (['pending', 'on_progress', 'checking_karu', 'checking_sa'].includes(status)
+              && !m.wo_return_number) {
+            items.push({
+              icon: 'fa fa-pencil',
+              title: 'Edit',
+              class: 'is-primary',
+              click: () => _.$router.push('/' + _.$route.meta.permission.link + '/edit/' + m.id),
+            });
+          }
+          if (status === 'pending') {
+            items.push({
+              icon: 'fa fa-paper-plane text-success',
+              title: 'Foreman',
+              click: () => _.$emit('sendToForeman'),
+            });
+          }
+          if (status === 'checking_sa' || (status === 'on_progress' && m.wo_return_number)) {
+            items.push({
+              icon: 'fa fa-flag-checkered text-success',
+              title: 'Close Work Order',
+              click: () => _.$emit('openCloseWoModal'),
+            });
+          }
+          if (['on_progress', 'checking_karu', 'checking_sa'].includes(status)
+              && m.status_payment === 'waiting_facture') {
+            items.push({
+              icon: 'fa fa-ban',
+              title: 'Cancel',
+              class: 'is-danger',
+              click: () => _.$emit('openCancelModal'),
+            });
+          }
+          if (status === 'close' && m.status_payment === 'waiting_facture' && perm.reopen) {
+            items.push({
+              icon: 'fa fa-reply text-danger',
+              title: 'Reopen Work Order',
+              click: () => _.$emit('reOpenWo'),
+            });
+          }
+          if (status === 'close' && m.status_payment !== 'waiting_facture' && perm.return) {
+            items.push({
+              icon: 'fa fa-rotate-left text-warning',
+              title: 'Vehicle Return',
+              click: () => _.$emit('returnWo'),
+            });
+          }
+          if (status !== 'cancel') {
+            items.push({
+              icon: 'fa fa-print text-tinfo',
+              title: 'Print',
+              children: [
+                { label: 'Work Order (PDF)',   click: () => _.$emit('printWorkOrder') },
+                { label: 'Work Order (Image)', click: () => _.$emit('printWorkOrderImage') },
+              ],
+            });
+          }
+          break;
+        }
+
+        /* ---------------- WORKSHOP HEAD (kabeng) ---------------- */
+        case 'kabeng': {
+          if (status === 'close' && m.status_payment === 'waiting_facture' && perm.reopen) {
+            items.push({
+              icon: 'fa fa-reply text-danger',
+              title: 'Reopen Work Order',
+              click: () => _.$emit('reOpenWo'),
+            });
+          }
+          if (status === 'close' && m.status_payment !== 'waiting_facture' && perm.return) {
+            items.push({
+              icon: 'fa fa-rotate-left text-warning',
+              title: 'Vehicle Return',
+              click: () => _.$emit('returnWo'),
+            });
+          }
+          if (status !== 'cancel') {
+            items.push({
+              icon: 'fa fa-print text-tinfo',
+              title: 'Print',
+              children: [
+                { label: 'Work Order (PDF)',   click: () => _.$emit('printWorkOrder') },
+                { label: 'Work Order (Image)', click: () => _.$emit('printWorkOrderImage') },
+              ],
+            });
+          }
+          break;
+        }
+      }
+
+      return items;
+    },
+  },
 }
 </script>
 
@@ -970,4 +1170,19 @@ export default {
 .view-wo-mobile .service-footer-right .service-total, .view-wo-mobile .service-footer-right .text-success { margin-left: auto; text-align: right; }
 .view-wo-mobile .parts-footer { justify-content: flex-end; }
 .view-wo-mobile .parts-footer-right { margin-left: auto; }
+
+/* =============================================================
+   FAB (HP) — KNOB per halaman : ubah nilai di bawah ini saja.
+   Variable di-inherit turun ke component fab_speed_dial
+   (semua sudah memakai fallback -> boleh tidak diisi semua).
+     --fab-radius    : jarak kelopak dari tombol utama
+                       (NAIKKAN kalau jumlah item makin banyak)
+     --fab-size      : ukuran tombol utama & tombol Back
+     --fab-item-size : ukuran tiap tombol aksi (kelopak)
+============================================================= */
+.view-wo-mobile {
+  --fab-size: 42px;
+  --fab-radius: 90px;
+  --fab-item-size: 42px;
+}
 </style>

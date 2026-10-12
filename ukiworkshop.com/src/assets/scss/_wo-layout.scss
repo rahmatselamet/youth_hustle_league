@@ -2790,3 +2790,18 @@
   text-align: right;
   font-size: var(--wo-r-disc-size, 12px);
 }
+
+/* =============================================================
+   10. FOOTER TOMBOL VIEW WO : di HP digantikan FAB
+   -------------------------------------------------------------
+   Footer container role (views/vehicle_service/work_order/view/*)
+   diberi class "wo-view-footer". Saat lebar <= 540px isi footer
+   disembunyikan (tombolnya sudah pindah ke FAB di view2-mobile).
+   Baris .card-footer yang kosong ikut disembunyikan supaya tidak
+   menyisakan strip kosong di bawah kartu (browser yang belum
+   mendukung :has hanya menampilkan strip kosong — kosmetik saja).
+============================================================= */
+@media (max-width: 540px) {
+  .wo-view-footer { display: none !important; }
+  .card-footer:has(> .wo-view-footer) { display: none !important; }
+}

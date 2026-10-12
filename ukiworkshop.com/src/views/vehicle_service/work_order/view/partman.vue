@@ -8,9 +8,9 @@
 					</strong>
 				</div> -->
 				<ResponseAlert ref="response" />
-				<ViewWo :models="models" role="partman"/>
+				<ViewWo :models="models" role="partman" @openApproveModal="openApproveModal"/>
 				<template #footer>
-					<div class="d-flex justify-content-between align-items-center">
+					<div class="d-flex justify-content-between align-items-center wo-view-footer">
 						<div>
 							<button type="button" variant="light" class="btn-action text-muted" @click="$router.push({name: 'work-order'})">
 								<i class="fa fa-arrow-left mr-2"></i>

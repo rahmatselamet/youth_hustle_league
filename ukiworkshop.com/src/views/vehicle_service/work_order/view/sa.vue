@@ -9,14 +9,22 @@
 				</div> -->
 				<ResponseAlert ref="response" />
 				<ViewWo :models="models"
-					role="service_advisor"
-					@openUnitChecklist="openUnitChecklist"
-					@deleteService="deleteService"
-					@deletePart="deletePart"
-					@completeRequest="completeRequest"
-					@rejectRequest="rejectRequest" />
+   					role="service_advisor"
+    				@openUnitChecklist="openUnitChecklist"
+    				@deleteService="deleteService"
+    				@deletePart="deletePart"
+    				@completeRequest="completeRequest"
+    				@rejectRequest="rejectRequest"
+    				@deleteWo="destroy"
+    				@sendToForeman="sendtoKaru"
+    				@openCloseWoModal="beforeShowCloseWoModal"
+    				@openCancelModal="$bvModal.show('cancelModal')"
+    				@returnWo="returnWo"
+    				@reOpenWo="reOpenWo"
+    				@printWorkOrder="printWorkOrder"
+    				@printWorkOrderImage="printWorkOrderImage" />
 				<template #footer>
-					<div class="d-flex justify-content-between align-items-center">
+					<div class="d-flex justify-content-between align-items-center wo-view-footer">
 						<div>
 							<button type="button" variant="light" class="btn-action text-muted" @click="$router.go(-1)">
 								<i class="fa fa-arrow-left mr-2"></i>

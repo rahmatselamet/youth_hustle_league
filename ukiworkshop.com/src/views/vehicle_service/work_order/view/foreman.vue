@@ -20,7 +20,7 @@
 					@reOpenMechanic="reOpenMechanic"
 					@getById="getById"/>
 				<template #footer>
-					<div class="d-flex justify-content-between align-items-center">
+					<div class="d-flex justify-content-between align-items-center wo-view-footer">
 						<div>
 							<button type="button" variant="light" class="btn-action text-muted" @click="$router.go(-1)">
 								<i class="fa fa-arrow-left mr-2"></i>

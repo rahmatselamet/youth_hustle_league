@@ -9,10 +9,14 @@
 				</div> -->
 				<ResponseAlert ref="response" />
 				<ViewWo :models="models"
-					role="kabeng"
-					@openUnitChecklist="openUnitChecklist" />
+    				role="kabeng"
+    				@openUnitChecklist="openUnitChecklist"
+    				@returnWo="returnWo"
+    				@reOpenWo="reOpenWo"
+    				@printWorkOrder="printWorkOrder"
+    				@printWorkOrderImage="printWorkOrderImage" />
 				<template #footer>
-					<div class="d-flex justify-content-between align-items-center">
+					<div class="d-flex justify-content-between align-items-center wo-view-footer">
 						<div>
 							<button type="button" variant="light" class="btn-action text-muted" @click="$router.go(-1)">
 								<i class="fa fa-arrow-left mr-2"></i>

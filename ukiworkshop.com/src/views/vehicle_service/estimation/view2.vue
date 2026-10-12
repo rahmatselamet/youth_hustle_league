@@ -307,6 +307,13 @@
 						click: () => _.$router.push('/' + _.config.uri + '/edit/' + _.models.id),
 					});
 				}
+				if (_.$store.state.permission.send) {
+					items.push({
+						icon: 'fa fa-upload text-success',
+						title: 'Set as WO',
+						click: () => _.openSendWoModal(),
+					});
+				}
 				items.push({
 					icon: 'fa fa-print text-tinfo',
 					title: 'Print',
@@ -315,13 +322,6 @@
 						{ label: 'Work Order (Image)', click: () => _.printWorkOrderImage() },
 					],
 				});
-				if (_.$store.state.permission.send) {
-					items.push({
-						icon: 'fa fa-upload text-success',
-						title: 'Set as WO',
-						click: () => _.openSendWoModal(),
-					});
-				}
 				return items;
 			},
 			// method yang dibutuhkan template anak
