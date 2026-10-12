@@ -1887,13 +1887,31 @@
   }
   .wo-mec-svc-info {
     min-width: 0;
+    /* flex column : nama service + teks kecil (wo-muted-small / wo-r-sub)
+       ditumpuk RAPAT dan RATA ATAS.
+       - justify-content: flex-start -> isi menempel ke atas.
+       - align-items tetap default (stretch) -> teks wrap normal selebar kolom. */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+
+    /* ---------- VARIABEL YANG BISA DI-ADJUST ---------- */
+    --wo-mec-svc-gap: 0px;   /* jarak nama service <-> teks kecil (note / other_name) */
+    gap: var(--wo-mec-svc-gap, 2px);
   }
   .wo-mec-svc-name {
     margin: 0;
     font-size: 14px;
     font-weight: 700;
+    line-height: var(--wo-mec-svc-name-line-height, 0.5);        /* rapat : kurangi ruang baris tebal 14px */
     overflow-wrap: break-word;
     word-break: break-word;
+  }
+  /* hilangkan margin teks kecil KHUSUS di dalam blok info mekanik
+     (class global .wo-muted-small / .wo-r-sub TIDAK diubah -> pemakaian lain aman) */
+  .wo-mec-svc-info .wo-muted-small,
+  .wo-mec-svc-info .wo-r-sub {
+    margin: 0;
   }
   .wo-mec-svc-meta {
     display: flex;
@@ -2093,13 +2111,54 @@
     --wo-status-track-gap: 18px;        /* jarak kiri/kanan area progress */
     --wo-status-bar-min-width: 130px;   /* lebar minimum bar (biar tidak gepeng) */
     --wo-status-percent-size: 26px;     /* ukuran tulisan persen */
+    /* --- PROGRESS : komponen di dalam .wo-status-progress --- */
+    --wo-status-progress-gap: 2px;          /* jarak baris persen <-> baris track */
+    --wo-status-percent-weight: 700;        /* tebal tulisan persen */
+    --wo-status-point-gap: 2px;             /* jarak titik Pending/Close ke tulisan label */
+    --wo-status-point-label-size: 12px;     /* ukuran tulisan Pending / Close */
+    --wo-status-point-label-weight: 600;    /* tebal tulisan Pending / Close */
+    --wo-status-bar-radius: 6px;            /* sudut membulat bar & isi bar */
+    --wo-status-bar-bg: rgba(185, 77, 31, 0.15);   /* warna latar bar (track) */
+    --wo-status-mark-width: 4px;            /* tebal garis vertical penanda */
+    --wo-status-mark-bg: rgba(96, 96, 96, 0.5);    /* warna garis vertical */
+    --wo-status-mark-ring: rgba(0, 0, 0, 0.12);    /* outline tipis garis vertical */
+    --wo-status-dot-start-bg: linear-gradient(135deg, #006400 0%, #1e9c1e 100%);
+    --wo-status-dot-start-ring: rgba(50, 205, 50, 0.2);
+    --wo-status-dot-end-bg: #e0e0e0;
+    --wo-status-dot-end-ring: rgba(224, 224, 224, 0.4);
+    --wo-status-dot-end-done-bg: linear-gradient(135deg, #28b328 0%, #a8ff78 100%);
+    --wo-status-dot-end-done-ring: rgba(50, 205, 50, 0.2);
+    /* --- USERS : foto SA & Foreman (+ chevron di mobile) --- */
     --wo-status-user-width: 100px;       /* lebar tiap blok user (SA / Foreman) */
+    --wo-status-users-gap: 8px;          /* jarak antar blok user (dan ke chevron) */
+    --wo-status-user-gap: 2px;           /* jarak foto -> role -> nama di dalam 1 blok user */
+    --wo-status-user-role-size: 8px;     /* ukuran tulisan role (Service Advisor / Foreman) */
+    --wo-status-user-role-weight: 500;   /* tebal tulisan role */
+    --wo-status-user-role-color: #888;   /* warna tulisan role */
+    --wo-status-user-name-size: 12px;    /* ukuran nama */
+    --wo-status-user-name-weight: 700;   /* tebal nama */
+    --wo-status-avatar-border: 2px solid #ffffff;  /* garis tepi foto */
+    /* --- CHEVRON (tombol show/hide detail) --- */
+    --wo-status-chevron-size: 28px;      /* lebar & tinggi tombol */
+    --wo-status-chevron-radius: 8px;     /* sudut tombol */
+    --wo-status-chevron-bg: rgba(255, 255, 255, 0.55);  /* latar tombol */
+    --wo-status-chevron-color: #666666;  /* warna icon panah */
+    --wo-status-chevron-font: 13px;      /* ukuran icon panah */
     --wo-status-note-color: var(--uki-brand);                   /* warna teks note */
     --wo-status-note-bg: transparent;    /* latar kotak note (transparent = tanpa kotak) */
     --wo-status-note-border: transparent;  /* garis kotak note (transparent = tanpa garis) */
     --wo-status-note-radius: 10px;                     /* sudut kotak note */
     --wo-status-note-icon-size: 18px;                  /* ukuran icon post_it.png */
     --wo-status-note-max-height: 60px;                 /* batas tinggi isi note -> lewat ini jadi scroll (none = tanpa batas) */
+    /* --- DETAIL (Checklist / Part / Complaint / Mechanic) --- */
+    --wo-status-detail-gap: 10px;        /* jarak antar item detail */
+    --wo-status-detail-pad-top: 8px;     /* jarak garis pemisah ke isi detail */
+    --wo-status-detail-item-gap: 6px;    /* jarak label ke nilai di dalam 1 item */
+    --wo-status-detail-label-size: 11px; /* ukuran label (Checklist/Part/...) */
+    --wo-status-detail-label-weight: 500;/* tebal label */
+    --wo-status-detail-label-color: #888;/* warna label */
+    --wo-status-detail-value-size: 12px; /* ukuran nilai status */
+    --wo-status-detail-value-weight: 700;/* tebal nilai status */
   }
 
   /* =============================================================
@@ -2237,7 +2296,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--wo-status-progress-gap, 2px);
   }
   /* persen : tepat di tengah ATAS bar */
   .wo-status-percent-row {
@@ -2249,7 +2308,7 @@
   }
   .wo-status-percent {
     font-size: var(--wo-status-percent-size, 20px);
-    font-weight: 700;
+    font-weight: var(--wo-status-percent-weight, 700);
     white-space: nowrap;
   }
   /* track : titik Pending (terpisah) - bar - titik Close (terpisah) */
@@ -2266,7 +2325,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: var(--wo-status-point-gap, 2px);
     flex: 0 0 auto;
   }
   .wo-status-dot {
@@ -2278,22 +2337,22 @@
   }
   /* titik Pending : selalu "aktif" (brand) */
   .wo-status-dot-start {
-    background: linear-gradient(135deg, #006400 0%, #1e9c1e 100%);
-    box-shadow: 0 0 0 4px rgba(50, 205, 50, 0.2);
+    background: var(--wo-status-dot-start-bg, linear-gradient(135deg, #006400 0%, #1e9c1e 100%));
+    box-shadow: 0 0 0 4px var(--wo-status-dot-start-ring, rgba(50, 205, 50, 0.2));
   }
   /* titik Close : abu -> hijau kalau WO sudah close */
   .wo-status-dot-end {
-    background: #e0e0e0;
-    box-shadow: 0 0 0 4px rgba(224, 224, 224, 0.4);
+    background: var(--wo-status-dot-end-bg, #e0e0e0);
+    box-shadow: 0 0 0 4px var(--wo-status-dot-end-ring, rgba(224, 224, 224, 0.4));
     transition: background 0.3s, box-shadow 0.3s;
   }
   .wo-status-dot-end.is-done {
-    background: linear-gradient(135deg, #28b328 0%, #a8ff78 100%);
-    box-shadow: 0 0 0 4px rgba(50, 205, 50, 0.2);
+    background: var(--wo-status-dot-end-done-bg, linear-gradient(135deg, #28b328 0%, #a8ff78 100%));
+    box-shadow: 0 0 0 4px var(--wo-status-dot-end-done-ring, rgba(50, 205, 50, 0.2));
   }
   .wo-status-point-label {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--wo-status-point-label-size, 12px);
+    font-weight: var(--wo-status-point-label-weight, 600);
     white-space: nowrap;
   }
   .wo-status-bar {
@@ -2301,8 +2360,8 @@
     flex: 1 1 auto;
     min-width: var(--wo-status-bar-min-width, 160px);
     height: var(--wo-status-bar-height, 8px);
-    border-radius: 6px;
-    background: rgba(185, 77, 31, 0.15);
+    border-radius: var(--wo-status-bar-radius, 6px);
+    background: var(--wo-status-bar-bg, rgba(185, 77, 31, 0.15));
     box-sizing: border-box;
   }
   /* .wo-status-bar-fill {
@@ -2319,7 +2378,7 @@
    .wo-status-bar-fill {
     height: 100%;
     width: 0;
-    border-radius: 6px;
+    border-radius: var(--wo-status-bar-radius, 6px);
     /* isi bar : hijau, identik dengan battery-bar dashboard.vue (arah horizontal) */
     background: var(--wo-status-bar-fill, linear-gradient(90deg, #006400 0%, #32cd32 50%, #a8ff78 100%));
     transition: width 0.4s ease;
@@ -2329,11 +2388,11 @@
     position: absolute;
     top: calc(-1 * var(--wo-status-mark-over, 3px));
     bottom: calc(-1 * var(--wo-status-mark-over, 3px));
-    width: 4px;
-    margin-left: -1px;
+    width: var(--wo-status-mark-width, 4px);
+    margin-left: calc(-1 * var(--wo-status-mark-width, 4px) / 2);   /* selalu center walau tebal diubah */
     border-radius: 2px;
-    background: rgba(96, 96, 96, 0.5);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    background: var(--wo-status-mark-bg, rgba(96, 96, 96, 0.5));
+    box-shadow: 0 0 0 1px var(--wo-status-mark-ring, rgba(0, 0, 0, 0.12));
     cursor: help;
   }
   .wo-status-mark-1 { left: var(--wo-status-mark-1, 75%); }
@@ -2344,15 +2403,15 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 8px;                    /* <<< dari 12px : lebih rapat di baris tunggal */
+    gap: var(--wo-status-users-gap, 8px);
     flex: 0 0 auto;              /* lebar mengikuti isi, tidak melar */
   }
   .wo-status-user {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    width: var(--wo-status-user-width, 84px);   /* <<< bisa di-adjust */
+    gap: var(--wo-status-user-gap, 2px);
+    width: var(--wo-status-user-width, 84px);
     text-align: center;
   }
   .wo-status-avatar img {
@@ -2362,19 +2421,19 @@
     object-fit: cover;
     display: block;
     background: rgba(255, 255, 255, 0.6);
-    border: 2px solid #ffffff;
+    border: var(--wo-status-avatar-border, 2px solid #ffffff);
     box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.15);
   }
   .wo-status-user-role {
     margin: 0;
-    font-size: 8px;
-    font-weight: 500;
-    color: #888;
+    font-size: var(--wo-status-user-role-size, 8px);
+    font-weight: var(--wo-status-user-role-weight, 500);
+    color: var(--wo-status-user-role-color, #888);
   }
   .wo-status-user-name {
     margin: 0;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--wo-status-user-name-size, 12px);
+    font-weight: var(--wo-status-user-name-weight, 700);
     overflow-wrap: break-word;
     word-break: break-word;
   }
@@ -2430,17 +2489,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: var(--wo-status-chevron-size, 28px);
+    height: var(--wo-status-chevron-size, 28px);
     padding: 0;
     margin: 0;
     flex: 0 0 auto;
     border: none;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.55);
+    border-radius: var(--wo-status-chevron-radius, 8px);
+    background: var(--wo-status-chevron-bg, rgba(255, 255, 255, 0.55));
     box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
-    color: #666666;
-    font-size: 13px;
+    color: var(--wo-status-chevron-color, #666666);
+    font-size: var(--wo-status-chevron-font, 13px);
     cursor: pointer;
     transition: background 0.2s, box-shadow 0.2s, transform 0.2s, color 0.2s;
   }
@@ -2459,9 +2518,9 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 10px;
+    gap: var(--wo-status-detail-gap, 10px);
     width: 100%;
-    padding-top: 8px;
+    padding-top: var(--wo-status-detail-pad-top, 8px);
     border-top: 1px dashed var(--uki-brand-hairline, rgba(185, 77, 31, 0.3));
     box-sizing: border-box;
   }
@@ -2469,16 +2528,16 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 6px;
+    gap: var(--wo-status-detail-item-gap, 6px);
   }
   .wo-status-detail-label {
-    font-size: 11px;
-    font-weight: 500;
-    color: #888;
+    font-size: var(--wo-status-detail-label-size, 11px);
+    font-weight: var(--wo-status-detail-label-weight, 500);
+    color: var(--wo-status-detail-label-color, #888);
   }
   .wo-status-detail-value {
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--wo-status-detail-value-size, 12px);
+    font-weight: var(--wo-status-detail-value-weight, 700);
   }
 
   /* ---------- Checklist yang BISA DIKLIK (khusus view) ----------

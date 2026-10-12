@@ -33,7 +33,7 @@
         <div class="wo-status-track">
           <div class="wo-status-point">
             <span class="wo-status-dot wo-status-dot-start"></span>
-            <span class="wo-status-point-label">Pending</span>
+            <!-- <span class="wo-status-point-label">Pending</span> -->
           </div>
           <div class="wo-status-bar">
             <div class="wo-status-bar-fill" :style="{ width: woProgressPercent + '%' }"></div>
@@ -42,12 +42,12 @@
           </div>
           <div class="wo-status-point">
             <span class="wo-status-dot wo-status-dot-end" :class="{ 'is-done': woProgressLevel >= 8 }"></span>
-            <span class="wo-status-point-label">Close</span>
+            <!-- <span class="wo-status-point-label">Close</span> -->
           </div>
         </div>
       </div>
 
-      <!-- BARIS 3 : USERS (SA & Foreman) -->
+      <!-- BARIS 3 : USERS (SA & Foreman, kiri) + CHEVRON (kanan) -->
       <div class="wo-status-users">
         <div class="wo-status-user">
           <div class="wo-status-avatar">
@@ -65,11 +65,16 @@
           <p class="wo-status-user-role">Foreman</p>
           <p class="wo-status-user-name">{{ (models.karu_detail && models.karu_detail.name) ? models.karu_detail.name : '-' }}</p>
         </div>
+
+        <!-- chevron : sekarang di dalam wo-status-users, nempel KANAN -->
+        <button type="button" class="wo-status-chevron" :class="{ 'is-open': showStatusDetail }" :title="showStatusDetail ? 'Hide detail' : 'Show detail'" @click="showStatusDetail = !showStatusDetail">
+          <i class="fa" :class="showStatusDetail ? 'fa-chevron-down' : 'fa-chevron-left'"></i>
+        </button>
       </div>
 
-      <!-- BARIS 4 : NOTE | RATING | CHEVRON -->
-      <div class="wom-status-row2">
-        <div class="wo-status-note" v-if="models.note">
+      <!-- BARIS 4 : NOTE | RATING -->
+      <div class="wom-status-row2" v-if="models.note">
+        <div class="wo-status-note">
           <img class="wo-status-note-icon" src="/img/icon/post_it.png" alt="Note to Customer" />
           <div class="wo-status-note-body">
             <span class="wo-status-note-value">{{ models.note }}</span>
@@ -78,9 +83,6 @@
         <div v-if="models.rating > 0" class="wo-rating">
           <star-rating v-model="models.rating" :increment="0.5" :read-only="true" :show-rating="false" :star-size="16"></star-rating>
         </div>
-        <button type="button" class="wo-status-chevron" :class="{ 'is-open': showStatusDetail }" :title="showStatusDetail ? 'Hide detail' : 'Show detail'" @click="showStatusDetail = !showStatusDetail">
-          <i class="fa" :class="showStatusDetail ? 'fa-chevron-down' : 'fa-chevron-left'"></i>
-        </button>
       </div>
 
       <!-- alasan cancel -->
@@ -521,6 +523,11 @@
       </template>
       <div v-else class="wo-r-empty">No Data Available</div>
       <div class="service-footer">
+        <div class="service-footer-left text-muted">
+          <img class="wo-est-time-icon" src="/img/icon/hourglass.png" alt="Est. Time" title="Est. Time" />
+          <span>Est. Time</span>
+          <strong>{{ Number(models.estimation_time || 0).toFixed(3) }} Hour</strong>
+        </div>
         <div class="service-footer-right">
           <div class="service-total">Total Service : <strong>{{ models.total_service | currency }}</strong></div>
           <div v-if="hasAnyServiceDiscount">
@@ -595,15 +602,15 @@
     </div>
 
     <!-- ============================================================
-         15. ESTIMATION
+         15. ESTIMATION : Est. Complete + Est. Cost (Est. Time -> service footer)
     ============================================================ -->
     <div class="area-box">
       <h6 class="area-title">Estimation</h6>
       <div class="wo-r-est-row">
         <span class="wo-r-est-label">
-          <img class="wo-r-est-icon" src="/img/icon/hourglass.png" alt="Est. Time" title="Est. Time" />Est. Time
+          <img class="wo-r-est-icon" src="/img/icon/finish_flag.png" alt="Est. Complete" title="Est. Complete" />Est. Complete
         </span>
-        <b>{{ Number(models.estimation_time || 0).toFixed(3) }} Hour</b>
+        <b>{{ models.estimation_note || '-' }}</b>
       </div>
       <div class="wo-r-est-row">
         <span class="wo-r-est-label">
@@ -630,10 +637,6 @@
       <div class="wo-r-calc-row">
         <span>Total Parts</span>
         <b>{{ models.total_part | currency }}</b>
-      </div>
-      <div class="wo-r-calc-row">
-        <span>Est. Complete</span>
-        <b>{{ models.estimation_note || '-' }}</b>
       </div>
       <div class="wo-r-grand">
         <span>Grand Total</span>
@@ -686,32 +689,99 @@ export default {
 
   /* status baris 1 */
   --wom-top-gap: 12px;
-  --wom-status-indicator-size: 30px;
-  --wom-status-value-size: 16px;
-  --wom-status-head-gap: 8px;
-  --wom-status-pay-icon-size: 30px;
-  --wom-status-pay-value-size: 16px;
-  --wom-status-pay-gap: 8px;
-
-  /* progress */
-  --wo-status-percent-size: 22px;
-  --wo-status-bar-height: 10px;
-  --wo-status-bar-min-width: 90px;
-  --wo-status-track-gap: 8px;
-  --wo-status-dot-size: 12px;
-  --wo-status-dot-gap: 6px;
-
-  /* users */
-  --wo-status-avatar-size: 42px;
-  --wo-status-user-width: 90px;
+  --wom-status-indicator-size: 26px;
+  --wom-status-value-size: 10px;
+  --wom-status-head-gap: 6px;
+  --wom-status-pay-icon-size: 26px;
+  --wom-status-pay-value-size: 10px;
+  --wom-status-pay-gap: 6px;
 
   /* note */
   --wo-status-note-max-height: 48px;
 }
 
+/* =============================================================
+   PROGRESS (wo-status-progress) : SEMUA KOMPONEN BISA DI-ADJUST
+   -------------------------------------------------------------
+   PENTING: variabel --wo-status-* juga dideklarasikan LANGSUNG di
+   elemen .status-row oleh _wo-layout.scss. Karena itu override di
+   sini WAJIB ditulis ".view-wo-mobile .status-row" (bukan
+   ".view-wo-mobile" saja) supaya TIDAK kalah warisan/inheritance.
+   Ubah cukup nilai di bawah ini saja untuk adjust tampilan HP.
+   ============================================================= */
+.view-wo-mobile .status-row {
+  /* --- container progress --- */
+  --wo-status-progress-gap: 0px;        /* jarak baris persen <-> baris track */
+
+  /* --- tulisan persen --- */
+  --wo-status-percent-size: 18px;       /* ukuran "75 %" */
+  --wo-status-percent-weight: 700;      /* tebal tulisan persen */
+
+  /* --- track (Pending - bar - Close) --- */
+  --wo-status-track-gap: 0px;           /* jarak track ke tepi kiri/kanan box */
+  --wo-status-dot-gap: 10px;             /* jarak titik Pending/Close ke bar */
+
+  /* --- titik Pending / Close + label --- */
+  --wo-status-dot-size: 8px;           /* diameter titik */
+  --wo-status-point-gap: 2px;           /* jarak titik ke tulisan label */
+  --wo-status-point-label-size: 8px;   /* ukuran tulisan Pending / Close */
+  --wo-status-point-label-weight: 600;  /* tebal tulisan Pending / Close */
+  --wo-status-dot-start-bg: linear-gradient(135deg, #006400 0%, #1e9c1e 100%);
+  --wo-status-dot-start-ring: rgba(50, 205, 50, 0.2);   /* cincin glow titik Pending */
+  --wo-status-dot-end-bg: #e0e0e0;                      /* titik Close : belum close */
+  --wo-status-dot-end-ring: rgba(224, 224, 224, 0.4);
+  --wo-status-dot-end-done-bg: linear-gradient(135deg, #28b328 0%, #a8ff78 100%);  /* sudah close */
+  --wo-status-dot-end-done-ring: rgba(50, 205, 50, 0.2);
+
+  /* --- bar --- */
+  --wo-status-bar-min-width: 90px;      /* lebar minimum bar */
+  --wo-status-bar-height: 8px;         /* tebal bar */
+  --wo-status-bar-radius: 6px;          /* sudut bar (999px = pill bulat penuh) */
+  --wo-status-bar-bg: rgba(185, 77, 31, 0.15);   /* warna latar bar (bagian yang belum terisi) */
+  --wo-status-bar-fill: linear-gradient(90deg, #006400 0%, #32cd32 50%, #a8ff78 100%);  /* isi bar */
+
+  /* --- garis vertical penanda (Checking By Foreman / SA) --- */
+  --wo-status-mark-1: 75%;              /* posisi garis Checking By Foreman */
+  --wo-status-mark-2: 87.5%;            /* posisi garis Checking By SA */
+  --wo-status-mark-over: 6px;           /* berapa px garis menjulur di atas/bawah bar */
+  --wo-status-mark-width: 3px;          /* tebal garis */
+  --wo-status-mark-bg: rgba(96, 96, 96, 0.5);   /* warna garis */
+  --wo-status-mark-ring: rgba(0, 0, 0, 0.12);   /* outline tipis garis */
+
+  /* --- USERS : avatar KIRI, role & name KANAN (stacked) --- */
+  --wo-status-avatar-size: 32px;         /* diameter foto */
+  --wo-status-user-width: 120px;         /* lebar tiap blok user (avatar + teks) */
+  --wo-status-users-gap: 2px;            /* jarak antar blok user & ke chevron */
+  --wo-status-user-avatar-gap: 8px;      /* jarak avatar <-> teks (kolom) */
+  --wo-status-user-gap: 0px;             /* jarak role <-> nama (baris) */
+  --wo-status-user-role-size: 8px;       /* ukuran tulisan role */
+  --wo-status-user-role-weight: 500;     /* tebal role */
+  --wo-status-user-role-color: #888;     /* warna role */
+  --wo-status-user-name-size: 10px;      /* ukuran nama */
+  --wo-status-user-name-weight: 700;     /* tebal nama */
+  --wo-status-avatar-border: 2px solid #ffffff;  /* garis tepi foto */
+
+  /* --- CHEVRON (sudah pindah ke dalam wo-status-users, sebelah KANAN) --- */
+  --wo-status-chevron-size: 26px;        /* lebar & tinggi tombol */
+  --wo-status-chevron-radius: 8px;       /* sudut tombol */
+  --wo-status-chevron-bg: rgba(255, 255, 255, 0.55);  /* latar tombol */
+  --wo-status-chevron-color: #666666;    /* warna icon panah */
+  --wo-status-chevron-font: 12px;        /* ukuran icon panah */
+
+  /* --- DETAIL (Checklist / Part / Complaint / Mechanic) --- */
+  --wo-status-detail-gap: 8px;           /* jarak antar item detail */
+  --wo-status-detail-pad-top: 8px;       /* jarak garis pemisah ke isi */
+  --wo-status-detail-item-gap: 6px;      /* jarak label ke nilai */
+  --wo-status-detail-label-size: 10px;   /* ukuran label */
+  --wo-status-detail-label-weight: 500;
+  --wo-status-detail-label-color: #888;
+  --wo-status-detail-value-size: 11px;   /* ukuran nilai status */
+  --wo-status-detail-value-weight: 700;
+}
+
 /* ---------- VehiclePic ---------- */
 .view-wo-mobile .wo-vehicle-pic { width: 100%; min-width: 0; padding: 0; height: auto; }
-.view-wo-mobile .vehicle-pic { --veh-img-h: 160px; --veh-card-h: 250px; }
+.view-wo-mobile .vehicle-pic { --veh-img-h: 160px; --veh-card-h: 320px; }
 
 /* =============================================================
    STATUS ROW (HP)
@@ -746,10 +816,54 @@ export default {
 /* BARIS 2 : progress (full width) */
 .view-wo-mobile .status-row .wo-status-progress { flex: 1 1 100%; width: 100%; }
 
-/* BARIS 3 : users (full width, center, wrap) */
+/* BARIS 3 : users (kiri) + chevron (kanan) */
 .view-wo-mobile .status-row .wo-status-users {
-  flex: 1 1 100%; flex-wrap: wrap; justify-content: center;
-  align-items: flex-start; width: 100%; gap: 10px;
+  flex: 1 1 100%; flex-wrap: nowrap; justify-content: flex-start;
+  align-items: flex-start; width: 100%;
+  gap: var(--wo-status-users-gap, 10px);
+}
+/* chevron : nempel tepi KANAN + center vertikal terhadap blok user */
+.view-wo-mobile .status-row .wo-status-users .wo-status-chevron {
+  margin-left: auto;
+  align-self: center;
+}
+
+/* =============================================================
+   BLOK USER (HP) : avatar di KIRI, role & name di KANAN (stacked)
+   -------------------------------------------------------------
+   Memakai GRID supaya TIDAK perlu ubah template.
+   Avatar dibuat span 2 baris + align-self: center -> posisinya
+   tepat di tengah antara baris role (atas) dan name (bawah).
+
+   Layout grid :
+      [avatar] [role ]
+      [avatar] [name ]
+   ============================================================= */
+.view-wo-mobile .status-row .wo-status-user {
+  display: grid;                                   /* menimpa display: flex global */
+  grid-template-columns: auto minmax(0, 1fr);      /* kolom 1 = avatar, kolom 2 = teks */
+  grid-template-areas:
+    "avatar role"
+    "avatar name";
+  align-items: center;         /* role & name center di barisnya; avatar center thd keduanya */
+  justify-items: start;        /* teks rata kiri */
+  column-gap: var(--wo-status-user-avatar-gap, 8px);   /* avatar <-> teks */
+  row-gap: var(--wo-status-user-gap, 2px);             /* role <-> name (menimpa gap global) */
+  width: var(--wo-status-user-width, 120px);
+  text-align: left;            /* menimpa text-align: center global */
+}
+/* avatar : span 2 baris (via grid-area) + center vertikal */
+.view-wo-mobile .status-row .wo-status-avatar {
+  grid-area: avatar;
+  align-self: center;
+}
+/* role : baris 1 kolom kanan */
+.view-wo-mobile .status-row .wo-status-user-role {
+  grid-area: role;
+}
+/* name : baris 2 kolom kanan */
+.view-wo-mobile .status-row .wo-status-user-name {
+  grid-area: name;
 }
 
 /* BARIS 4 : note | rating | chevron */
@@ -759,7 +873,6 @@ export default {
 }
 .view-wo-mobile .wom-status-row2 .wo-status-note { flex: 1 1 auto; width: auto; min-width: 0; }
 .view-wo-mobile .wom-status-row2 .wo-rating { flex: 0 0 auto; margin-top: 0; line-height: 1; }
-.view-wo-mobile .wom-status-row2 .wo-status-chevron { flex: 0 0 auto; margin-left: auto; }
 
 /* area detail rata kanan */
 .view-wo-mobile .status-row .wo-status-detail { justify-content: flex-end; }
@@ -831,6 +944,8 @@ export default {
 .view-wo-mobile .wom-mec-id { min-width: 0; }
 .view-wo-mobile .wom-mec-name { margin: 0; font-size: 14px; font-weight: 700; overflow-wrap: break-word; }
 .view-wo-mobile .wom-mec-nik { margin: 0; font-size: 11px; color: #888; }
+.view-wo-mobile .wo-mec-svc-info { --wo-mec-svc-gap: 0px; }
+.view-wo-mobile .wo-mec-svc-name { --wo-mec-svc-name-line-height: 1.3; }
 
 /* REQUEST card */
 .view-wo-mobile .wom-req-card { background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.45); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 4px 10px rgba(31,38,135,0.06); }
@@ -845,8 +960,12 @@ export default {
 .view-wo-mobile .stooring-info-box { --wo-st-track-gap: 12px; }
 .view-wo-mobile .warranty-info-box { --wo-wr-track-gap: 10px; --wo-wr-dot-size: 16px; --wo-wr-label-min-height: 26px; }
 
-/* FOOTER service/parts HP : rata kanan */
-.view-wo-mobile .service-footer { justify-content: flex-end; }
+/* FOOTER service HP : Est. Time (kiri) | Total Service + disc (kanan) */
+.view-wo-mobile .service-footer {
+  justify-content: space-between;
+  flex-wrap: wrap;      /* opsional : kalau layar sangat sempit, blok kiri & kanan boleh turun baris */
+  row-gap: 4px;
+}
 .view-wo-mobile .service-footer-right { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; margin-left: auto; }
 .view-wo-mobile .service-footer-right .service-total, .view-wo-mobile .service-footer-right .text-success { margin-left: auto; text-align: right; }
 .view-wo-mobile .parts-footer { justify-content: flex-end; }

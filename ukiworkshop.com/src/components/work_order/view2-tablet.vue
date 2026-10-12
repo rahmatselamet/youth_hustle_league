@@ -838,8 +838,18 @@
           </tbody>
         </table>
       </div>
-      <!-- FOOTER : Total Service + disc (Est. Time -> box ESTIMATION) -->
+      <!-- FOOTER : Est. Time (kiri) + Total Service & disc (kanan) -->
       <div class="service-footer">
+        <div class="service-footer-left text-muted">
+          <img
+            class="wo-est-time-icon"
+            src="/img/icon/hourglass.png"
+            alt="Est. Time"
+            title="Est. Time"
+          />
+          <span>Est. Time</span>
+          <strong>{{ Number(models.estimation_time || 0).toFixed(3) }} Hour</strong>
+        </div>
         <div class="service-footer-right">
           <div class="service-total">
             Total Service : <strong>{{ models.total_service | currency }}</strong>
@@ -999,16 +1009,16 @@
     </div>
 
     <!-- ============================================================
-         13. ESTIMATION : Est. Time + Est. Cost (ala estimation tablet)
+         13. ESTIMATION : Est. Complete + Est. Cost (Est. Time -> service footer)
     ============================================================ -->
     <div class="area-box">
       <h6 class="area-title">Estimation</h6>
       <div class="wo-r-est-row">
         <span class="wo-r-est-label">
-          <img class="wo-r-est-icon" src="/img/icon/hourglass.png" alt="Est. Time" title="Est. Time" />
-          Est. Time
+          <img class="wo-r-est-icon" src="/img/icon/finish_flag.png" alt="Est. Complete" title="Est. Complete" />
+          Est. Complete
         </span>
-        <b>{{ Number(models.estimation_time || 0).toFixed(3) }} Hour</b>
+        <b>{{ models.estimation_note || '-' }}</b>
       </div>
       <div class="wo-r-est-row">
         <span class="wo-r-est-label">
@@ -1020,7 +1030,7 @@
     </div>
 
     <!-- ============================================================
-         14. CALCULATION (ala estimation tablet + Est. Complete khas WO)
+         14. CALCULATION (ala estimation tablet)
     ============================================================ -->
     <div class="area-box">
       <h6 class="area-title">Calculation</h6>
@@ -1038,10 +1048,6 @@
       <div class="wo-r-calc-row">
         <span>Total Parts</span>
         <b>{{ models.total_part | currency }}</b>
-      </div>
-      <div class="wo-r-calc-row">
-        <span>Est. Complete</span>
-        <b>{{ models.estimation_note || '-' }}</b>
       </div>
       <div class="wo-r-grand">
         <span>Grand Total</span>
@@ -1382,9 +1388,9 @@ export default {
 }
 
 /* =============================================================
-   FOOTER SERVICE : Total menempel KANAN (Est. Time -> box Estimation)
+   FOOTER SERVICE : Est. Time (kiri) | Total Service + disc (kanan)
    ============================================================= */
-.view-wo-tablet .service-footer { justify-content: flex-end; }
+.view-wo-tablet .service-footer { justify-content: space-between; }
 
 /* =============================================================
    STOORING / WARRANTY : full width di wrap kolom
@@ -1403,4 +1409,6 @@ export default {
   --wo-wr-dot-size: 16px;
   --wo-wr-label-min-height: 26px;
 }
+.view-wo-tablet .wo-mec-svc-info { --wo-mec-svc-gap: 0px; }
+.view-wo-tablet .wo-mec-svc-name { --wo-mec-svc-name-line-height: 0.7; }
 </style>
