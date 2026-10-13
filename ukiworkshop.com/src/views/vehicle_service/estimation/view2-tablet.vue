@@ -587,7 +587,7 @@ export default {
   gap: 4px;                 /* desktop : 8px */
 }
 .est2t-row1 .info-3 .info-3-no {
-  font-size: 20px;          /* desktop : 25px */
+  font-size: 18px;          /* desktop : 25px */
 }
 .est2t-row1 .info-3 .info-3-date-title {
   font-size: 9px;
