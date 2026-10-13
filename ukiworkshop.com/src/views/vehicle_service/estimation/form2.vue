@@ -34,68 +34,28 @@
 							WO ROW UP (baris atas utama) — width: 100%
 						============================================================ -->
 						<div class="wo-row-up">
-							<!-- ============ Kolom 1 : WO VEHICLE PIC ============ -->
-							<div class="wo-vehicle-pic">
-								<div class="area-box area-vehicle-pic">
-									<div class="wo-pic-wrapper">
-										<!-- LAYER 1 : GAMBAR kendaraan -->
-										<img
-											v-if="models.vehicle_detail.model_detail && models.vehicle_detail.model_detail.image"
-											:src="models.vehicle_detail.model_detail.image"
-											class="wo-pic-img"
-											alt="Vehicle Picture"
-										/>
-										<div v-else class="wo-pic-noimage">
-											<i class="fa fa-car"></i>
-											<p>Vehicle Picture</p>
-										</div>
-										<!-- LAYER 2 : CAPTION panel KIRI -->
-										<div class="wo-pic-caption">
-											<div class="wo-pc-top">
-												<p class="wo-pc-brand" v-if="models.vehicle_detail.brand_detail">{{ models.vehicle_detail.brand_detail.name }}</p>
-												<p class="wo-pc-type" v-if="models.vehicle_detail.type_detail">{{ models.vehicle_detail.type_detail.name }}</p>
-												<p class="wo-pc-model" v-if="models.vehicle_detail.model_detail">
-													{{ models.vehicle_detail.model_detail.model }} | {{ models.vehicle_detail.year_production }}<br>
-													<img class="wo-pc-ic-img-small" src="/img/icon/color_wheel.png"/> {{ models.vehicle_detail.color_detail ? models.vehicle_detail.color_detail.name : 'N/A' }}
-												</p>
+							<!-- ============ Kolom 1 : WO VEHICLE PIC (component bersama VehiclePic) ============ -->
+							<vehicle-pic :models="models" @open-history="openVehicleHistoryModal">
+								<!-- ODOMETER versi FORM : input + validasi (menggantikan tampilan bawaan) -->
+								<template v-slot:odo>
+									<div class="wo-odo-block">
+										<img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
+										<div class="wo-odo-info">
+											<!-- <span class="wo-odo-label">Odometer</span> -->
+											<input type="number" class="form-control wo-odo-input" v-model="models.odometer_in" v-validate="'required'" data-vv-name="Current Odometer" />
+											<div v-if="errors.has('Current Odometer')" class="wo-odo-error">
+												<span class="text-danger">{{ errors.first('Current Odometer') }}</span>
 											</div>
-											<div class="wo-pc-row">
-												<img class="wo-pc-ic-img" src="/img/icon/chassis.png" alt="VIN" />
-												<div class="wo-pc-info">
-													<span class="wo-pc-label">VIN</span>
-													<span class="wo-pc-val">{{ models.vehicle_detail.chassis_number }}</span>
-												</div>
-											</div>
-										</div>
-										<!-- PLAT NOMOR -->
-										<div class="wo-pic-plate">
-											<p class="wo-plate-nopol">{{ models.vehicle_detail.vehicle_number }}</p>
-											<span class="wo-plate-line"></span>
-											<p class="wo-plate-stnk">{{ models.vehicle_detail.stnk_date | formatDate }}</p>
-										</div>
-                                        <!-- BUTTON GANTI VEHICLE : icon saja, tepat persis di bawah plat -->
-                                        <button type="button" class="wo-odo-history wo-pic-change" @click="$refs.vehicle.show('vehicle_detail')" title="Change Vehicle">
-                                            <img class="wo-odo-img" src="/img/icon/change.png" alt="Change Vehicle" />
-                                        </button>
-										<!-- ODOMETER (INPUT) + HISTORY -->
-										<div class="wo-pic-odo">
-											<div class="wo-odo-block">
-												<img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
-												<div class="wo-odo-info">
-													<span class="wo-odo-label">Odometer</span>
-													<input type="number" class="form-control wo-odo-input" v-model="models.odometer_in" v-validate="'required'" data-vv-name="Current Odometer"/>
-													<div v-if="errors.has('Current Odometer')" class="wo-odo-error">
-														<span class="text-danger">{{ errors.first('Current Odometer') }}</span>
-													</div>
-												</div>
-											</div>
-											<button type="button" class="wo-odo-history" @click="openVehicleHistoryModal" title="Vehicle History">
-												<img class="wo-odo-img" src="/img/icon/history.png" alt="History" />
-											</button>
 										</div>
 									</div>
-								</div>
-							</div>
+								</template>
+								<!-- TOMBOL GANTI VEHICLE : di baris VIN, sebelah KIRI tombol History -->
+								<template v-slot:actions>
+									<button type="button" class="wo-odo-history wo-pic-change" @click="$refs.vehicle.show('vehicle_detail')" title="Change Vehicle">
+										<img class="wo-odo-img" src="/img/icon/change.png" alt="Change Vehicle" />
+									</button>
+								</template>
+							</vehicle-pic>
 							<!-- ============ Kolom 2 : WO INFO ============ -->
 							<div class="wo-info">
 								<!-- Baris ATAS : 3 kolom -->
@@ -766,12 +726,11 @@
 .search-vehicle-content p { font-size: 14px; color: #777; margin: 0; }
 .search-vehicle-content .btn-lg { font-size: 14px; padding: 10px 22px; }
 
-/* --- BUTTON GANTI VEHICLE : icon saja, tepat persis di bawah plat --- */
+/* --- BUTTON GANTI VEHICLE : kini mengalir di dalam wo-pic-plate-row
+       (component vehicle_pic), jadi TIDAK absolute lagi --- */
 .wo-pic-change {
-  position: absolute;
-  top: 96px;
-  right: 14px;
-  z-index: 2;
+  position: static;
+  flex: 0 0 auto;
 }
 
 /* --- FORM INPUT SIZING --- */
@@ -855,6 +814,83 @@
   height: 22px;
   padding: 1px 4px;
 }
+
+/* =============================================================
+   ADJUST VehiclePic — KHUSUS form estimation (desktop)
+   Nilai = SALINAN IDENTIK dari view2-desktop.vue -> form SELARAS view.
+   Selector .form-mode .vehicle-pic (scoped) menang atas default
+   component, tidak bocor ke halaman lain.
+   ============================================================= */
+.form-mode .vehicle-pic {
+  --veh-img-h: 200px;
+  --veh-img-out: 0.54;
+  --veh-img-maxw: 88%;
+  --veh-noicon-size: 18px;
+  --veh-noicon-font: 12px;
+
+  --veh-flow-gap: 5px;
+  --veh-flow-pad-under: 0px;
+  --veh-flow-pad-x: 20px;
+  --veh-flow-pad-bottom: 12px;
+
+  --veh-card-h: 300px;
+
+  --veh-plate-min-w: 35%;
+  --veh-plate-pad: 4px 14px;
+  --veh-plate-mt: 2px;
+  --veh-plate-bg: rgb(85, 85, 85);
+  --veh-plate-radius: 6px;
+  --veh-plate-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.35);
+  --veh-plate-color: #ffffff;
+  --veh-nopol-size: 22px;
+  --veh-nopol-space: 3px;
+  --veh-plate-line-h: 2px;
+  --veh-plate-line-bg: #ffffff;
+  --veh-plate-line-margin: 3px 0;
+  --veh-stnk-size: 11px;
+  --veh-stnk-space: 2px;
+
+  --veh-odo-gap: 6px;
+  --veh-odo-icon: 20px;
+  --veh-odo-size: 18px;
+
+  --veh-road-speed: 1.5s;
+  --veh-road-thick: 10px;
+  --veh-road-tilt: -40deg;
+  --veh-road-radius: 4px;
+  --veh-road-gap: 6px;
+  --veh-road-pad: 4px;
+  --veh-road-end-gap: 8px;
+  --veh-road-dot-size: 10px;
+  --veh-road-dot-border: 2px;
+  --veh-road-dot-color: var(--uki-focus, rgba(185, 77, 31, 0.55));
+  --veh-road-dot-bg: #ffffff;
+  --veh-road-idle: rgba(185, 77, 31, 0.14);
+  --veh-road-lit: linear-gradient(90deg, var(--uki-brand-deep, #b94d1f) 0%, var(--uki-brand-solid, #bb3e08) 100%);
+
+  --veh-spec-gap: 2px;
+  --veh-line1-gap: 8px;
+  --veh-name-gap: 6px;
+  --veh-brand-size: 18px;
+  --veh-type-size: 14px;
+  --veh-color-size: 12px;
+  --veh-color-icon: 14px;
+  --veh-color-gap: 4px;
+  --veh-model-size: 12px;
+  --veh-model-color: #666666;
+
+  --veh-vin-icon: 28px;
+  --veh-vin-gap: 8px;
+  --veh-vin-info-gap: 2px;
+  --veh-vin-label-size: 12px;
+  --veh-vin-label-color: #888888;
+  --veh-vin-val-size: 18px;
+  --veh-hist-pad: 5px 8px;
+  --veh-hist-icon: 28px;
+  --veh-hist-bg: rgba(255, 255, 255, 0.55);
+  --veh-hist-radius: 8px;
+  --veh-hist-hover-bg: rgba(192, 192, 192, 0.55);
+}
 </style>
 <script>
 	import api from '@/utils/api.js'
@@ -864,6 +900,7 @@
 	import ServiceModal from '@/components/modals/service';
 	import EstimationModal from '@/components/modals/estimation';
 	import ReportUnitService from '@/views/report/unit_service/index.vue';
+	import VehiclePic from '@/components/vehicle_pic.vue';
 	import moment from 'moment';
 
 	export default {
@@ -874,7 +911,8 @@
 			PartModal,
 			ServiceModal,
 			EstimationModal,
-			ReportUnitService
+			ReportUnitService,
+			VehiclePic
 		},
 		data() {
 			return {

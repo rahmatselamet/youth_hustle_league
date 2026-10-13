@@ -32,10 +32,13 @@
           <p class="wo-plate-stnk">{{ vd.stnk_date | formatDate }}</p>
         </div>
 
-        <!-- 2. ODOMETER : icon + nilai, TANPA label (seragam mobile) -->
-        <div class="wo-pic-odo" v-if="hasOdo">
-          <img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
-          <span class="wo-odo-val">{{ models.odometer_in | currency }}</span>
+        <!-- 2. ODOMETER : default = icon + nilai (view);
+             FORM override lewat slot "odo" (input + validasi) -->
+        <div class="wo-pic-odo" v-if="hasOdo || $slots.odo">
+          <slot name="odo">
+            <img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
+            <span class="wo-odo-val">{{ models.odometer_in | currency }}</span>
+          </slot>
         </div>
 
         <!-- 3. GARIS JALAN : jajar genjang, lampu BERURUT kiri -> kanan
@@ -70,14 +73,21 @@
           </div>
         </div>
 
-        <!-- 5. VIN (icon membentang 2 baris) + tombol History di KANAN -->
-        <div class="wo-pic-vin" v-if="hasVin">
-          <img class="wo-pc-ic-img" src="/img/icon/chassis.png" alt="VIN" />
-          <div class="wo-vin-info">
-            <span class="wo-pc-label">VIN</span>
-            <span class="wo-pc-val">{{ vd.chassis_number }}</span>
-          </div>
+        <!-- 5. VIN (icon membentang 2 baris) + aksi di KANAN :
+             [slot form: Change Vehicle] [tombol History]
+             Baris tetap tampil walau VIN kosong ASALKAN ada slot aksi
+             (halaman VIEW tidak pakai slot -> perilaku TIDAK berubah). -->
+        <div class="wo-pic-vin" v-if="hasVin || $slots.actions">
+          <template v-if="hasVin">
+            <img class="wo-pc-ic-img" src="/img/icon/chassis.png" alt="VIN" />
+            <div class="wo-vin-info">
+              <span class="wo-pc-label">VIN</span>
+              <span class="wo-pc-val">{{ vd.chassis_number }}</span>
+            </div>
+          </template>
           <div class="wo-pic-actions">
+            <!-- SLOT : tombol aksi form (Change Vehicle) di KIRI tombol History -->
+            <slot name="actions"></slot>
             <button
               type="button"
               class="wo-odo-history"
@@ -531,6 +541,7 @@ export default {
 .wo-pic-actions {
   display: flex;
   align-items: center;
+  gap: 6px;            /* jarak antar tombol aksi (Change | History) */
   margin-left: auto;
   align-self: center;
   flex: 0 0 auto;
