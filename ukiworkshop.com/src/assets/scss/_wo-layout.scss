@@ -1804,7 +1804,7 @@
     --wo-mec-avatar-size: 90px;             /* diameter foto mekanik */
     --wo-mec-pin-size: 28px;                /* ukuran icon gear.png & vehicle_check.png */
     --wo-mec-bar-height: 6px;               /* tebal bar progress */
-    --wo-mec-services-max-height: 190px;    /* batas tinggi daftar service per mekanik -> lebih dari ini scroll */
+    --wo-mec-services-max-height: 200px;    /* batas tinggi daftar service per mekanik -> lebih dari ini scroll */
     --wo-mec-track-gap: 16px;               /* jarak track (time + bar + stall) dari sisi KIRI & KANAN kartu */
     --wo-mec-foot-pad: 0px;                 /* <<< BARU : geser tombol mechanic dari tepi kiri/kanan */
     --wo-mec-stall-max-width: 90%;          /* <<< BARU : lebar maksimum nama stall */
@@ -1903,7 +1903,7 @@
     margin: 0;
     font-size: 14px;
     font-weight: 700;
-    line-height: var(--wo-mec-svc-name-line-height, 0.5);        /* rapat : kurangi ruang baris tebal 14px */
+    line-height: var(--wo-mec-svc-name-line-height, 1.3);        /* rapat : kurangi ruang baris tebal 14px */
     overflow-wrap: break-word;
     word-break: break-word;
   }

@@ -746,11 +746,12 @@
                                                                                 </template>
                                                                                 <!-- OUTCOME (khusus division OPL / 201) -->
                                                                                 <template v-if="v.service.division_id == 201"><br />
-                                                                                    <b-form-group label="Outcome" class="mb-1 mt-2">
+                                                                                    <b-form-group label="Outcome" class="mb-1 mt-2" @click.native.stop>
                                                                                         <b-form-select
                                                                                             :id="'outcome-select-'+k"
                                                                                             :options="getAvailableOutcomeOptions(k)"
                                                                                             v-model="v.selectedOutcome"
+																							@click.native.stop
                                                                                             @change="onOutcomeSelected(k, v.selectedOutcome)" />
                                                                                     </b-form-group>
                                                                                 </template>

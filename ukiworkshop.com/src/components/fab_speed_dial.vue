@@ -111,9 +111,14 @@ export default {
   },
   methods: {
     // posisi kelopak : sudut sebar -90deg (kiri/bawah) s/d 0deg (atas)
+    // SUPAYA RAPI untuk item sedikit : step DIBATASI maks 30deg,
+    // jadi 2-3 item tampil rapat berdampingan (bukan berjauhan di
+    // ujung busur). Item >= 4 kembali ke sebaran penuh 90/(n-1)
+    // (layout 4 item = SAMA PERSIS dengan perilaku lama).
     slotStyle(i) {
+      const MAX_STEP = 30;                       // <<< jarak maks antar kelopak (derajat)
       const n = this.items.length || 1;
-      const step = n > 1 ? 90 / (n - 1) : 0;
+      const step = n > 1 ? Math.min(MAX_STEP, 90 / (n - 1)) : 0;
       return {
         '--fab-angle': (-90 + i * step) + 'deg',
         '--fab-delay': (i * 0.05) + 's',

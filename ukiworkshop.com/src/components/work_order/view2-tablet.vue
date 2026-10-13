@@ -673,7 +673,7 @@
         </div>
         <div class="wo-wr-labels">
           <div class="wo-wr-label-col" v-for="(step, i) in warrantySteps" :key="'lb' + i">
-            <span class="wo-wr-label-text" :class="{ 'is-done': step.done }">
+            <span class="wo-wr-label-text" :class="{ 'is-done': step.done }" style="font-size: 13px;">
               {{ step.label }}
             </span>
             <a
@@ -1406,9 +1406,9 @@ export default {
 }
 .view-wo-tablet .warranty-info-box {
   --wo-wr-track-gap: 12px;
-  --wo-wr-dot-size: 16px;
-  --wo-wr-label-min-height: 26px;
+  --wo-wr-dot-size: 28px;
+  --wo-wr-label-min-height: 6px;
 }
 .view-wo-tablet .wo-mec-svc-info { --wo-mec-svc-gap: 0px; }
-.view-wo-tablet .wo-mec-svc-name { --wo-mec-svc-name-line-height: 1.1; }
+.view-wo-tablet .wo-mec-svc-name { --wo-mec-svc-name-line-height: 1.3; }
 </style>

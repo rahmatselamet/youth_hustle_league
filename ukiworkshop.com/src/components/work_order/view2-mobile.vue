@@ -294,10 +294,18 @@
               <div class="wo-mec-svc-info">
                 <p class="wo-mec-svc-name" v-if="v.work_order_service.service_detail">{{ v.work_order_service.service_detail.service_name }}</p>
                 <div class="wo-r-sub" v-if="v.work_order_service.note">{{ v.work_order_service.note }}</div>
-                <div class="wo-r-sub" v-if="v.work_order_service.service_detail && v.work_order_service.service_detail.other_name">{{ v.work_order_service.service_detail.other_name }}</div>
+                <div class="wo-r-sub" style="font-size: 8px;" v-if="v.work_order_service.service_detail && v.work_order_service.service_detail.other_name">{{ v.work_order_service.service_detail.other_name }}</div>
               </div>
               <div class="wo-mec-svc-meta">
-                <span :class="'badge ' + mechanicBadgeClass(v.status)">{{ v.status_display }}</span>
+                <!-- HP : status pakai ICON (badge teks tetap utk desktop/tablet) -->
+                <img
+                  v-if="mechanicStatusIcon(v.status)"
+                  class="wo-mec-status-icon"
+                  :class="{ 'is-spin': mechanicStatusSpin(v.status) }"
+                  :src="mechanicStatusIcon(v.status)"
+                  :alt="v.status_display"
+                  :title="v.status_display"
+                />
               </div>
             </div>
 
@@ -316,7 +324,7 @@
                   </template>
                 </div>
                 <div class="wo-mec-stall">
-                  <img class="wo-mec-stall-icon" src="/img/icon/lift.png" alt="Stall" />
+                  <!-- <img class="wo-mec-stall-icon" src="/img/icon/lift.png" alt="Stall" /> -->
                   <span class="wo-mec-stall-name">{{ (v.stall && v.stall.name) ? v.stall.name : '-' }}</span>
                 </div>
                 <div class="wo-mec-foot-right">
@@ -354,7 +362,7 @@
         <div class="wom-req-card" v-for="(v,k) in models.requests" :key="'req'+k">
           <div class="wom-req-head">
             <span class="wom-req-type">{{ v.type }}</span>
-            <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : ((v.status === 'reject' || v.status === 'cancel') ? 'badge-danger' : 'badge-info'))">{{ v.status }}</span>
+            <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : ((v.status === 'reject' || v.status === 'cancel') ? 'badge-danger' : 'badge-info'))" style="font-size: 10px;">{{ v.status }}</span>
           </div>
           <p class="wom-req-text">{{ v.request }}</p>
           <div class="wom-req-img" v-if="v.image">
@@ -391,7 +399,7 @@
           <i class="fa fa-map-marker text-danger wo-st-pin" :class="{ 'is-empty': !(models.stooring_detail && models.stooring_detail.maps) }" :title="(models.stooring_detail && models.stooring_detail.maps) ? 'Open Location' : 'No maps link'" @click="openStooringMaps"></i>
         </div>
         <div class="wo-st-labels">
-          <span class="wo-st-label-time" title="Hour of Departure"><i class="fa fa-clock-o"></i> start : {{ models.stooring_detail.hour_of_departure }}</span>
+          <span class="wo-st-label-time" title="Hour of Departure"><i class="fa fa-clock-o"></i> {{ models.stooring_detail.hour_of_departure }}</span>
           <span class="wo-st-label-loc" title="Location">{{ models.stooring_detail.location }}</span>
         </div>
       </div>
@@ -406,9 +414,9 @@
             <p class="wo-st-value">{{ models.stooring_detail.visit_by }}</p>
           </div>
         </div>
-        <div class="wo-st-cost parts-footer-left" style="font-size: 16px">
+        <div class="wo-st-cost parts-footer-left" style="font-size: 12px">
           <i class="fa fa-money"></i>
-          <span>Stooring Est.</span>
+          <span>Est.</span>
           <strong style="font-size: 16px">{{ models.stooring_detail.estimation_cost | currency }}</strong>
         </div>
       </div>
@@ -433,8 +441,8 @@
           </div>
         </div>
         <div class="wo-wr-labels">
-          <div class="wo-wr-label-col" v-for="(step, i) in warrantySteps" :key="'lb' + i">
-            <span class="wo-wr-label-text" :class="{ 'is-done': step.done }">{{ step.label }}</span>
+          <div class="wo-wr-label-col mb-2" v-for="(step, i) in warrantySteps" :key="'lb' + i">
+            <span class="wo-wr-label-text" :class="{ 'is-done': step.done }" style="font-size: 8px; min-height:auto;">{{ step.label }}</span>
             <a v-if="step.done" :href="step.file" target="_blank" class="wo-wr-file-link" :title="'Open ' + step.label">
               <img class="wo-wr-file-icon" src="/img/icon/file.png" alt="File" />
             </a>
@@ -445,15 +453,15 @@
         <div class="wo-wr-item">
           <div class="wo-wr-icon"><img src="/img/icon/spanner.png" alt="Main Operation" /></div>
           <div class="wo-wr-info">
-            <p class="wo-wr-title">Main Operation</p>
-            <p class="wo-wr-value">{{ models.main_operation || '-' }}</p>
+            <p class="wo-wr-title">M. Operation</p>
+            <p class="wo-wr-value" style="font-size: 12px">{{ models.main_operation || '-' }}</p>
           </div>
         </div>
         <div class="wo-wr-item justify-content-end">
           <div class="wo-wr-icon"><img src="/img/icon/box.png" alt="OFP" /></div>
           <div class="wo-wr-info">
             <p class="wo-wr-title">OFP</p>
-            <p class="wo-wr-value">{{ models.ofp || '-' }}</p>
+            <p class="wo-wr-value" style="font-size: 12px">{{ models.ofp || '-' }}</p>
           </div>
         </div>
         <label v-if="role === 'admin'" class="wo-wr-upload" :title="models.dpc ? 'Replace DPC File' : 'Upload DPC File'">
@@ -471,6 +479,8 @@
       <h6 class="area-title">Service Information</h6>
       <template v-if="(models.services || []).length > 0">
         <div class="wo-r-card" v-for="(v,k) in models.services" :key="'svc'+k">
+
+          <!-- HEAD : info service (kiri) | BADGE STATUS (kanan, posisi disc-col lama) -->
           <div class="wo-r-card-head">
             <div class="wo-r-card-title">
               <template v-if="v.service_detail">
@@ -480,42 +490,54 @@
                 <div><i class="fa fa-clock-o mr-1"></i><b>{{ v.service_detail.service_time }} Hours</b></div>
                 <div class="wo-r-sub" v-if="v.outcome_number">Outcome No: <b>{{ v.outcome_number }}</b></div>
                 <div class="wo-r-sub" v-if="v.service_detail.other_information">{{ v.service_detail.other_information }}</div>
-                <span class="text-muted" v-if="v.reason && v.reason.trim() !== ''"><b>Reason price under database :</b> {{ v.reason }}</span>
+                <span class="text-muted" v-if="v.reason && v.reason.trim() !== ''"><b>Reason :</b> {{ v.reason }}</span>
               </template>
             </div>
-            <div class="wo-r-disc-col" v-if="v.discounts && v.discounts.length > 0 && (v.service_price >= (v.service_detail ? v.service_detail.price : 0))">
-              <div v-for="(d, i) in v.discounts" :key="'sd'+i" class="text-success wo-r-disc">
-                <template v-if="d.discount_type === 'percent'">
-                  {{ d.value | decimalCurrency }} <i class="fa fa-percent mr-1"></i> : {{ (v.service_price - (v.service_price * d.value / 100)) | currency }}
-                </template>
-                <template v-else-if="d.discount_type === 'nominal'">
-                  {{ d.value | currency }} : {{ (v.service_price - d.value) | currency }}
-                </template>
-                <template v-else>- w/ disc : {{ d.value }}</template>
-                <template v-if="d.terms_cond"><div class="text-muted" style="font-size:8px;">{{ d.terms_cond }}</div></template>
-              </div>
+            <!-- BADGE STATUS : pindahan dari wo-r-card-foot -->
+            <span v-if="models.status === 'cancel'" class="badge badge-danger">cancel</span>
+            <span v-else :class="'badge ' + (v.is_done ? 'badge-success' : 'badge-info')" style="font-size: 10px;">{{ v.is_done ? 'Done' : 'Open' }}</span>
+          </div>
+
+          <!-- PRICE : rata kanan (posisi tidak berubah) -->
+          <div class="wo-r-price wo-r-price-under mt-0">{{ v.service_price | currency }}</div>
+
+          <!-- PRICE UNDER DATABASE : tetap di bawah price, sekarang RATA KANAN -->
+          <div v-if="v.service_detail && Number(v.service_price) < Number(v.service_detail.price)"
+               class="wo-r-sub wo-r-under-db text-danger">
+               database ({{ v.service_detail.price | currency }})
+          </div>
+
+          <!-- DISC : pindahan dari card-head, sekarang RATA KANAN di bawah price -->
+          <div class="wo-r-disc-col"
+               v-if="v.discounts && v.discounts.length > 0 && (v.service_price >= (v.service_detail ? v.service_detail.price : 0))">
+            <div v-for="(d, i) in v.discounts" :key="'sd'+i" class="text-success wo-r-disc">
+              <template v-if="d.discount_type === 'percent'">
+                {{ d.value | decimalCurrency }} <i class="fa fa-percent mr-1"></i> : {{ (v.service_price - (v.service_price * d.value / 100)) | currency }}
+              </template>
+              <template v-else-if="d.discount_type === 'nominal'">
+                {{ d.value | currency }} : {{ (v.service_price - d.value) | currency }}
+              </template>
+              <template v-else>- w/ disc : {{ d.value }}</template>
+              <template v-if="d.terms_cond"><div class="text-muted" style="font-size:8px;">{{ d.terms_cond }}</div></template>
             </div>
           </div>
-          <div class="wo-r-price wo-r-price-under">{{ v.service_price | currency }}</div>
-          <div v-if="v.service_detail && Number(v.service_price) < Number(v.service_detail.price)" class="text-danger wo-r-sub">
-            Price under database ({{ v.service_detail.price | currency }})
-          </div>
-          <div v-if="models.type === 'Stooring' && v.service_detail" class="wo-onloc">
-            <span class="wo-onloc-label">On Loc</span>
-            <b-form-checkbox v-model="v.on_loc" switch :disabled="!canEditOnLoc"></b-form-checkbox>
-          </div>
-          <div class="wo-r-card-foot">
-            <span>
-              <template v-if="models.status !== 'cancel'">
-                <span :class="'badge ' + (v.is_done ? 'badge-success' : 'badge-info')">{{ v.is_done ? 'Done' : 'Open' }}</span>
-              </template>
-              <span v-else class="badge badge-danger">cancel</span>
-            </span>
-            <div class="wo-row-actions" v-if="models.status !== 'cancel'">
+
+          <!-- FOOT : On Loc (kiri, khusus Stooring) | tombol aksi (kanan) -->
+          <div class="wo-r-card-foot"
+               v-if="(models.type === 'Stooring' && v.service_detail)
+                      || (models.status !== 'cancel' && ['foreman', 'service_advisor'].includes(role))">
+            <!-- KIRI : On Loc -->
+            <div v-if="models.type === 'Stooring' && v.service_detail" class="wo-onloc">
+              <span class="wo-onloc-label">On Loc</span>
+              <b-form-checkbox v-model="v.on_loc" switch :disabled="!canEditOnLoc"></b-form-checkbox>
+            </div>
+            <!-- KANAN : tombol aksi -->
+            <div v-if="models.status !== 'cancel' && ['foreman', 'service_advisor'].includes(role)" class="wo-row-actions">
               <button v-if="role === 'foreman' && models.status === 'on_progress' && models.status_unit_checklist === 'done' && !v.is_finish" type="button" class="btn btn-success btn-sm" title="Assign Mechanics" @click="$emit('openFormAssignMechanics', v)"><i class="fa fa-users"></i></button>
               <button v-if="role === 'service_advisor' && models.status !== 'pending' && models.status !== 'close' && !models.wo_return_number" type="button" class="btn btn-danger btn-sm" title="Cancel" @click="$emit('deleteService', v.id)"><i class="fa fa-trash"></i></button>
             </div>
           </div>
+
           <div class="wo-r-sub" v-if="v.advice">
             <img class="wo-advice-icon" src="/img/icon/sticky_notes.png" alt="Note to Customer" title="Note to Customer" /> : {{ v.advice }}
           </div>
@@ -525,11 +547,11 @@
       <div class="service-footer">
         <div class="service-footer-left text-muted">
           <img class="wo-est-time-icon" src="/img/icon/hourglass.png" alt="Est. Time" title="Est. Time" />
-          <span>Est. Time</span>
+          <span>Time</span>
           <strong>{{ Number(models.estimation_time || 0).toFixed(3) }} Hour</strong>
         </div>
         <div class="service-footer-right">
-          <div class="service-total">Total Service : <strong>{{ models.total_service | currency }}</strong></div>
+          <div class="service-total">Total : <strong>{{ models.total_service | currency }}</strong></div>
           <div v-if="hasAnyServiceDiscount">
             <div v-for="(opt, idx) in serviceDiscountOptions" :key="'sdo'+idx" class="text-success" style="font-size:12px;">- w/ disc : {{ opt | currency }}</div>
           </div>
@@ -569,13 +591,13 @@
               <img v-if="v.part_detail && v.part_detail.photo" class="part-thumb" :src="v.part_detail.photo" alt="Part" />
               <div class="wo-part-info">
                 <b>{{ v.part_detail ? v.part_detail.barcode : '-' }}</b>
-                <div>{{ v.part_detail ? v.part_detail.part_name : '-' }}</div>
+                <div style="font-size: 12px;">{{ v.part_detail ? v.part_detail.part_name : '-' }}</div>
                 <div class="wo-r-sub" v-if="v.pickup_by"><b>Pickup By</b>: {{ v.pickup_by.name }}</div>
               </div>
             </div>
           </div>
           <div class="wo-r-card-foot">
-            <span>Unit : <b>{{ v.price | currency }}</b></span>
+            <span>Price : <b>{{ v.price | currency }}</b></span>
             <div class="wo-r-price wo-r-price-under">{{ (v.qty * v.price) | currency }}</div>
           </div>
           <div class="wo-r-card-foot">
@@ -592,12 +614,12 @@
       <div class="parts-footer">
         <div class="wo-used-part">
           <img class="wo-used-icon" src="/img/icon/folder.png" alt="Used Part Image" title="Used Part Image" />
-          <span class="wo-used-label text-muted">Used Part :</span>
+          <!-- <span class="wo-used-label text-muted">Used Part :</span> -->
           <input v-if="role === 'foreman' && models.status === 'checking_karu'" type="file" class="wo-used-input" accept="image/png, image/gif, image/jpeg, image/jpg" v-on:change="uploadSecondPart" />
           <a v-if="models.files" :href="models.files" target="_blank" class="wo-used-link"><i class="fa fa-external-link mr-1"></i>Open File</a>
           <span v-else-if="!(role === 'foreman' && models.status === 'checking_karu')" class="wo-used-empty text-muted">No file Uploaded</span>
         </div>
-        <div class="parts-footer-right">Total Parts : <strong>{{ models.total_part | currency }}</strong></div>
+        <div class="parts-footer-right">Total : <strong>{{ models.total_part | currency }}</strong></div>
       </div>
     </div>
 
@@ -738,19 +760,20 @@ export default {
         case 'partman': {
           if (m.partman_status === 'open') {
             items.push({
-              icon: 'fa fa-check text-success',
-              title: 'Approve Parts',
-              click: () => _.$emit('openApproveModal'),
+              icon: 'fa fa-truck text-tinfo',
+              title: 'Purchase Parts',
+              click: () => _.$router.push('/purchase-order/add?wo_id=' + m.id),
             });
             items.push({
-              icon: 'fa fa-pencil text-primary',
+              icon: 'fa fa-pencil',
               title: 'Edit Parts',
+              class: 'is-primary',
               click: () => _.$router.push('/' + _.$route.meta.permission.link + '/edit/' + m.id),
             });
             items.push({
-              icon: 'fa fa-truck text-info',
-              title: 'Purchase Parts',
-              click: () => _.$router.push('/purchase-order/add?wo_id=' + m.id),
+              icon: 'fa fa-check text-success',
+              title: 'Approve Parts',
+              click: () => _.$emit('openApproveModal'),
             });
           }
           break;
@@ -856,6 +879,33 @@ export default {
       }
 
       return items;
+    },
+  },
+  methods: {
+    /* =============================================================
+       STATUS MEKANIK (HP) : icon pengganti badge teks
+         waiting_queue  -> loading.png     (berputar)
+         on_progress    -> gear.png        (berputar)
+         pause_progress -> pause.png
+         finish         -> gear_finish.png
+         done           -> check_1.png
+         cancel         -> times.png
+       (badge teks tetap dipakai desktop/tablet via mechanicBadgeClass)
+    ============================================================= */
+    mechanicStatusIcon(status) {
+      switch (status) {
+        case 'waiting_queue':  return '/img/icon/loading.png';
+        case 'on_progress':    return '/img/icon/gear1.png';
+        case 'pause_progress': return '/img/icon/pause.png';
+        case 'finish':         return '/img/icon/gear_finish.png';
+        case 'done':           return '/img/icon/check_1.png';
+        case 'cancel':         return '/img/icon/times.png';
+        default:               return '';   // status tak dikenal -> icon tidak tampil
+      }
+    },
+    // status yang icon-nya dianimasikan berputar
+    mechanicStatusSpin(status) {
+      return status === 'waiting_queue' || status === 'on_progress';
     },
   },
 }
@@ -1157,7 +1207,7 @@ export default {
    ============================================================= */
 .view-wo-mobile .wom-mec-card {
   /* ---- (a) variabel yang sudah dipakai global ---- */
-  --wo-mec-services-max-height: 250px;  /* daftar service : none = tanpa scroll */
+  --wo-mec-services-max-height: 260px;  /* daftar service : none = tanpa scroll */
   --wo-mec-svc-gap: 0px;               /* jarak nama service <-> note/other_name */
   --wo-mec-svc-name-line-height: 1.3;  /* line-height nama service */
   --wo-mec-track-gap: 8px;             /* jarak track dari tepi kiri/kanan kartu */
@@ -1171,10 +1221,12 @@ export default {
   --wom-mec-svc-pad: 8px 10px;         /* padding dalam kartu service */
   --wom-mec-svc-radius: 10px;          /* sudut kartu service */
   --wom-mec-svc-top-gap: 8px;          /* jarak info service <-> badge status */
-  --wom-mec-svc-name-size: 13px;       /* ukuran nama service */
-  --wom-mec-badge-size: 10px;          /* ukuran badge status */
+  --wom-mec-svc-name-size: 12px;       /* ukuran nama service */
+  --wom-mec-badge-size: 8px;          /* ukuran badge status */
+  --wom-mec-status-icon: 22px;         /* <<< ukuran icon status mekanik */
+  --wom-mec-status-spin: 5s;         /* <<< kecepatan berputar (makin kecil = makin cepat) */
   --wom-mec-time-size: 12px;           /* ukuran time_display */
-  --wom-mec-rows-gap: 4px;             /* jarak time <-> bar <-> baris stall */
+  --wom-mec-rows-gap: 2px;             /* jarak time <-> bar <-> baris stall */
   --wom-mec-track-inner-gap: 6px;      /* jarak pin <-> bar */
   --wom-mec-foot-gap: 6px;             /* jarak slot kiri <-> stall <-> slot kanan */
   --wom-mec-stall-gap: 2px;            /* jarak icon <-> nama stall */
@@ -1186,6 +1238,8 @@ export default {
 /* --- container daftar service --- */
 .view-wo-mobile .wo-mec-services {
   gap: var(--wom-mec-svc-gap, 8px);
+  border-radius: var(--wom-mec-svc-radius, 10px);
+  box-shadow: 0 3px 10px var(--uki-focus, rgba(31,38,135,0.06));
 }
 
 /* --- kartu 1 service --- */
@@ -1202,6 +1256,23 @@ export default {
 .view-wo-mobile .wo-mec-svc-meta .badge {
   font-size: var(--wom-mec-badge-size, 10px);
   padding: 2px 6px;
+}
+
+/* --- STATUS MEKANIK : icon pengganti badge (HP) --- */
+.view-wo-mobile .wo-mec-status-icon {
+  width: var(--wom-mec-status-icon, 22px);      /* <<< KNOB ukuran */
+  height: var(--wom-mec-status-icon, 22px);
+  object-fit: contain;                          /* gambar tidak gepeng */
+  display: block;
+  flex: 0 0 auto;
+}
+/* animasi berputar : waiting_queue (loading) & on_progress (gear) */
+.view-wo-mobile .wo-mec-status-icon.is-spin {
+  animation: wom-mec-spin var(--wom-mec-status-spin, 1.4s) linear infinite;
+}
+@keyframes wom-mec-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
 /* --- time + track --- */
@@ -1243,17 +1314,36 @@ export default {
 }
 
 /* REQUEST card */
-.view-wo-mobile .wom-req-card { background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.45); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 4px 10px rgba(31,38,135,0.06); }
+.view-wo-mobile .wom-req-card { background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.45); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 3px 10px var(--uki-focus, rgba(31,38,135,0.06)); }
 .view-wo-mobile .wom-req-card:last-of-type { margin-bottom: 0; }
-.view-wo-mobile .wom-req-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-.view-wo-mobile .wom-req-type { font-size: 12px; font-weight: 700; }
+.view-wo-mobile .wom-req-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; border-bottom: 1px dashed var(--uki-brand); padding-bottom: 10px; }
+.view-wo-mobile .wom-req-type { font-size: 18px; font-weight: 700; }
 .view-wo-mobile .wom-req-text { margin: 0 0 6px 0; font-size: 13px; white-space: pre-line; word-break: break-word; }
 .view-wo-mobile .wom-req-card .wo-mid-actions { justify-content: flex-end; }
 
 /* STOORING / WARRANTY full width + variabel (nilai spt tablet) */
 .view-wo-mobile .stooring-info-box, .view-wo-mobile .warranty-info-box { flex: 0 0 auto; min-height: 0; }
-.view-wo-mobile .stooring-info-box { --wo-st-track-gap: 12px; }
-.view-wo-mobile .warranty-info-box { --wo-wr-track-gap: 10px; --wo-wr-dot-size: 16px; --wo-wr-label-min-height: 26px; }
+.view-wo-mobile .stooring-info-box { --wo-st-track-gap: 2px; }
+.view-wo-mobile .warranty-info-box { --wo-wr-track-gap: 2px; --wo-wr-dot-size: 16px; --wo-wr-label-min-height: 26px; }
+
+/* SERVICE INFORMATION */
+.view-wo-mobile .wo-r-card { box-shadow: 0 3px 10px var(--uki-focus, rgba(31,38,135,0.06));}
+/* SERVICE INFORMATION — revisi posisi :
+   - badge status -> card-head (kanan atas)
+   - price under database -> rata kanan di bawah price
+   - disc -> rata kanan di bawah price
+   - foot -> tinggal tombol aksi, tetap rata kanan */
+.view-wo-mobile .wo-r-under-db {
+  margin-top: 2px;
+  text-align: right;
+}
+.view-wo-mobile .wo-r-card-foot .wo-row-actions {
+  margin-left: auto;             /* foot tinggal 1 anak -> aksi tetap nempel kanan */
+}
+/* On Loc pindah ke foot : netralkan margin-top bawaan global .wo-onloc */
+.view-wo-mobile .wo-r-card-foot .wo-onloc {
+  margin-top: 0;
+}
 
 /* FOOTER service HP : Est. Time (kiri) | Total Service + disc (kanan) */
 .view-wo-mobile .service-footer {
