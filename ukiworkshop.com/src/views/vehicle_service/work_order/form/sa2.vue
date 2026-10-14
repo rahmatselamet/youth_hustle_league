@@ -1,1098 +1,140 @@
 <template>
-    <form class="form-horizontal" @submit.prevent="save">
-		<div class="animated fadeIn">
-            <b-card>
-                <ResponseAlert ref="response" />
-                <div class="view-wo-2 form-mode">
-                    <!-- ============================================================
-                         STEP 1 : SEARCH VEHICLE (ADD MODE - vehicle belum dipilih)
-                    ============================================================ -->
-                    <div v-if="!$route.params.id && !vehicleSelected" class="wo-vehicle-picker">
-                        <div class="area-box area-box-search-vehicle">
-                            <div class="search-vehicle-content">
-                                <p>Search to start {{$route.meta.label}}</p>
-                                <button type="button" class="btn btn-light btn-lg" @click="$refs.vehicle.show('vehicle_detail')">
-                                    <img class="search-vehicle-icon mr-2" src="/img/icon/search.png" alt="Search Vehicle" />
-                                    Search Vehicle
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+  <form class="form-horizontal" @submit.prevent="save">
+    <div class="animated fadeIn">
+      <b-card>
+        <ResponseAlert ref="response" />
 
-                    <!-- ============================================================
-                         STEP 2 : FULL FORM (edit, atau add setelah vehicle dipilih)
-                    ============================================================ -->
-                    <template v-else>
-                        <input type="hidden" v-validate="'required'" v-model="models.vehicle_id" data-vv-name="Vehicle" />
-                        <div v-if="errors.has('Vehicle')">
-                            <p class="text-danger text-center">{{ errors.first('Vehicle') }}</p>
-                        </div>
+        <!-- TAMPILAN MENYESUAIKAN LEBAR LAYAR -->
+        <component
+          :is="activeView"
+          :models="models"
+          :masters="masters"
+          :customer-deposits="customerDeposits"
+          :helpers="viewHelpers"
+          :actions="viewActions"
+          :errors="errors"
+          :is-edit="isEdit"
+          :vehicle-selected="vehicleSelected"
+          :show-stooring-maps="showStooringMaps"
+          :extracting-coordinates="extractingCoordinates"
+        />
 
-                        <!-- TOOLBAR : pilih tipe WO (hanya saat menambah WO baru) -->
-                        <div class="wo-type-bar" v-if="!$route.params.id">
-  							<div class="wo-type-seg" role="group" aria-label="Work Order Type">
-    							<button type="button" :aria-pressed="models.type === 'General Service'"
-            						:class="['wo-type-seg-btn', models.type === 'General Service' ? 'is-active' : '']"
-            						@click="models.type='General Service'">General Service</button>
-    							<button type="button" :aria-pressed="models.type === 'Stooring'"
-            						:class="['wo-type-seg-btn', models.type === 'Stooring' ? 'is-active' : '']"
-            						@click="models.type='Stooring'">Stooring</button>
-    							<button type="button" :aria-pressed="models.type === 'Warranty'"
-            						:class="['wo-type-seg-btn', models.type === 'Warranty' ? 'is-active' : '']"
-            						@click="models.type='Warranty'">Warranty</button>
-  							</div>
-						</div>
-                        <!-- ============================================================
-                             STATUS ROW (sama seperti components/work_order/view2.vue)
-                             HANYA ditampilkan saat mode EDIT ($route.params.id)
-                        ============================================================ -->
-                        <div class="status-row area-box" v-if="$route.params.id">
-                            <div class="wo-status-row1">
-                                <!-- KIRI : spinner + status -->
-                                <div class="wo-status-head">
-                                    <span class="wo-status-indicator">
-                                        <img v-if="statusIcon" class="wo-status-icon" :src="statusIcon" :alt="models.status_display" :title="models.status_display" />
-                                        <span v-else class="wo-status-spinner"></span>
-                                    </span>
-                                    <div class="wo-status-head-text">
-                                        <p class="wo-status-title">Status</p>
-                                        <p class="wo-status-value">{{ models.status_display }}</p>
-                                    </div>
-                                </div>
+        <template #footer>
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <button type="button" class="btn-action text-muted" @click="$router.go(-1)">
+                <i class="fa fa-arrow-left mr-2"></i>
+                Back
+              </button>
+            </div>
+            <div>
+              <b-button type="submit" variant="primary" class="btn-min-width float-right">
+                <i :class="$route.query.reopen_wo ? 'fa fa-paper-plane mr-2' : 'fa fa-save mr-2'"></i>
+                {{$route.query.reopen_wo ? "Send to Foreman" : "Save"}}
+              </b-button>
+            </div>
+          </div>
+        </template>
+      </b-card>
 
-                                <!-- PROGRESS BAR (+ persen di tengah atas bar) -->
-                                <div class="wo-status-progress">
-                                    <div class="wo-status-percent-row">
-                                        <span class="wo-status-percent">{{ woProgressPercent }} %</span>
-                                    </div>
-                                    <div class="wo-status-track">
-                                        <div class="wo-status-point">
-                                            <span class="wo-status-dot wo-status-dot-start"></span>
-                                            <span class="wo-status-point-label">Pending</span>
-                                        </div>
-                                        <div class="wo-status-bar">
-                                            <div class="wo-status-bar-fill" :style="{ width: woProgressPercent + '%' }"></div>
-                                            <span class="wo-status-mark wo-status-mark-1" title="Checking By Foreman"></span>
-                                            <span class="wo-status-mark wo-status-mark-2" title="Checking By SA"></span>
-                                        </div>
-                                        <div class="wo-status-point">
-                                            <span class="wo-status-dot wo-status-dot-end" :class="{ 'is-done': woProgressLevel >= 8 }"></span>
-                                            <span class="wo-status-point-label">Close</span>
-                                        </div>
-                                    </div>
-                                </div>
+      <!-- MODALS (tetap di dispatcher) -->
+      <VehicleModal ref="vehicle" @selectVehicle="selectVehicle"/>
+      <PartModal ref="part" @selectPart="selectPart"/>
+      <ServiceModal ref="service" @selectService="selectService"/>
+      <EstimationModal ref="estimation" @selectEstimation="selectEstimation"/>
 
-                                <!-- FOTO SA & FOREMAN -->
-                                <div class="wo-status-users">
-                                    <div class="wo-status-user">
-                                        <div class="wo-status-avatar">
-                                            <img v-if="models.created_by && models.created_by.photo" :src="models.created_by.photo" :alt="models.created_by.name" />
-                                            <img v-else src="/img/avatars/male.jpeg" alt="Service Advisor" />
-                                        </div>
-                                        <p class="wo-status-user-role">Service Advisor</p>
-                                        <p class="wo-status-user-name">{{ (models.created_by && models.created_by.name) ? models.created_by.name : '-' }}</p>
-                                    </div>
-                                    <div class="wo-status-user">
-                                        <div class="wo-status-avatar">
-                                            <img v-if="models.karu_detail && models.karu_detail.photo" :src="models.karu_detail.photo" :alt="models.karu_detail.name" />
-                                            <img v-else src="/img/avatars/male.jpeg" alt="Foreman" />
-                                        </div>
-                                        <p class="wo-status-user-role">Foreman</p>
-                                        <p class="wo-status-user-name">{{ (models.karu_detail && models.karu_detail.name) ? models.karu_detail.name : '-' }}</p>
-                                    </div>
-                                </div>
-
-                                <!-- PAYMENT + CHEVRON -->
-                                <div class="wo-status-pay-group">
-                                    <div class="wo-status-payment">
-                                        <img class="wo-status-pay-icon" src="/img/icon/bill.png" alt="Payment" />
-                                        <div class="wo-status-pay-info">
-                                            <p class="wo-status-pay-title">Payment</p>
-                                            <p class="wo-status-pay-value">{{ models.status_payment_display || '-' }}</p>
-                                        </div>
-                                    </div>
-                                    <button type="button" class="wo-status-chevron" :class="{ 'is-open': showStatusDetail }"
-                                            :title="showStatusDetail ? 'Hide detail' : 'Show detail'"
-                                            @click="showStatusDetail = !showStatusDetail">
-                                        <i class="fa" :class="showStatusDetail ? 'fa-chevron-down' : 'fa-chevron-left'"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <p class="wo-status-cancel" v-if="models.status === 'cancel'">{{ models.cancel_reason || '-' }}</p>
-
-                            <div class="wo-status-note" v-if="models.note">
-                                <img class="wo-status-note-icon" src="/img/icon/post_it.png" alt="Note to Customer" />
-                                <div class="wo-status-note-body">
-                                    <span class="wo-status-note-value">{{ models.note }}</span>
-                                </div>
-                            </div>
-							<!-- BADGE RETURN (pindahan dari info-3) : di bawah wo-status-note -->
-                            <div v-if="models.wo_return_number" class="badge badge-warning wo-status-return">
-                                Return : {{ models.wo_return_number }}
-                            </div>
-
-                            <div class="wo-status-detail" v-if="showStatusDetail">
-                                <div class="wo-status-detail-item">
-                                    <span class="wo-status-detail-label">Checklist</span>
-                                    <span class="wo-status-detail-value" :class="models.status_unit_checklist === 'done' ? 'text-success' : ''">{{ models.status_unit_checklist_display || '-' }}</span>
-                                </div>
-                                <div class="wo-status-detail-item">
-                                    <span class="wo-status-detail-label">Part</span>
-                                    <span class="wo-status-detail-value">{{ models.partman_status_display || '-' }}</span>
-                                </div>
-                                <div class="wo-status-detail-item">
-                                    <span class="wo-status-detail-label">Complaint</span>
-                                    <span class="wo-status-detail-value">{{ models.status_complaints_display || '-' }}</span>
-                                </div>
-                                <div class="wo-status-detail-item">
-                                    <span class="wo-status-detail-label">Mechanic</span>
-                                    <span class="wo-status-detail-value">{{ models.mechanic_status_display || '-' }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- /status-row -->
-                        <!-- ============================================================
-                             WO ROW UP (baris atas utama) — width: 100%
-                        ============================================================ -->
-                        <div class="wo-row-up">
-                            <!-- ============ Kolom 1 : WO VEHICLE PIC (component bersama) ============ -->
-                            <vehicle-pic :models="models" @open-history="openVehicleHistoryModal">
-                                <template v-slot:odo>
-                                    <div class="wo-odo-block">
-                                        <img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
-                                        <div class="wo-odo-info">
-                                            <money class="form-control wo-odo-input" v-model="models.odometer_in"></money>
-                                            <input type="hidden" v-model="models.odometer_in" v-validate="'required'" data-vv-name="Current Odometer" />
-                                            <div v-if="errors.has('Current Odometer')" class="wo-odo-error">
-                                                <span class="text-danger">{{ errors.first('Current Odometer') }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </template>
-                                <template v-slot:actions>
-                                    <button type="button" class="wo-odo-history wo-pic-change" @click="$refs.vehicle.show('vehicle_detail')" title="Change Vehicle">
-                                        <img class="wo-odo-img" src="/img/icon/change.png" alt="Change Vehicle" />
-                                    </button>
-                                </template>
-                            </vehicle-pic>
-                            <!-- ============ Kolom 2 : WO INFO ============ -->
-                            <div class="wo-info">
-                                <!-- Baris ATAS : 3 kolom -->
-                                <div class="wo-info-row-up">
-                                    <div class="info-1">
-                                        <div class="area-box area-box-type">
-                                            <div class="type-badge">
-                                                <span class="type-abbr-info1">{{ typeAbbr }}</span>
-                                                <span class="type-full-info1">{{ models.type }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="info-2">
-                                        <div class="area-box area-box-type">
-                                            <div class="type-badge">
-                                                <span class="type-full-info2"><i class="fa fa-user"></i>Estimator</span>
-                                                <span class="type-abbr-info2">{{ estimatorName }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="info-3">
-                                        <div class="area-box info-3-rows">
-                                            <!-- BARIS ATAS : No (kiri) | judul halaman (kanan) -->
-                                            <div class="info-3-row">
-                                                <div class="info-3-left">
-                                                    <div v-if="models.no" class="badge badge-primary info-3-no">{{ models.no }}</div>
-                                                    <div v-else>-</div>
-                                                </div>
-                                                <div class="info-3-right">
-                                                    <div class="area-title-info-3">{{ $route.meta.label }}</div>
-                                                </div>
-                                            </div>
-                                            <!-- BARIS BAWAH : Date of Receive Car (kiri) | WO Date + Expire Date (kanan) -->
-                                            <div class="info-3-row">
-                                                <div class="info-3-left">
-                                                    <div class="info-3-date">
-                                                        <p class="info-3-date-title">Date of Receive Car</p>
-                                                        <input type="date" class="form-control wo-date-input" v-model="models.submission_date" v-validate="'required'" data-vv-name="Date of Receive Car" />
-                                                        <div v-if="errors.has('Date of Receive Car')" class="wo-date-error">
-                                                            <span class="text-danger">{{ errors.first('Date of Receive Car') }}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="info-3-right">
-                                                    <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
-                                                        <div class="group-item">
-                                                            <p class="input-title">WO Date</p>
-                                                            <input type="date" class="form-control wo-date-input" v-model="models.date" @change="setExpiredAt" v-validate="'required'" data-vv-name="WO Date" />
-                                                            <div v-if="errors.has('WO Date')" class="wo-date-error">
-                                                                <span class="text-danger">{{ errors.first('WO Date') }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="separator text-muted">/</div>
-                                                        <div class="group-item">
-                                                            <p class="input-title">Expire Date</p>
-                                                            <input type="date" class="form-control wo-date-input" v-model="models.expired_at" v-validate="'required'" data-vv-name="Expired Date" />
-                                                            <div v-if="errors.has('Expired Date')" class="wo-date-error">
-                                                                <span class="text-danger">{{ errors.first('Expired Date') }}</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Baris BAWAH : 2 kolom -->
-                                <div class="wo-info-row-down">
-                                    <div class="info-4">
-                                        <div class="area-box area-box-info-4">
-                                            <div class="wo-info4-grid" v-if="models.vehicle_detail && models.vehicle_detail.model_detail">
-                                                <div class="info4-item">
-                                                    <div class="info4-icon"><img src="/img/icon/engine.png" alt="Engine" /></div>
-                                                    <div class="info4-info">
-                                                        <p class="info4-title">Engine Name</p>
-                                                        <p class="info4-value">{{ models.vehicle_detail.model_detail.engine_name }}</p>
-                                                    </div>
-                                                </div>
-                                                <div class="info4-item">
-                                                    <div class="info4-icon"><img src="/img/icon/eight.png" alt="Engine Number" /></div>
-                                                    <div class="info4-info">
-                                                        <p class="info4-title">Engine Number</p>
-                                                        <p class="info4-value">{{ models.vehicle_detail.engine_number }}</p>
-                                                    </div>
-                                                </div>
-                                                <div class="info4-item">
-                                                    <div class="info4-icon"><img src="/img/icon/cc.png" alt="Volume" /></div>
-                                                    <div class="info4-info">
-                                                        <p class="info4-title">Volume</p>
-                                                        <p class="info4-value">{{ models.vehicle_detail.model_detail.cc }} CC</p>
-                                                    </div>
-                                                </div>
-                                                <div class="info4-item">
-                                                    <div class="info4-icon"><img src="/img/icon/piston.png" alt="Cylinder" /></div>
-                                                    <div class="info4-info">
-                                                        <p class="info4-title">Cylinder</p>
-                                                        <p class="info4-value">{{ models.vehicle_detail.model_detail.cylinder }} Cylinder</p>
-                                                    </div>
-                                                </div>
-                                                <div class="info4-item">
-                                                    <div class="info4-icon">
-                                                        <img v-if="(models.vehicle_detail.transmission || '').toUpperCase() === 'MT'" src="/img/icon/mt.png" alt="MT" />
-                                                        <img v-else src="/img/icon/at.png" alt="AT" />
-                                                    </div>
-                                                    <div class="info4-info">
-                                                        <p class="info4-title">Transmission</p>
-                                                        <p class="info4-value">{{ models.vehicle_detail.transmission }}</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="info-5">
-                                        <div class="area-box area-box-info-5" :style="{ backgroundImage: 'url(' + cloudBackground + ')' }">
-                                            <div class="wo-info5-weather"><img :src="weatherIcon" alt="Weather" /></div>
-                                            <div class="wo-info5-overlay"></div>
-                                            <div class="wo-info5-content" v-if="models.customer_detail">
-                                                <div class="wo-info5-customer">
-                                                    <div class="wo-info5-avatar"><img src="/img/user.png" alt="Customer" /></div>
-                                                    <div class="wo-info5-nama">
-                                                        <p class="wo-info5-name">{{ models.customer_detail.name }}</p>
-                                                        <p class="wo-info5-line"><i class="fa fa-phone text-success"></i> Phone : {{ models.customer_detail.phone }}</p>
-                                                        <div class="wo-info5-pic">
-                                                            <div class="wo-info5-pic-item">
-                                                                <span class="wo-info5-pic-label">PIC Name</span>
-                                                                <input type="text" class="form-control" v-model="models.pic_name" placeholder="PIC Name" />
-                                                            </div>
-                                                            <div class="wo-info5-pic-item">
-                                                                <span class="wo-info5-pic-label">PIC Phone</span>
-                                                                <input type="text" class="form-control" v-model="models.pic_phone" placeholder="PIC Phone" />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="wo-info5-address">
-                                                    <i class="fa fa-map-marker text-danger"></i>
-                                                    <span>
-                                                        {{ models.customer_detail.address }}<br />
-                                                        <template v-if="models.customer_detail.city && models.customer_detail.province">
-                                                            {{ models.customer_detail.city.name }} - {{ models.customer_detail.province.name }}
-                                                        </template>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- /wo-row-up -->
-                        <!-- ============================================================
-                             WO ROW MID : MECHANICS (kiri) | FOREMAN'S REQUEST (kanan)
-                             Read-only untuk form SA (tidak ada tombol aksi mekanik/foreman).
-                        ============================================================ -->
-                        <div class="wo-row-mid" v-if="(mechanicGroups && mechanicGroups.length > 0) || (models.requests && models.requests.length > 0)">
-                            <!-- ============ KOLOM KIRI : MECHANICS (read-only) ============ -->
-                            <div class="wo-mid-col wo-mid-left" v-if="mechanicGroups && mechanicGroups.length > 0">
-                                <div class="area-box wo-mid-box">
-                                    <div class="wo-mid-head">
-                                        <h6 class="area-title">Mechanics</h6>
-                                    </div>
-                                    <div class="wo-mid-scroll">
-                                        <table class="table b-table table-striped wo-mid-table wo-mec-table">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center" width="20%">Mechanic</th>
-                                                    <th width="80%">Service</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="(g, gi) in mechanicGroups" :key="'mec' + gi" class="enable">
-                                                    <td class="wo-mec-td-profile">
-                                                        <div class="wo-mec-profile">
-                                                            <div class="wo-mec-avatar">
-                                                                <img v-if="g.mechanic && g.mechanic.photo" :src="g.mechanic.photo" :alt="g.mechanic.name" />
-                                                                <img v-else src="/img/avatars/male.jpeg" alt="Mechanic" />
-                                                            </div>
-                                                            <div class="wo-mec-profile-info">
-                                                                <p class="wo-mec-name">{{ g.mechanic ? g.mechanic.name : '-' }}</p>
-                                                                <p class="wo-mec-nik">{{ g.mechanic ? g.mechanic.nik : '-' }}</p>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td class="wo-mec-td-service">
-                                                        <div class="wo-mec-services">
-                                                            <div class="wo-mec-service" :class="'is-' + (v.status || '')" v-for="(v, si) in g.items" :key="'svc' + gi + '-' + si">
-                                                                <div class="wo-mec-svc-top">
-                                                                    <div class="wo-mec-svc-info">
-                                                                        <p class="wo-mec-svc-name" v-if="v.work_order_service.service_detail">
-                                                                            {{ v.work_order_service.service_detail.service_name }}
-                                                                        </p>
-                                                                        <div class="wo-muted-small" v-if="v.work_order_service.note">
-                                                                            {{ v.work_order_service.note }}
-                                                                        </div>
-                                                                        <div class="wo-muted-small" v-if="v.work_order_service.service_detail && v.work_order_service.service_detail.other_name">
-                                                                            {{ v.work_order_service.service_detail.other_name }}
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="wo-mec-svc-meta">
-                                                                        <span :class="'badge ' + mechanicBadgeClass(v.status)">
-                                                                            {{ v.status_display }}
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="wo-mec-track-wrap">
-                                                                    <div class="wo-mec-time-row" v-if="v.time_display">
-                                                                        <span class="wo-mec-time">{{ v.time_display }}</span>
-                                                                    </div>
-                                                                    <div class="wo-mec-track">
-                                                                        <img class="wo-mec-pin" src="/img/icon/gears.png" alt="Start" :title="pinStartTitle(v)" />
-                                                                        <div class="wo-mec-bar">
-                                                                            <div class="wo-mec-bar-fill"></div>
-                                                                        </div>
-                                                                        <img class="wo-mec-pin" src="/img/icon/vehicle_check.png" alt="Finish" :title="pinFinishTitle(v)" />
-                                                                    </div>
-                                                                    <div class="wo-mec-stall-row">
-                                                                        <div class="wo-mec-foot-left"></div>
-                                                                        <div class="wo-mec-stall">
-                                                                            <img class="wo-mec-stall-icon" src="/img/icon/lift.png" alt="Stall" />
-                                                                            <span class="wo-mec-stall-name">{{ (v.stall && v.stall.name) ? v.stall.name : '-' }}</span>
-                                                                        </div>
-                                                                        <div class="wo-mec-foot-right"></div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- ============ KOLOM KANAN : FOREMAN'S REQUEST ============ -->
-                            <div class="wo-mid-col" :class="(mechanicGroups && mechanicGroups.length > 0) ? 'wo-mid-right' : ''" :style="(!(mechanicGroups && mechanicGroups.length > 0)) ? 'flex: 1 1 100%;' : ''">
-                                <div class="area-box wo-mid-box">
-                                    <div class="wo-mid-head">
-                                        <h6 class="area-title">Foreman's Request</h6>
-                                    </div>
-                                    <div class="wo-mid-scroll">
-                                        <table class="table b-table table-striped wo-mid-table">
-                                            <thead>
-                                                <tr>
-                                                    <th width="13%">Type</th>
-                                                    <th width="45%">Request</th>
-                                                    <th width="20%">Image</th>
-                                                    <th width="14%">Status</th>
-                                                    <th></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="(v,k) in models.requests" :key="k">
-                                                    <td>{{ v.type }}</td>
-                                                    <td>{{ v.request }}</td>
-                                                    <td>
-                                                        <a v-if="v.image" :href="v.image" target="_blank">
-                                                            <img class="wo-mid-img" :src="v.image" alt="Request" />
-                                                        </a>
-                                                        <span v-else>-</span>
-                                                    </td>
-                                                    <td>
-                                                        <span :class="'badge ' + (v.status === 'done' ? 'badge-success' : ((v.status === 'reject' || v.status === 'cancel') ? 'badge-danger' : 'badge-info'))">
-                                                            {{ v.status }}
-                                                        </span>
-                                                    </td>
-                                                    <td></td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- /wo-row-mid -->
-                        <!-- ============================================================
-                             WO ROW DOWN : ISSUE (22%) | RIGHT 78% (service+part+calc)
-                        ============================================================ -->
-                        <div class="wo-row-down">
-                            <!-- KOLOM 1 : ISSUE INFORMATION -->
-                            <div class="row-down-col row-down-issue">
-                                <div class="area-box">
-                                    <div class="issue-header">
-                                        <h6 class="area-title">Issue Information</h6>
-                                        <button type="button" v-if="models.vehicle_detail.model_id" class="wo-odo-history wo-issue-open" @click="$refs.estimation.show(models.vehicle_detail.model_id)" title="Open Estimation">
-                                            <img class="wo-odo-img" src="/img/icon/open_folder.png" alt="Open Estimation" />
-                                        </button>
-                                    </div>
-                                    <div class="issue-scroll">
-                                        <table class="table b-table table-striped issue-table">
-                                            <thead>
-                                                <tr>
-                                                    <th width="70%">Issue</th>
-                                                    <th class="text-center" width="30%"></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <template v-if="models.complaints.length > 0">
-                                                    <tr v-for="(v,k) in models.complaints" :key="k">
-                                                        <td><input type="text" class="form-control" required v-model="v.complaint" /></td>
-                                                        <td align="center">
-                                                            <a class="btn btn-success btn-sm my-1" v-if="(k+1) == models.complaints.length" href="javascript:void(0)" @click="addComplaint"><i class="fa fa-plus"></i></a>
-                                                            <a class="btn btn-danger btn-sm my-1" href="javascript:void(0)" @click="models.complaints.splice(k, 1)"><i class="fa fa-trash"></i></a>
-                                                        </td>
-                                                    </tr>
-                                                </template>
-                                                <tr v-else>
-                                                    <td colspan="2" align="center">
-                                                        <a href="javascript:void(0);" @click="addComplaint" class="btn btn-success btn-sm"><i class="fa fa-plus mr-2"></i>Issue</a>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="issue-instruction">
-                                        <h6 class="area-title">Instruction</h6>
-                                        <textarea rows="4" class="form-control" style="font-size: 16px;" v-model="models.instruction"></textarea>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- ============ SISI KANAN (78%) ============ -->
-                            <div class="row-down-right">
-                                <div class="row-down-right-top">
-                                    <!-- KOLOM 2 : SERVICE INFORMATION -->
-                                    <div class="row-down-col row-down-service">
-                                        <!-- ============ STOORING INFORMATION (khusus tipe Stooring) ============ -->
-                                        <div class="area-box stooring-info-box" v-if="models.type === 'Stooring'">
-                                            <h6 class="area-title">Stooring Information</h6>
-
-                                            <!-- BARIS ATAS : distance (tengah) + bar + pin + labels -->
-                                            <div class="wo-st-top">
-                                                <!-- DISTANCE (input, tengah atas) -->
-                                                <div class="wo-st-distance">
-                                                    <input type="number" step="any" min="0" class="form-control wo-st-distance-input"
-                                                        v-model="models.stooring_detail.distance" placeholder="Distance (Km)" title="Distance (Km)" />
-                                                </div>
-
-                                                <!-- TRACK : titik awal + bar + pin (pin clickable -> buka maps) -->
-                                                <div class="wo-st-track">
-                                                    <span class="wo-st-node"></span>
-                                                    <div class="wo-st-bar">
-                                                        <div class="wo-st-bar-fill"></div>
-                                                    </div>
-                                                    <i class="fa fa-map-marker text-danger wo-st-pin"
-                                                        :class="{ 'is-empty': !models.stooring_detail.maps }"
-                                                        :title="models.stooring_detail.maps ? 'Open Location' : 'No maps link'"
-                                                        @click="openStooringMaps"></i>
-                                                </div>
-
-                                                <!-- LABELS : hour of departure (kiri, input) + location (kanan, input) -->
-                                                <div class="wo-st-labels">
-                                                    <span class="wo-st-label-time" title="Hour of Departure">
-                                                        <input type="time" step="60" class="form-control wo-st-time-input"
-                                                            v-model="models.stooring_detail.hour_of_departure" />
-                                                    </span>
-                                                    <span class="wo-st-label-loc">
-                                                        <input type="text" class="form-control wo-st-loc-input"
-                                                            v-model="models.stooring_detail.location" placeholder="Location" />
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <!-- BARIS BAWAH : visit by (dropdown + icon) + stooring est -->
-                                            <div class="wo-st-bottom">
-                                                <div class="wo-st-item text-muted">
-                                                    <div class="wo-st-icon">
-                                                        <img v-if="stooringVisitIcon" :src="stooringVisitIcon" alt="Visit By" />
-                                                        <i v-else></i>
-                                                    </div>
-                                                    <div class="wo-st-info">
-                                                        <p class="wo-st-title">Visit By <span class="text-danger">*</span></p>
-                                                        <select class="form-control wo-st-visit-select" v-model="models.stooring_detail.visit_by" style="width: 70%;">
-                                                            <option value="">Select</option>
-                                                            <option value="motorcycle">Motorcycle</option>
-                                                            <option value="car">Car</option>
-                                                            <option value="towing">Towing</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                                <div class="wo-st-cost parts-footer-left" style="font-size: 16px">
-                                                    <img class="wo-used-icon" src="/img/icon/money.png" alt="Stooring Est." title="Stooring Est." />
-                                                    <span>Stooring Est.</span>
-                                                    <strong style="font-size: 16px">{{ models.stooring_detail.estimation_cost | currency }}</strong>
-                                                </div>
-                                            </div>
-
-                                            <!-- TOGGLE : chevron buka/tutup blok Google Maps
-                                                 default TERTUTUP -> chevron menghadap KE ATAS
-                                                 diklik -> chevron menghadap KE BAWAH + isi maps muncul -->
-                                            <div class="wo-st-maps-toggle text-muted">
-												Show Maps Detail
-                                                <button type="button"
-                                                        class="wo-st-maps-chevron ml-2"
-                                                        :class="{ 'is-open': showStooringMaps }"
-                                                        :title="showStooringMaps ? 'Hide Google Maps' : 'Show Google Maps'"
-                                                        @click="showStooringMaps = !showStooringMaps">
-                                                    <i class="fa" :class="showStooringMaps ? 'fa-chevron-down' : 'fa-chevron-up'"></i>
-                                                </button>
-                                            </div>
-
-                                            <!-- GOOGLE MAPS URL + GET COORDINATES + LAT/LONG (muncul setelah chevron diklik) -->
-                                            <div class="wo-st-maps" v-if="showStooringMaps">
-                                                <span class="wo-st-form-label">Google Maps URL</span>
-                                                <div class="input-group group-transparent">
-                                                    <input type="url" class="form-control" v-model="models.stooring_detail.maps"
-                                                        placeholder="https://www.google.com/maps/place/..." />
-                                                    <div class="input-group-append">
-                                                        <button class="input-group-text" type="button" @click="openStooringMaps" title="Open Maps">
-                                                            <i class="fa fa-map-marker text-danger"></i>
-                                                        </button>
-                                                    </div>
-                                                    <div class="input-group-append">
-                                                        <button class="input-group-text" type="button" :disabled="extractingCoordinates" @click="extractStooringCoordinates" title="Get Cordinates">
-                                                            <i class="fa fa-crosshairs text-success"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <small class="text-muted">Copy the Google Maps link, then click "Get Coordinates".</small>
-                                                <div class="wo-st-latlng">
-                                                    <div class="wo-st-latlng-item">
-                                                        <span class="wo-st-form-label">Latitude</span>
-                                                        <input type="number" step="any" class="form-control" v-model="models.stooring_detail.latitude" placeholder="-6.2000000" />
-                                                    </div>
-                                                    <div class="wo-st-latlng-item">
-                                                        <span class="wo-st-form-label">Longitude</span>
-                                                        <input type="number" step="any" class="form-control" v-model="models.stooring_detail.longitude" placeholder="106.8166667" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!-- ============ WARRANTY INFORMATION (khusus tipe Warranty) ============
-                                             Tampilan mengikuti components/work_order/view2.vue.
-                                             SA upload file per checkpoint lewat tombol clip (TANPA teks). -->
-                                        <div class="area-box warranty-info-box" v-if="models.type === 'Warranty'">
-                                            <h6 class="area-title" style="padding-bottom: 0;">Warranty Information</h6>
-
-                                            <!-- BARIS ATAS : Approval + progress bar 5 checkpoint -->
-                                            <div class="wo-wr-top">
-                                                <div class="wo-wr-approval">
-                                                    <span class="wo-wr-approval-label">Approval Process</span>
-                                                    <span class="wo-wr-approval-value">{{ warrantyProgress }}%</span>
-                                                </div>
-
-                                                <!-- BAR : bergradasi hijau -->
-                                                <div class="wo-wr-bar">
-                                                    <div class="wo-wr-bar-fill"
-                                                        :style="{ width: warrantyProgress + '%', background: warrantyBarGradient }"></div>
-                                                </div>
-
-                                                <!-- CHECKPOINT : 5 titik -->
-                                                <div class="wo-wr-dots">
-                                                    <div class="wo-wr-dot-col" v-for="(step, i) in warrantySteps" :key="'dt' + i">
-                                                        <span class="wo-wr-dot" :class="{ 'is-done': step.done }" :title="step.label">
-                                                            <i class="fa fa-check"></i>
-                                                        </span>
-                                                    </div>
-                                                </div>
-
-                                                <!-- LABELS : nama komponen + Open File (kalau ada) + TOMBOL UPLOAD (clip, tanpa teks) -->
-                                                <div class="wo-wr-labels">
-                                                    <div class="wo-wr-label-col" v-for="(step, i) in warrantySteps" :key="'lb' + i">
-                                                        <span class="wo-wr-label-text" :class="{ 'is-done': step.done }">{{ step.label }}</span>
-                                                        <div class="wo-wr-label-actions">
-                                                            <a v-if="step.done" :href="step.file" target="_blank" class="wo-wr-file-link" :title="'Open ' + step.label">
-                                                                <img class="wo-wr-file-icon" src="/img/icon/file.png" alt="File" />
-                                                            </a>
-                                                            <label v-if="step.key !== 'dpc'" class="wo-wr-upload" :title="step.done ? ('Replace ' + step.label) : ('Upload ' + step.label)">
-                                                                <img class="wo-wr-upload-icon" src="/img/icon/clip.png" alt="Upload" />
-                                                                <input type="file" class="wo-wr-upload-input" v-on:change="storeImage($event, step.key)" />
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- BARIS BAWAH : Main Operation + OFP (input, editable) -->
-                                            <div class="wo-wr-bottom">
-                                                <div class="wo-wr-item">
-                                                    <div class="wo-wr-icon">
-                                                        <img src="/img/icon/spanner.png" alt="Main Operation" />
-                                                    </div>
-                                                    <div class="wo-wr-info">
-                                                        <p class="wo-wr-title">Main Operation <span class="text-danger">*</span></p>
-                                                        <input type="text" class="form-control" v-model="models.main_operation" v-validate="'required'" data-vv-name="Main Operation" placeholder="Main Operation" />
-                                                        <div v-if="errors.has('Main Operation')" class="text-danger">{{ errors.first('Main Operation') }}</div>
-                                                    </div>
-                                                </div>
-                                                <div class="wo-wr-item">
-                                                    <div class="wo-wr-icon">
-                                                        <img src="/img/icon/box.png" alt="OFP" />
-                                                    </div>
-                                                    <div class="wo-wr-info">
-                                                        <p class="wo-wr-title">OFP <span class="text-danger">*</span></p>
-                                                        <input type="text" class="form-control" v-model="models.ofp" v-validate="'required'" data-vv-name="OFP" placeholder="OFP" />
-                                                        <div v-if="errors.has('OFP')" class="text-danger">{{ errors.first('OFP') }}</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- ============ SERVICE INFORMATION ============ -->
-                                        <div class="area-box service-info-box">
-                                            <h6 class="area-title">Service Information</h6>
-                                            <div class="service-scroll">
-                                                <table class="table b-table table-striped service-table">
-                                                    <thead>
-                                                        <tr>
-                                                            <th width="45%">Service</th>
-                                                            <th width="30%">Price</th>
-                                                            <!-- <th v-if="models.type === 'Stooring'" class="text-center" width="8%">On Loc</th> -->
-                                                            <th class="text-center" width="15%">Action</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <template v-if="models.services.length > 0">
-                                                            <template v-for="(v,k) in models.services">
-                                                                <tr :key="k">
-                                                                    <td>
-                                                                        <div class="form-group-border">
-                                                                            <div v-if="!v.service.id" class="text-center">
-                                                                                <a href="javascript:void(0)" @click="$refs.service.show(k, models.vehicle_detail.model_id, models.vehicle_detail.brand_id)">
-                                                                                    <i class="fa fa-search mr-2" />Search Service
-                                                                                </a>
-                                                                            </div>
-                                                                            <div v-else class="my-1 cursor-pointer" @click="$refs.service.show(k, models.vehicle_detail.model_id, models.vehicle_detail.brand_id)">
-                                                                                <p class="m-0 fw-700">{{ v.service.code }}</p>
-                                                                                <p class="m-0 fw-500">{{ v.service.service_name }}</p>
-                                                                                <div class="wo-muted-small">{{ v.service.other_name }}</div>
-                                                                                <template v-if="v.service.id">
-                                                                                    <i class="fa fa-clock-o mr-1"></i> <b>{{ v.service.service_time }} Hours</b><br />
-                                                                                    {{ v.service.other_information }}
-                                                                                </template>
-                                                                                <!-- OUTCOME (khusus division OPL / 201) -->
-                                                                                <template v-if="v.service.division_id == 201"><br />
-                                                                                    <b-form-group label="Outcome" class="mb-1 mt-2" @click.native.stop>
-                                                                                        <b-form-select
-                                                                                            :id="'outcome-select-'+k"
-                                                                                            :options="getAvailableOutcomeOptions(k)"
-                                                                                            v-model="v.selectedOutcome"
-																							@click.native.stop
-                                                                                            @change="onOutcomeSelected(k, v.selectedOutcome)" />
-                                                                                    </b-form-group>
-                                                                                </template>
-
-                                                                                <!-- REASON (harga di bawah harga database, kecuali OPL) -->
-                                                                                <template v-if="v.service.division_id != 201 && (Number(v.service.price) < Number(v.service.default_price) || (v.reason && v.reason.trim() !== ''))"><br />
-                                                                                    <b-form-group
-                                                                                        label="Reasons under database price :"
-                                                                                        class="mb-1 mt-2"
-                                                                                        :state="(Number(v.service.price) < Number(v.service.default_price) || (v.reason && v.reason.trim() !== '')) ? (v.reason && v.reason.trim().length >= 15 ? true : null) : true"
-                                                                                        invalid-feedback="must be at least 15 characters when price is under database price">
-                                                                                        <input type="text" v-model="v.reason" class="form-control"
-                                                                                            :required="Number(v.service.price) < Number(v.service.default_price)"
-                                                                                            :minlength="15"
-                                                                                            :placeholder="`Default price: ${v.service.default_price}`"
-                                                                                            @click.stop />
-                                                                                    </b-form-group>
-                                                                                </template>
-                                                                            </div>
-                                                                        </div>
-                                                                    </td>
-                                                                    <td>
-                                                                        <money v-model="v.service.price" class="form-control"></money>
-                                                                        <template v-if="v.discounts && v.discounts.length > 0 && (!v.service.default_price || v.service.price >= v.service.default_price)">
-                                                                            <div v-for="(d, i) in v.discounts" :key="i" class="text-success" style="font-size:12px;">
-                                                                                <template v-if="d.discount_type === 'percent'">
-                                                                                    {{ d.value | decimalCurrency }} <i class="fa fa-percent mr-1"></i> | {{ (v.service.price - (v.service.price * d.value / 100)) | currency }}
-                                                                                </template>
-                                                                                <template v-else-if="d.discount_type === 'nominal'">
-                                                                                    <i class="fa fa-money mr-1"></i> {{ d.value | currency }} | {{ (v.service.price - d.value) | currency }}
-                                                                                </template>
-                                                                                <template v-else>{{ d.value }}</template>
-                                                                                <template v-if="d.terms_cond">
-                                                                                    <div class="text-muted" style="font-size:11px;"><b>Terms:</b> {{ d.terms_cond }}</div>
-                                                                                </template>
-                                                                            </div>
-                                                                        </template>
-                                                                        <div v-if="v.service && v.service.default_price && Number(v.service.price) < Number(v.service.default_price)" class="wo-muted-small text-danger">
-                                                                            Price under database ({{ v.service.default_price | currency }})
-                                                                        </div>
-																		<div
-																			v-if="models.type === 'Stooring'"
-																			class="wo-onloc"
-																		>
-																			<span class="wo-onloc-label">On Loc</span>
-																			<b-form-checkbox v-model="v.on_loc" switch @change="handleOnLocToggle(v)"></b-form-checkbox>
-																		</div>
-                                                                    </td>
-                                                                    <td align="center">
-                                                                        <div class="wo-row-actions">
-                                                                            <a class="btn btn-success btn-sm" v-if="(k+1) == models.services.length" href="javascript:void(0)" @click="addServices"><i class="fa fa-plus"></i></a>
-                                                                            <a class="btn btn-danger btn-sm" href="javascript:void(0)" @click="models.services.splice(k, 1)"><i class="fa fa-trash"></i></a>
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                            </template>
-                                                        </template>
-                                                        <tr v-else>
-                                                            <td :colspan="models.type === 'Stooring' ? 5 : 4" align="center">
-                                                                <a href="javascript:void(0);" @click="addServices" class="btn btn-success btn-sm"><i class="fa fa-plus mr-2"></i>Service</a>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                            <!-- FOOTER TIDAK KENA SCROLL -->
-                                            <div class="service-footer">
-                                                <div class="service-footer-left text-muted">
-                                                    <img class="wo-est-time-icon" src="/img/icon/hourglass.png" alt="Est. Time" title="Est. Time" />
-                                                    <span>Est. Time</span>
-                                                    <strong>{{ models.estimation_time }} Hour</strong>
-                                                </div>
-                                                <div class="service-footer-right">
-                                                    <div class="service-total">Total Service : <strong>{{ masters.total_service | currency }}</strong></div>
-                                                    <div v-if="hasAnyServiceDiscountInfo">
-                                                        <div v-for="(total, idx) in totalServiceWithDiscounts" :key="'total-disc-'+idx" class="text-success" style="font-size:12px;">
-                                                            - w/ disc : {{ total | currency }}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- KOLOM 3 : PARTS INFORMATION -->
-                                    <div class="row-down-col row-down-parts">
-                                        <!-- CUSTOMER ORDER PART -->
-                                        <div class="area-box customer-order-part-box" v-if="customerDeposits.length > 0">
-                                            <h6 class="area-title">Customer Order Part</h6>
-                                            <div class="customer-part-scroll">
-                                                <table class="table b-table table-striped customer-part-table">
-                                                    <thead>
-                                                        <tr>
-                                                            <th width="40%">Part</th>
-                                                            <th width="15%">Qty</th>
-                                                            <th width="15%">Price</th>
-                                                            <th width="20%">Available Stock</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <tr v-for="item in customerDeposits.flatMap(d => d.items)" :key="item.id">
-                                                            <td>
-                                                                <div class="fw-700">{{ item.part_detail ? item.part_detail.code : '-' }}</div>
-                                                                <div class="size12 text-gray-500">{{ item.part_detail ? item.part_detail.part_name : '-' }}</div>
-                                                            </td>
-                                                            <td>{{ item.qty }}</td>
-                                                            <td>{{ item.price | currency }}</td>
-                                                            <td>
-                                                                <span
-                                                                    :class="{
-                                                                        'badge badge-success': item.available_stock === 'ready stock',
-                                                                        'badge badge-info': item.available_stock === 'limited stock',
-                                                                        'badge badge-danger': item.available_stock === 'out of stock'
-                                                                    }"
-                                                                >
-                                                                    {{ item.available_stock }}
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-
-                                        <div class="area-box parts-info-box">
-                                            <h6 class="area-title">Parts Information</h6>
-                                            <div class="parts-scroll">
-                                                <table class="table b-table table-striped parts-table">
-                                                    <thead>
-                                                        <tr>
-                                                            <th class="text-left" width="49%">Part</th>
-                                                            <th class="text-right" width="10%">Qty</th>
-                                                            <th class="text-right" width="13%">Price</th>
-                                                            <th class="text-right" width="13%">Total</th>
-                                                            <th class="text-center" width="15%"></th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <template v-if="models.parts.length > 0">
-                                                            <tr v-for="(v,k) in models.parts" :key="k">
-                                                                <td>
-                                                                    <div class="form-group-border">
-                                                                        <div v-if="!v.part.id" class="text-center">
-                                                                            <a href="javascript:void(0)" class="btn btn-transparent btn-sm text-brown"
-																				@click="$refs.part.show(k, models.vehicle_detail.model_id, models.vehicle_detail.brand_id, false, '', false, models.parts.filter(p => p.part && p.part.id).map(p => p.part.id))">
-																				<i class="fa fa-search mr-2" />Search Part
-																			</a>
-                                                                        </div>
-                                                                        <div v-else class="my-1 cursor-pointer" @click="$refs.part.show(k, models.vehicle_detail.model_id, models.vehicle_detail.brand_id, false)">
-																			<!-- <img v-if="v.part && v.part.photo" class="part-thumb" :src="v.part.photo" alt="Part" /> -->
-                                                                            <p class="m-0 fw-700">{{v.part.barcode}}</p>
-																			<p class="m-0">{{v.part.part_name}}</p>
-																		</div>
-                                                                    </div>
-                                                                </td>
-                                                                    <td align="right"><input type="number" min="0" step="any" class="form-control text-right" v-model="v.qty" /></td>
-                                                                    <td align="right"><money v-model="v.price" class="form-control"></money></td>
-                                                                    <td align="right">{{ (v.qty * v.price) | currency }}</td>
-                                                                    <td align="center">
-                                                                        <div class="wo-row-actions">
-                                                                            <a class="btn btn-success btn-sm" v-if="(k+1) == models.parts.length" href="javascript:void(0)" @click="addParts"><i class="fa fa-plus"></i></a>
-                                                                            <a class="btn btn-danger btn-sm" href="javascript:void(0)" @click="models.parts.splice(k, 1)"><i class="fa fa-trash"></i></a>
-                                                                        </div>
-                                                                    </td>
-                                                            </tr>
-                                                        </template>
-                                                        <tr v-else>
-                                                            <td colspan="5" align="center">
-                                                                <a href="javascript:void(0);" @click="addParts" class="btn btn-success btn-sm"><i class="fa fa-plus mr-2"></i>Part</a>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                            <!-- FOOTER TIDAK KENA SCROLL -->
-                                            <div class="parts-footer">
-                                                <!-- ============ USED PART IMAGE (pengganti "Est. Cost") ============
-                                                     Sama seperti components/work_order/view2.vue.
-                                                     Form SA hanya MELIHAT file (upload dilakukan Foreman). -->
-                                                <div class="wo-used-part">
-                                                    <img class="wo-used-icon" src="/img/icon/folder.png" alt="Used Part Image" title="Used Part Image" />
-                                                    <span class="wo-used-label text-muted">Used Part :</span>
-                                                    <a v-if="models.files" :href="models.files" target="_blank" class="wo-used-link">
-                                                        <i class="fa fa-external-link mr-1"></i>Open File
-                                                    </a>
-                                                    <span v-else class="wo-used-empty text-muted">No file Uploaded</span>
-                                                </div>
-                                                <div class="parts-footer-right">
-                                                    Total Parts : <strong>{{ masters.total_part | currency }}</strong>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- /row-down-right-top -->
-
-                                <!-- CALCULATION -->
-                                <div class="row-down-calc glass">
-                                    <!-- KIRI : Est. Complete, lalu Est. Cost, lalu Stooring Est saat tipe Stooring -->
-                                    <div class="calc-left">
-                                        <div class="calc-left-item">
-                                            <img class="calc-left-icon" src="/img/icon/finish_flag.png" alt="Estimation Complete" title="Estimation Complete" />
-                                            <span class="calc-left-label text-muted">Est. Complete</span>
-                                            <!-- <vue-timepicker format="HH:mm" v-model="models.estimation_note" :input-class="'form-control wo-time-input'"></vue-timepicker> -->
-											<input type="time" step="60" class="form-control wo-time-input" v-model="models.estimation_note" />
-                                        </div>
-                                        <!-- EST. COST : dipindah dari parts-footer, ikon money.png, tepat di bawah Est. Complete -->
-                                        <div class="calc-left-item">
-                                            <img class="calc-left-icon" src="/img/icon/money.png" alt="Est. Cost" title="Est. Cost" />
-                                            <span class="calc-left-label text-muted">Est. Cost</span>
-                                            <money v-model="models.estimation_cost" class="form-control wo-calc-cost-input"></money>
-                                        </div>
-                                        <!-- <div class="calc-left-item" v-if="models.type === 'Stooring'">
-                                            <img class="calc-left-icon" src="/img/icon/money.png" alt="Stooring Est." title="Stooring Est." />
-                                            <span class="calc-left-label text-muted">Stooring Est.</span>
-                                            <strong class="calc-left-value text-muted">{{ models.stooring_detail.estimation_cost | currency }}</strong>
-                                        </div> -->
-                                    </div>
-                                    <!-- KANAN : GRAND TOTAL -->
-                                    <div class="calc-inner">
-                                        <div class="calc-block">
-                                            <span class="calc-row-label">Grand Total</span>
-                                            <span class="calc-row-value">{{ models.grand_total | currency }}</span>
-                                        </div>
-                                        <div v-if="hasAnyServiceDiscountInfo" class="calc-disc">
-                                            <div v-for="(total, idx) in totalGrandWithDiscounts" :key="'grand-disc-'+idx" class="text-success" style="font-size:12px;">
-                                                - w/ disc : {{ total | currency }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- /row-down-right -->
-                        </div>
-                        <!-- /wo-row-down -->
-                    </template>
-                    <!-- /STEP 2 -->
-                </div>
-                <!-- /view-wo-2 form-mode -->
-
-                <template #footer>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <button type="button" class="btn-action text-muted" @click="$router.go(-1)">
-                                <i class="fa fa-arrow-left mr-2"></i>
-                                Back
-                            </button>
-                        </div>
-                        <div>
-                            <b-button type="submit" variant="primary" class="btn-min-width float-right">
-                                <i :class="$route.query.reopen_wo ? 'fa fa-paper-plane mr-2' : 'fa fa-save mr-2'"></i>
-                                {{$route.query.reopen_wo ? "Send to Foreman" : "Save"}}
-                            </b-button>
-                        </div>
-                    </div>
-                </template>
-            </b-card>
-            <VehicleModal ref="vehicle" @selectVehicle="selectVehicle"/>
-			<PartModal ref="part" @selectPart="selectPart"/>
-			<ServiceModal ref="service" @selectService="selectService"/>
-			<EstimationModal ref="estimation" @selectEstimation="selectEstimation"/>
-			<!-- <b-modal
-  				id="confirm-part-modal"
-  				v-model="showConfirmPartModal"
-  				title="Are you sure to input this additives part?"
-  				@ok="confirmSave"
-  				@cancel="cancelSave"
-  				ok-title="Yes"
-  				cancel-title="No"
-			>
-  				<div v-for="part in issueParts" :key="part.id">
-    				- {{ part.part_barcode }} | {{ part.part_name }}
-  				</div>
-			</b-modal> -->
-			<b-modal
-    			id="confirm-part-modal"
-    			v-model="showConfirmPartModal"
-    			title="Are you sure to input this additives part?"
-				@ok="confirmSave"
-  				@cancel="cancelSave"
-			>
-				<div class="text-center">
-					<i class="fa fa-exclamation text-danger fa-5x mt-2 mb-2"></i>
-				</div>
-    			<div v-for="part in issueParts" :key="part.id">
-        			- {{ part.part_barcode }} | {{ part.part_name }}
-    			</div>
-    			<template #modal-footer="{ ok, cancel }">
-					<div class="d-flex justify-content-between align-items-center">
-						<div>
-							<button class="btn-action text-danger" @click="cancel()">
-								<i class="fa fa-ban mr-2"></i>
-								Cancel
-							</button>
-						</div>
-						<div>
-							<b-button variant="danger" @click="ok()">
-								<i class="fa fa-tint mr-2"></i>
-								Use Additives
-							</b-button>
-						</div>
-					</div>
-    			</template>
-			</b-modal>
-			<b-modal id="VehicleHistoryModal" size="xl" hide-footer hide-header>
-				<b-card class="position-relative">
-                <i class="fa fa-close btn-close-modal" @click="$bvModal.hide('cancelModal')"></i>
-                <h5 class="my-4 form-subtitle">Vehicle History</h5>
-                <ReportUnitService
-                    :vehicleNumber="models.vehicle_detail.vehicle_number"
-                    :fromViewWo="true"
-                    @close="closeVehicleHistoryModal"
-                />
-                <!-- <b-modal-footer>
-                    <b-button variant="secondary" @click="closeVehicleHistoryModal">Close</b-button>
-                </b-modal-footer> -->
-				</b-card>
-            </b-modal>
-			<!-- <b-modal
-  				id="confirm-credit-limit-modal"
-  				v-model="showCreditLimitModal"
-  				title="Credit Limit Warning"
-  				@ok="confirmCreditLimit"
-  				@cancel="cancelCreditLimit"
-  				ok-title="Yes"
-  				cancel-title="No"
-			> -->
-			<b-modal
-    			id="confirm-credit-limit-modal"
-    			v-model="showCreditLimitModal"
-    			title="Credit Limit Warning"
-				@ok="confirmCreditLimit"
-  				@cancel="cancelCreditLimit"
-			>
-				<div class="text-center">
-					<i class="fa fa-exclamation text-danger fa-5x mt-2 mb-2"></i>
-				</div>
-  				<div class="text-center" v-if="creditLimitModalType === 'self'">
-    				This customer has reached the credit limit.<br>
-    				Please contact the management.<br><br>
-    				<b>Credit Limit :</b> {{ creditLimit | currency }}<br>
-    				<b>Not Paid Yet :</b> {{ totalDebit | currency }}<br><br>
-    				Are you sure to create work order?
-  				</div>
-				<div class="text-center" v-else>
-        			This customer has reached the credit limit at another branch.<br><br>
-        			<table class="table" style="margin: 0 auto; width: 90%;">
-            			<thead>
-                			<tr>
-                    			<th>Branch Name</th>
-                    			<th>Credit</th>
-								<!-- <th>Credit Limit</th> -->
-                			</tr>
-            			</thead>
-            			<tbody>
-                			<tr v-for="b in branchLimits" :key="b.branch_id">
-                    			<td>{{ b.branch_name }}</td>
-                    			<td>{{ b.debit | currency }}</td>
-								<!-- <td>{{ creditLimit | currency }}</td> -->
-                			</tr>
-            			</tbody>
-        			</table>
-        			<br>
-        			Are you sure to create work order?
-    			</div>
-				<template #modal-footer="{ ok, cancel }">
-					<button class="btn-action text-danger" @click="cancel()">
-						<i class="fa fa-ban mr-2"></i>
-						Cancel
-					</button>
-        			<b-button variant="danger" @click="ok()">
-            			<i class="fa fa-check mr-2"></i>
-						Yes, Force Limit
-        			</b-button>
-    			</template>
-			</b-modal>
+      <b-modal
+        id="confirm-part-modal"
+        v-model="showConfirmPartModal"
+        title="Are you sure to input this additives part?"
+        @ok="confirmSave"
+        @cancel="cancelSave"
+      >
+        <div class="text-center">
+          <i class="fa fa-exclamation text-danger fa-5x mt-2 mb-2"></i>
         </div>
-    </form>
+        <div v-for="part in issueParts" :key="part.id">
+          - {{ part.part_barcode }} | {{ part.part_name }}
+        </div>
+        <template #modal-footer="{ ok, cancel }">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <button class="btn-action text-danger" @click="cancel()">
+                <i class="fa fa-ban mr-2"></i>
+                Cancel
+              </button>
+            </div>
+            <div>
+              <b-button variant="danger" @click="ok()">
+                <i class="fa fa-tint mr-2"></i>
+                Use Additives
+              </b-button>
+            </div>
+          </div>
+        </template>
+      </b-modal>
+
+      <b-modal id="VehicleHistoryModal" size="xl" hide-footer hide-header>
+        <b-card class="position-relative">
+          <i class="fa fa-close btn-close-modal" @click="$bvModal.hide('VehicleHistoryModal')"></i>
+          <h5 class="my-4 form-subtitle">Vehicle History</h5>
+          <ReportUnitService
+            :vehicleNumber="models.vehicle_detail.vehicle_number"
+            :fromViewWo="true"
+            @close="closeVehicleHistoryModal"
+          />
+        </b-card>
+      </b-modal>
+
+      <b-modal
+        id="confirm-credit-limit-modal"
+        v-model="showCreditLimitModal"
+        title="Credit Limit Warning"
+        @ok="confirmCreditLimit"
+        @cancel="cancelCreditLimit"
+      >
+        <div class="text-center">
+          <i class="fa fa-exclamation text-danger fa-5x mt-2 mb-2"></i>
+        </div>
+        <div class="text-center" v-if="creditLimitModalType === 'self'">
+          This customer has reached the credit limit.<br>
+          Please contact the management.<br><br>
+          <b>Credit Limit :</b> {{ creditLimit | currency }}<br>
+          <b>Not Paid Yet :</b> {{ totalDebit | currency }}<br><br>
+          Are you sure to create work order?
+        </div>
+        <div class="text-center" v-else>
+          This customer has reached the credit limit at another branch.<br><br>
+          <table class="table" style="margin: 0 auto; width: 90%;">
+            <thead>
+              <tr>
+                <th>Branch Name</th>
+                <th>Credit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="b in branchLimits" :key="b.branch_id">
+                <td>{{ b.branch_name }}</td>
+                <td>{{ b.debit | currency }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <br>
+          Are you sure to create work order?
+        </div>
+        <template #modal-footer="{ ok, cancel }">
+          <button class="btn-action text-danger" @click="cancel()">
+            <i class="fa fa-ban mr-2"></i>
+            Cancel
+          </button>
+          <b-button variant="danger" @click="ok()">
+            <i class="fa fa-check mr-2"></i>
+            Yes, Force Limit
+          </b-button>
+        </template>
+      </b-modal>
+    </div>
+  </form>
 </template>
 <style scoped>
 /* =============================================================
@@ -1224,6 +266,33 @@
 /* tombol ganti vehicle : ikut alur di dalam slot actions component VehiclePic */
 .wo-pic-change { position: static; flex: 0 0 auto; }
 
+/* ---------- VEHICLE PIC : PLAT NOMOR + STNK (khusus form SA) ----------
+   Override variable --veh-* HARUS ditulis di elemen .vehicle-pic
+   (tempat component vehicle_pic.vue mendeklarasikan semua variable-nya).
+   Selector ".form-mode .vehicle-pic" di-compile Vue scoped menjadi
+   ".form-mode .vehicle-pic[data-v-xxx]" = spesifisitas 0-3-0 -> MENANG atas
+   style scoped component ".vehicle-pic[data-v-yyy]" = 0-2-0.
+   [data-v] milik sa2.vue -> override TIDAK bocor ke view WO / halaman lain.
+
+   Nilai di bawah = SAMA PERSIS dengan components/work_order/view2-desktop.vue. */
+.form-mode .vehicle-pic {
+  /* ---- PLAT NOMOR + STNK ---- */
+  --veh-plate-min-w: 35%;          /* <<< KNOB lebar plat (ubah % sesuai kebutuhan) */
+  --veh-plate-pad: 4px 14px;
+  --veh-plate-mt: 2px;
+  --veh-plate-bg: rgb(85, 85, 85);
+  --veh-plate-radius: 6px;
+  --veh-plate-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.35);
+  --veh-plate-color: #ffffff;
+  --veh-nopol-size: 22px;
+  --veh-nopol-space: 3px;
+  --veh-plate-line-h: 2px;
+  --veh-plate-line-bg: #ffffff;
+  --veh-plate-line-margin: 3px 0;
+  --veh-stnk-size: 11px;
+  --veh-stnk-space: 2px;
+}
+
 /* PIC name / PIC phone di info-5 */
 .wo-info5-pic { display: flex; flex-direction: row; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
 .wo-info5-pic-item { display: flex; flex-direction: column; min-width: 0; }
@@ -1350,7 +419,9 @@
 	import ServiceModal from '@/components/modals/service';
 	import EstimationModal from '@/components/modals/estimation';
 	import ReportUnitService from '@/views/report/unit_service/index.vue';
-	import VehiclePic from '@/components/vehicle_pic.vue';
+	import FormSaDesktop from './sa2-desktop.vue';
+  	import FormSaTablet from './sa2-tablet.vue';
+  	import FormSaMobile from './sa2-mobile.vue';
 	import moment from 'moment';
 	import VueTimepicker from 'vue2-timepicker';
 	import 'vue2-timepicker/dist/VueTimepicker.css';
@@ -1365,7 +436,9 @@
 			EstimationModal,
 			VueTimepicker,
 			ReportUnitService,
-			VehiclePic,
+			FormSaDesktop,
+      		FormSaTablet,
+		    FormSaMobile,
 		},
 		data() {
 			return {
@@ -1454,6 +527,10 @@
 				showStatusDetail: false, // buka/tutup detail status-row (mode edit)
 				extractingCoordinates: false, // loading tombol Get Coordinates (stooring)
 				showStooringMaps: false, // buka/tutup blok Google Maps (stooring)
+				isTabletView: false,
+        		isMobileView: false,
+        		viewportQueries: null,
+        		viewportHandler: null,
 			}
 		},
 		created() {
@@ -1471,11 +548,70 @@
 				});
 			});
 		},
+		mounted() { this.bindViewport(); },
+beforeDestroy() { this.unbindViewport(); },
 		computed: {
 			// STEP 1 / STEP 2 : apakah vehicle sudah dipilih?
 			vehicleSelected() {
 				return !!(this.models.vehicle_detail && this.models.vehicle_detail.id);
 			},
+			isEdit() { return !!this.$route.params.id; },
+activeView() {
+  if (this.isMobileView) return 'FormSaMobile';
+  if (this.isTabletView) return 'FormSaTablet';
+  return 'FormSaDesktop';
+},
+viewHelpers() {
+  const _ = this;
+  return {
+    typeAbbr: _.typeAbbr,
+    estimatorName: _.estimatorName,
+    statusIcon: _.statusIcon,
+    woProgressLevel: _.woProgressLevel,
+    woProgressPercent: _.woProgressPercent,
+    cloudBackground: _.cloudBackground,
+    weatherIcon: _.weatherIcon,
+    stooringVisitIcon: _.stooringVisitIcon,
+    warrantySteps: _.warrantySteps,
+    warrantyProgress: _.warrantyProgress,
+    warrantyBarGradient: _.warrantyBarGradient,
+    mechanicGroups: _.mechanicGroups,
+    mechanicBadgeClass: s => _.mechanicBadgeClass(s),
+    pinStartTitle: v => _.pinStartTitle(v),
+    pinFinishTitle: v => _.pinFinishTitle(v),
+    getAvailableOutcomeOptions: k => _.getAvailableOutcomeOptions(k),
+    hasAnyServiceDiscountInfo: _.hasAnyServiceDiscountInfo,
+    totalServiceWithDiscounts: _.totalServiceWithDiscounts,
+    totalGrandWithDiscounts: _.totalGrandWithDiscounts,
+  };
+},
+viewActions() {
+  const _ = this;
+  return {
+    searchVehicle: () => _.$refs.vehicle.show('vehicle_detail'),
+    openEstimationModal: () => _.$refs.estimation.show(_.models.vehicle_detail.model_id),
+    openServiceModal: k => _.$refs.service.show(k, _.models.vehicle_detail.model_id, _.models.vehicle_detail.brand_id),
+    openPartModal: (k, isExisting) => {
+      if (isExisting) {
+        _.$refs.part.show(k, _.models.vehicle_detail.model_id, _.models.vehicle_detail.brand_id, false);
+      } else {
+        _.$refs.part.show(k, _.models.vehicle_detail.model_id, _.models.vehicle_detail.brand_id, false, '', false, _.models.parts.filter(p => p.part && p.part.id).map(p => p.part.id));
+      }
+    },
+    setExpiredAt: () => _.setExpiredAt(),
+    addComplaint: () => _.addComplaint(),
+    addServices: () => _.addServices(),
+    addParts: () => _.addParts(),
+    onOutcomeSelected: (k, o) => _.onOutcomeSelected(k, o),
+    handleOnLocToggle: v => _.handleOnLocToggle(v),
+    openStooringMaps: () => _.openStooringMaps(),
+    extractStooringCoordinates: () => _.extractStooringCoordinates(),
+    storeImage: (e, key) => _.storeImage(e, key),
+    openVehicleHistoryModal: () => _.openVehicleHistoryModal(),
+    closeVehicleHistoryModal: () => _.closeVehicleHistoryModal(),
+    toggleStooringMaps: () => { _.showStooringMaps = !_.showStooringMaps; },
+  };
+},
 			// Singkatan tipe WO (sama seperti components/work_order/view2.vue)
 			typeAbbr() {
 				switch (this.models.type) {
@@ -2659,6 +1795,32 @@
 					default:               return 'badge-muted';
 				}
 			},
+			toggleStooringMaps() { this.showStooringMaps = !this.showStooringMaps; },
+syncViewport() {
+  const width = typeof window !== 'undefined' ? window.innerWidth : 999;
+  this.isMobileView = width <= 540;
+  this.isTabletView = width > 540 && width <= 1032;
+},
+bindViewport() {
+  if (typeof window === 'undefined') return;
+  this.syncViewport();
+  if (window.matchMedia) {
+    this.viewportQueries = [ window.matchMedia('(max-width: 1032px)'), window.matchMedia('(max-width: 540px)') ];
+    this.viewportQueries.forEach(q => { if (q.addEventListener) q.addEventListener('change', this.syncViewport); else q.addListener(this.syncViewport); });
+    return;
+  }
+  this.viewportHandler = this.syncViewport;
+  window.addEventListener('resize', this.viewportHandler);
+},
+unbindViewport() {
+  if (this.viewportQueries) {
+    this.viewportQueries.forEach(q => { if (q.removeEventListener) q.removeEventListener('change', this.syncViewport); else q.removeListener(this.syncViewport); });
+    this.viewportQueries = null;
+  } else if (this.viewportHandler) {
+    window.removeEventListener('resize', this.viewportHandler);
+    this.viewportHandler = null;
+  }
+},
 		},
 		watch:{
 			'models.type': {
