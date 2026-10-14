@@ -126,6 +126,10 @@
                                     <span class="wo-status-note-value">{{ models.note }}</span>
                                 </div>
                             </div>
+							<!-- BADGE RETURN (pindahan dari info-3) : di bawah wo-status-note -->
+                            <div v-if="models.wo_return_number" class="badge badge-warning wo-status-return">
+                                Return : {{ models.wo_return_number }}
+                            </div>
 
                             <div class="wo-status-detail" v-if="showStatusDetail">
                                 <div class="wo-status-detail-item">
@@ -151,71 +155,26 @@
                              WO ROW UP (baris atas utama) — width: 100%
                         ============================================================ -->
                         <div class="wo-row-up">
-                            <!-- ============ Kolom 1 : WO VEHICLE PIC ============ -->
-                            <div class="wo-vehicle-pic">
-                                <div class="area-box area-vehicle-pic">
-                                    <div class="wo-pic-wrapper">
-                                        <!-- LAYER 1 : GAMBAR kendaraan -->
-                                        <img v-if="models.vehicle_detail && models.vehicle_detail.model_detail && models.vehicle_detail.model_detail.image"
-                                             :src="models.vehicle_detail.model_detail.image"
-                                             class="wo-pic-img"
-                                             alt="Vehicle Picture" />
-                                        <div v-else class="wo-pic-noimage">
-                                            <i class="fa fa-car"></i>
-                                            <p>Vehicle Picture</p>
-                                        </div>
-
-                                        <!-- LAYER 2 : CAPTION panel KIRI -->
-                                        <div class="wo-pic-caption" v-if="models.vehicle_detail">
-                                            <div class="wo-pc-top">
-                                                <p class="wo-pc-brand" v-if="models.vehicle_detail.brand_detail">{{ models.vehicle_detail.brand_detail.name }}</p>
-                                                <p class="wo-pc-type" v-if="models.vehicle_detail.type_detail">{{ models.vehicle_detail.type_detail.name }}</p>
-                                                <p class="wo-pc-model" v-if="models.vehicle_detail.model_detail">
-                                                    {{ models.vehicle_detail.model_detail.model }} | {{ models.vehicle_detail.year_production }}<br />
-                                                    <img class="wo-pc-ic-img-small" src="/img/icon/color_wheel.png" /> {{ models.vehicle_detail.color_detail ? models.vehicle_detail.color_detail.name : 'N/A' }}
-                                                </p>
+                            <!-- ============ Kolom 1 : WO VEHICLE PIC (component bersama) ============ -->
+                            <vehicle-pic :models="models" @open-history="openVehicleHistoryModal">
+                                <template v-slot:odo>
+                                    <div class="wo-odo-block">
+                                        <img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
+                                        <div class="wo-odo-info">
+                                            <money class="form-control wo-odo-input" v-model="models.odometer_in"></money>
+                                            <input type="hidden" v-model="models.odometer_in" v-validate="'required'" data-vv-name="Current Odometer" />
+                                            <div v-if="errors.has('Current Odometer')" class="wo-odo-error">
+                                                <span class="text-danger">{{ errors.first('Current Odometer') }}</span>
                                             </div>
-                                            <div class="wo-pc-row">
-                                                <img class="wo-pc-ic-img" src="/img/icon/chassis.png" alt="VIN" />
-                                                <div class="wo-pc-info">
-                                                    <span class="wo-pc-label">VIN</span>
-                                                    <span class="wo-pc-val">{{ models.vehicle_detail.chassis_number }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- PLAT NOMOR : pojok kanan atas -->
-                                        <div class="wo-pic-plate" v-if="models.vehicle_detail && models.vehicle_detail.vehicle_number">
-                                            <p class="wo-plate-nopol">{{ models.vehicle_detail.vehicle_number }}</p>
-                                            <span class="wo-plate-line"></span>
-                                            <p class="wo-plate-stnk">{{ models.vehicle_detail.stnk_date | formatDate }}</p>
-                                        </div>
-
-                                        <!-- GANTI VEHICLE : icon saja, tepat di bawah plat -->
-                                        <button type="button" class="wo-odo-history wo-pic-change" @click="$refs.vehicle.show('vehicle_detail')" title="Change Vehicle">
-                                            <img class="wo-odo-img" src="/img/icon/change.png" alt="Change Vehicle" />
-                                        </button>
-
-                                        <!-- ODOMETER (INPUT) + HISTORY : pojok kanan bawah -->
-                                        <div class="wo-pic-odo">
-                                            <div class="wo-odo-block">
-                                                <img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
-                                                <div class="wo-odo-info">
-                                                    <span class="wo-odo-label">Odometer</span>
-                                                    <money class="form-control wo-odo-input" v-model="models.odometer_in"></money>
-                                                    <input type="hidden" v-model="models.odometer_in" v-validate="'required'" data-vv-name="Current Odometer" />
-                                                    <div v-if="errors.has('Current Odometer')" class="wo-odo-error">
-                                                        <span class="text-danger">{{ errors.first('Current Odometer') }}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <button type="button" class="wo-odo-history" @click="openVehicleHistoryModal" title="Vehicle History">
-                                                <img class="wo-odo-img" src="/img/icon/history.png" alt="History" />
-                                            </button>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
+                                </template>
+                                <template v-slot:actions>
+                                    <button type="button" class="wo-odo-history wo-pic-change" @click="$refs.vehicle.show('vehicle_detail')" title="Change Vehicle">
+                                        <img class="wo-odo-img" src="/img/icon/change.png" alt="Change Vehicle" />
+                                    </button>
+                                </template>
+                            </vehicle-pic>
                             <!-- ============ Kolom 2 : WO INFO ============ -->
                             <div class="wo-info">
                                 <!-- Baris ATAS : 3 kolom -->
@@ -237,39 +196,44 @@
                                         </div>
                                     </div>
                                     <div class="info-3">
-                                        <div class="area-box">
-                                            <!-- KIRI : No badge + Return + Date of Receive Car -->
-                                            <div class="info-3-left">
-                                                <div v-if="models.no" class="badge badge-primary info-3-no">{{ models.no }}</div>
-                                                <div v-if="models.wo_return_number" class="badge badge-warning info-3-return">
-                                                    Return : {{ models.wo_return_number }}
+                                        <div class="area-box info-3-rows">
+                                            <!-- BARIS ATAS : No (kiri) | judul halaman (kanan) -->
+                                            <div class="info-3-row">
+                                                <div class="info-3-left">
+                                                    <div v-if="models.no" class="badge badge-primary info-3-no">{{ models.no }}</div>
+                                                    <div v-else>-</div>
                                                 </div>
-												
-                                                <div class="info-3-date">
-                                                    <p class="info-3-date-title">Date of Receive Car</p>
-                                                    <input type="date" class="form-control wo-date-input" v-model="models.submission_date" v-validate="'required'" data-vv-name="Date of Receive Car" />
-                                                    <div v-if="errors.has('Date of Receive Car')" class="wo-date-error">
-                                                        <span class="text-danger">{{ errors.first('Date of Receive Car') }}</span>
-                                                    </div>
+                                                <div class="info-3-right">
+                                                    <div class="area-title-info-3">{{ $route.meta.label }}</div>
                                                 </div>
                                             </div>
-                                            <!-- KANAN : judul + WO date / expire date -->
-                                            <div class="info-3-right">
-                                                <div class="area-title-info-3">{{ $route.meta.label }}</div>
-                                                <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
-                                                    <div class="group-item">
-                                                        <p class="input-title">WO Date</p>
-                                                        <input type="date" class="form-control wo-date-input" v-model="models.date" @change="setExpiredAt" v-validate="'required'" data-vv-name="WO Date" />
-                                                        <div v-if="errors.has('WO Date')" class="wo-date-error">
-                                                            <span class="text-danger">{{ errors.first('WO Date') }}</span>
+                                            <!-- BARIS BAWAH : Date of Receive Car (kiri) | WO Date + Expire Date (kanan) -->
+                                            <div class="info-3-row">
+                                                <div class="info-3-left">
+                                                    <div class="info-3-date">
+                                                        <p class="info-3-date-title">Date of Receive Car</p>
+                                                        <input type="date" class="form-control wo-date-input" v-model="models.submission_date" v-validate="'required'" data-vv-name="Date of Receive Car" />
+                                                        <div v-if="errors.has('Date of Receive Car')" class="wo-date-error">
+                                                            <span class="text-danger">{{ errors.first('Date of Receive Car') }}</span>
                                                         </div>
                                                     </div>
-                                                    <div class="separator text-muted">/</div>
-                                                    <div class="group-item">
-                                                        <p class="input-title">Expire Date</p>
-                                                        <input type="date" class="form-control wo-date-input" v-model="models.expired_at" v-validate="'required'" data-vv-name="Expired Date" />
-                                                        <div v-if="errors.has('Expired Date')" class="wo-date-error">
-                                                            <span class="text-danger">{{ errors.first('Expired Date') }}</span>
+                                                </div>
+                                                <div class="info-3-right">
+                                                    <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
+                                                        <div class="group-item">
+                                                            <p class="input-title">WO Date</p>
+                                                            <input type="date" class="form-control wo-date-input" v-model="models.date" @change="setExpiredAt" v-validate="'required'" data-vv-name="WO Date" />
+                                                            <div v-if="errors.has('WO Date')" class="wo-date-error">
+                                                                <span class="text-danger">{{ errors.first('WO Date') }}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="separator text-muted">/</div>
+                                                        <div class="group-item">
+                                                            <p class="input-title">Expire Date</p>
+                                                            <input type="date" class="form-control wo-date-input" v-model="models.expired_at" v-validate="'required'" data-vv-name="Expired Date" />
+                                                            <div v-if="errors.has('Expired Date')" class="wo-date-error">
+                                                                <span class="text-danger">{{ errors.first('Expired Date') }}</span>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1238,9 +1202,11 @@
 .form-mode .info-3-right { width: 58%; }
 .form-mode .wo-info5-overlay { height: 85%; }
 .form-mode .wo-info5-content { gap: 8px; bottom: 10px; }
-.form-mode .wo-info5-avatar img { width: 56px; height: 56px; }
-.form-mode .wo-info5-name { font-size: 15px; }
-.form-mode .wo-info5-line { font-size: 12px; }
+.form-mode .wo-info5-avatar img { width: 75px; height: 75px; }
+.form-mode .wo-info5-name { font-size: 18px; }
+.form-mode .wo-info5-line { font-size: 14px; }
+.form-mode .wo-info5-line .fa { font-size: 16px; }
+
 @media (min-width: 993px) {
   .form-mode .wo-info-row-up { height: 30%; }
   .form-mode .wo-info-row-down { height: 70%; }
@@ -1255,13 +1221,13 @@
 .wo-time-input { width: 110px; font-size: 12px; height: 24px; padding: 1px 6px; }
 .wo-st-time-input { width: 100%; height: 26px; padding: 1px 6px; font-size: 14px; font-weight: 600; }
 
-/* tombol ganti vehicle : icon kecil tepat di bawah plat */
-.wo-pic-change { position: absolute; top: 96px; right: 14px; z-index: 2; }
+/* tombol ganti vehicle : ikut alur di dalam slot actions component VehiclePic */
+.wo-pic-change { position: static; flex: 0 0 auto; }
 
 /* PIC name / PIC phone di info-5 */
 .wo-info5-pic { display: flex; flex-direction: row; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
 .wo-info5-pic-item { display: flex; flex-direction: column; min-width: 0; }
-.wo-info5-pic-label { font-size: 9px; font-weight: 500; color: #555; margin: 0; }
+.wo-info5-pic-label { font-size: 12px; font-weight: 500; color: #555; margin: 0; }
 .wo-info5-pic .form-control { font-size: 11px; padding: 1px 6px; height: 22px; width: 108px; }
 
 /* tabel service / parts / issue versi form : input lebih ringkas */
@@ -1384,6 +1350,7 @@
 	import ServiceModal from '@/components/modals/service';
 	import EstimationModal from '@/components/modals/estimation';
 	import ReportUnitService from '@/views/report/unit_service/index.vue';
+	import VehiclePic from '@/components/vehicle_pic.vue';
 	import moment from 'moment';
 	import VueTimepicker from 'vue2-timepicker';
 	import 'vue2-timepicker/dist/VueTimepicker.css';
@@ -1397,7 +1364,8 @@
 			ServiceModal,
 			EstimationModal,
 			VueTimepicker,
-			ReportUnitService
+			ReportUnitService,
+			VehiclePic,
 		},
 		data() {
 			return {

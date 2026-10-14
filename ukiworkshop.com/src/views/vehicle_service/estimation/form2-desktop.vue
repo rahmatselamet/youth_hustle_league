@@ -72,53 +72,63 @@
               </div>
             </div>
             <div class="info-3">
-              <div class="area-box">
-                <div class="info-3-left">
-                  <div v-if="models.no" class="badge badge-primary info-3-no">{{ models.no }}</div>
-                  <div v-else>-</div>
-                  <div class="info-3-date">
-                    <p class="info-3-date-title">Date of Receive Car</p>
-                    <input
-                      type="date"
-                      class="form-control wo-date-input"
-                      v-model="models.submission_date"
-                      v-validate="'required'"
-                      data-vv-name="Date of Receive Car"
-                    />
-                    <div v-if="errors.has('Date of Receive Car')" class="wo-date-error">
-                      <span class="text-danger">{{ errors.first('Date of Receive Car') }}</span>
-                    </div>
+              <div class="area-box info-3-rows">
+                <!-- BARIS ATAS : No (rata kiri) | judul halaman (rata kanan) -->
+                <div class="info-3-row">
+                  <div class="info-3-left">
+                    <div v-if="models.no" class="badge badge-primary info-3-no">{{ models.no }}</div>
+                    <div v-else>-</div>
+                  </div>
+                  <div class="info-3-right">
+                    <div class="area-title-info-3">{{ $route.meta.label }}</div>
                   </div>
                 </div>
-                <div class="info-3-right">
-                  <div class="area-title-info-3">{{ $route.meta.label }}</div>
-                  <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
-                    <div class="group-item">
-                      <p class="input-title">Estimation Date</p>
+                <!-- BARIS BAWAH : Date of Receive Car (rata kiri) | Estimation + Expire date (rata kanan) -->
+                <div class="info-3-row">
+                  <div class="info-3-left">
+                    <div class="info-3-date">
+                      <p class="info-3-date-title">Date of Receive Car</p>
                       <input
                         type="date"
                         class="form-control wo-date-input"
-                        v-model="models.date"
-                        @change="actions.setExpiredAt"
+                        v-model="models.submission_date"
                         v-validate="'required'"
-                        data-vv-name="Estimation Date"
+                        data-vv-name="Date of Receive Car"
                       />
-                      <div v-if="errors.has('Estimation Date')" class="wo-date-error">
-                        <span class="text-danger">{{ errors.first('Estimation Date') }}</span>
+                      <div v-if="errors.has('Date of Receive Car')" class="wo-date-error">
+                        <span class="text-danger">{{ errors.first('Date of Receive Car') }}</span>
                       </div>
                     </div>
-                    <div class="separator text-muted">/</div>
-                    <div class="group-item">
-                      <p class="input-title">Expire Date</p>
-                      <input
-                        type="date"
-                        class="form-control wo-date-input"
-                        v-model="models.expired_at"
-                        v-validate="'required'"
-                        data-vv-name="Expired Date"
-                      />
-                      <div v-if="errors.has('Expired Date')" class="wo-date-error">
-                        <span class="text-danger">{{ errors.first('Expired Date') }}</span>
+                  </div>
+                  <div class="info-3-right">
+                    <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
+                      <div class="group-item">
+                        <p class="input-title">Estimation Date</p>
+                        <input
+                          type="date"
+                          class="form-control wo-date-input"
+                          v-model="models.date"
+                          @change="actions.setExpiredAt"
+                          v-validate="'required'"
+                          data-vv-name="Estimation Date"
+                        />
+                        <div v-if="errors.has('Estimation Date')" class="wo-date-error">
+                          <span class="text-danger">{{ errors.first('Estimation Date') }}</span>
+                        </div>
+                      </div>
+                      <div class="separator text-muted">/</div>
+                      <div class="group-item">
+                        <p class="input-title">Expire Date</p>
+                        <input
+                          type="date"
+                          class="form-control wo-date-input"
+                          v-model="models.expired_at"
+                          v-validate="'required'"
+                          data-vv-name="Expired Date"
+                        />
+                        <div v-if="errors.has('Expired Date')" class="wo-date-error">
+                          <span class="text-danger">{{ errors.first('Expired Date') }}</span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -640,9 +650,10 @@ export default {
 .form-mode .info-3-right { width: 58%; }
 .form-mode .wo-info5-overlay  { height: 85%; }
 .form-mode .wo-info5-content  { gap: 8px; bottom: 10px; }
-.form-mode .wo-info5-avatar img { width: 56px; height: 56px; }
-.form-mode .wo-info5-name  { font-size: 15px; }
-.form-mode .wo-info5-line  { font-size: 12px; }
+.form-mode .wo-info5-avatar img { width: 75px; height: 75px; }
+.form-mode .wo-info5-name  { font-size: 18px; }
+.form-mode .wo-info5-line  { font-size: 14px; }
+.form-mode .wo-info5-line .fa { font-size: 16px; }
 
 @media (min-width: 993px) {
   .form-mode .wo-info-row-up   { height: 30%; }
@@ -689,7 +700,7 @@ export default {
   min-width: 0;
 }
 .wo-info5-pic-label {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
   color: #555;
   margin: 0;

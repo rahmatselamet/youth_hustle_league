@@ -28,31 +28,37 @@
                   </div>
                 </div>
                 <div class="info-3">
-                  <div class="area-box">
-                    <!-- KOLOM KIRI : {{models.no}} + Date of Receive Car -->
-                    <div class="info-3-left">
-                      <div class="badge badge-primary info-3-no">{{models.no}}</div>
-                      <div class="info-3-date">
-                        <p class="info-3-date-title">Date of Receive Car</p>
-                        <p class="info-3-date-val">{{models.submission_date | formatDate}}</p>
+                  <div class="area-box info-3-rows">
+                    <!-- BARIS ATAS : No (rata kiri) | judul halaman (rata kanan) -->
+                    <div class="info-3-row">
+                      <div class="info-3-left">
+                        <div class="badge badge-primary info-3-no">{{models.no}}</div>
+                      </div>
+                      <div class="info-3-right">
+                        <div class="area-title-info-3">{{$route.meta.label}}</div>
                       </div>
                     </div>
-                    <!-- KOLOM KANAN : 2 baris -->
-                    <div class="info-3-right">
-                      <!-- Baris ATAS : {{$route.meta.label}} -->
-                      <div class="area-title-info-3">{{$route.meta.label}}</div>
-                      <!-- Baris BAWAH : estimation date / expire date -->
-                      <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
-                        <div class="group-item">
-                          <p class="input-title">Estimation Date</p>
-                          <p>{{models.date | formatDate}}</p>
+                    <!-- BARIS BAWAH : Date of Receive Car (rata kiri) | Estimation + Expire date (rata kanan) -->
+                    <div class="info-3-row">
+                      <div class="info-3-left">
+                        <div class="info-3-date">
+                          <p class="info-3-date-title">Date of Receive Car</p>
+                          <p class="info-3-date-val">{{models.submission_date | formatDate}}</p>
                         </div>
-                        <div class="separator text-muted">
-                          /
-                        </div>
-                        <div class="group-item">
-                          <p class="input-title">Expire Date</p>
-                          <p>{{models.expired_at | formatDate}}</p>
+                      </div>
+                      <div class="info-3-right">
+                        <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
+                          <div class="group-item">
+                            <p class="input-title">Estimation Date</p>
+                            <p>{{models.date | formatDate}}</p>
+                          </div>
+                          <div class="separator text-muted">
+                            /
+                          </div>
+                          <div class="group-item">
+                            <p class="input-title">Expire Date</p>
+                            <p>{{models.expired_at | formatDate}}</p>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -664,6 +670,24 @@
   margin-left: auto;
 }
 
+/* =============================================================
+   INFO-3 : SAMAKAN dengan form2-desktop
+   -------------------------------------------------------------
+   1) Tinggi baris : global memakai 25% : 75%, sedangkan form
+      memakai 30% : 70% -> kotak info-3 form lebih tinggi,
+      sehingga No & judul halaman punya ruang atas lebih lega.
+      View disamakan supaya sejajar dengan form.
+   2) Tanggal di view masih bentuk <p> (punya margin bawaan
+      browser 16px), di form berupa input (rapat) -> margin <p>
+      dinetralkan supaya tinggi konten sama dengan form.
+   ============================================================= */
+@media (min-width: 993px) {
+  .view-estimation-2 .wo-info-row-up   { height: 30%; }
+  .view-estimation-2 .wo-info-row-down { height: 70%; }
+}
+.view-estimation-2 .info-3 .info-3-dates .group-item p {
+  margin: 0;
+}
 </style>
 <script>
 import VehiclePic from '@/components/vehicle_pic.vue';

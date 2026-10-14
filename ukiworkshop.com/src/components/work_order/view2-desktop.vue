@@ -126,11 +126,32 @@
            Muncul HANYA kalau models.note ada (diisi SA saat WO di-close).
            Satu area dengan alasan cancel, tepat di bawah baris 1.
       ============================================ -->
-      <div class="wo-status-note" v-if="models.note">
-        <img class="wo-status-note-icon" src="/img/icon/post_it.png" alt="Note to Customer" />
-        <div class="wo-status-note-body">
-          <span class="wo-status-note-value">{{ models.note }}</span>
+      <!-- NOTE (kiri) + RATING (kanan, rata kanan status-row) -->
+      <div
+        class="wo-status-note-row"
+        v-if="models.note || models.rating > 0"
+        :class="{ 'has-rating': models.rating > 0 }"
+      >
+        <div class="wo-status-note" v-if="models.note">
+          <img class="wo-status-note-icon" src="/img/icon/post_it.png" alt="Note to Customer" />
+          <div class="wo-status-note-body">
+            <span class="wo-status-note-value">{{ models.note }}</span>
+          </div>
         </div>
+        <div v-if="models.rating > 0" class="wo-rating">
+          <star-rating
+            v-model="models.rating"
+            :increment="0.5"
+            :read-only="true"
+            :show-rating="false"
+            :star-size="18">
+          </star-rating>
+        </div>
+      </div>
+
+      <!-- BADGE RETURN (pindahan dari info-3) : di bawah note -->
+      <div v-if="models.wo_return_number" class="badge badge-warning wo-status-return">
+        Return : {{ models.wo_return_number }}
       </div>
 
       <!-- ============ AREA DETAIL (muncul saat chevron diklik) ============ -->
@@ -191,41 +212,37 @@
             </div>
           </div>
           <div class="info-3">
-            <div class="area-box">
-              <!-- KOLOM KIRI : WO No + Return + Date of Receive Car -->
-              <div class="info-3-left">
-                <div class="badge badge-primary info-3-no">{{ models.no }}</div>
-                <div v-if="models.wo_return_number" class="badge badge-warning info-3-return">
-                  Return : {{ models.wo_return_number }}
+            <div class="area-box info-3-rows">
+              <!-- BARIS ATAS : No (kiri) | judul halaman (kanan) -->
+              <div class="info-3-row">
+                <div class="info-3-left">
+                  <div class="badge badge-primary info-3-no">{{ models.no }}</div>
                 </div>
-                <div class="info-3-date">
-                  <p class="info-3-date-title">Date of Receive Car</p>
-                  <p class="info-3-date-val">{{ models.submission_date | formatDate }}</p>
+                <div class="info-3-right">
+                  <div class="area-title-info-3">{{ $route.meta.label }}</div>
                 </div>
               </div>
-              <!-- KOLOM KANAN : judul + tanggal + rating + SA/Foreman -->
-              <div class="info-3-right">
-                <div class="area-title-info-3">{{ $route.meta.label }}</div>
-                <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
-                  <div class="group-item">
-                    <p class="input-title">WO Date</p>
-                    <p>{{ models.date | formatDate }}</p>
-                  </div>
-                  <div class="separator text-muted">/</div>
-                  <div class="group-item">
-                    <p class="input-title">Expire Date</p>
-                    <p>{{ models.expired_at | formatDate }}</p>
+              <!-- BARIS BAWAH : Date of Receive Car (kiri) | WO Date + Expire Date (kanan) -->
+              <div class="info-3-row">
+                <div class="info-3-left">
+                  <div class="info-3-date">
+                    <p class="info-3-date-title">Date of Receive Car</p>
+                    <p class="info-3-date-val">{{ models.submission_date | formatDate }}</p>
                   </div>
                 </div>
-                <div v-if="models.rating > 0" class="wo-rating">
-                  <star-rating
-                    v-model="models.rating"
-                    :increment="0.5"
-                    :read-only="true"
-                    :show-rating="false"
-                    :star-size="18">
-                  </star-rating>
-                </div>        
+                <div class="info-3-right">
+                  <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
+                    <div class="group-item">
+                      <p class="input-title">WO Date</p>
+                      <p>{{ models.date | formatDate }}</p>
+                    </div>
+                    <div class="separator text-muted">/</div>
+                    <div class="group-item">
+                      <p class="input-title">Expire Date</p>
+                      <p>{{ models.expired_at | formatDate }}</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1322,6 +1339,25 @@
   --veh-hist-bg: rgba(255, 255, 255, 0.55);
   --veh-hist-radius: 8px;
   --veh-hist-hover-bg: rgba(192, 192, 192, 0.55);
+}
+
+/* =============================================================
+   INFO-3 : SAMAKAN dengan form sa2.vue
+   -------------------------------------------------------------
+   1) Tinggi baris : global memakai 25% : 75%, sedangkan form sa2
+      memakai 30% : 70% -> kotak info-3 form lebih tinggi, sehingga
+      No & judul halaman punya ruang atas lebih lega.
+      View disamakan supaya sejajar dengan form.
+   2) WO Date / Expire Date di view masih bentuk <p> (punya margin
+      bawaan browser 16px), di form berupa input (rapat) -> margin
+      <p> dinetralkan supaya tinggi konten sama dengan form.
+   ============================================================= */
+@media (min-width: 993px) {
+  .view-wo-2 .wo-info-row-up   { height: 30%; }
+  .view-wo-2 .wo-info-row-down { height: 70%; }
+}
+.view-wo-2 .info-3 .info-3-dates .group-item p {
+  margin: 0;
 }
 </style>
 <script>

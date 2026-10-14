@@ -92,6 +92,10 @@
                                     <span class="wo-status-note-value">{{ models.note }}</span>
                                 </div>
                             </div>
+                            <!-- BADGE RETURN (pindahan dari info-3) : di bawah wo-status-note -->
+                            <div v-if="models.wo_return_number" class="badge badge-warning wo-status-return">
+                                Return : {{ models.wo_return_number }}
+                            </div>
 
                             <div class="wo-status-detail" v-if="showStatusDetail">
                                 <div class="wo-status-detail-item">
@@ -118,62 +122,8 @@
                              WO ROW UP (baris atas utama) — READ-ONLY
                         ============================================================ -->
                         <div class="wo-row-up">
-                            <!-- ============ Kolom 1 : WO VEHICLE PIC ============ -->
-                            <div class="wo-vehicle-pic">
-                                <div class="area-box area-vehicle-pic">
-                                    <div class="wo-pic-wrapper">
-                                        <!-- LAYER 1 : GAMBAR kendaraan -->
-                                        <img v-if="models.vehicle_detail && models.vehicle_detail.model_detail && models.vehicle_detail.model_detail.image"
-                                             :src="models.vehicle_detail.model_detail.image"
-                                             class="wo-pic-img"
-                                             alt="Vehicle Picture" />
-                                        <div v-else class="wo-pic-noimage">
-                                            <i class="fa fa-car"></i>
-                                            <p>Vehicle Picture</p>
-                                        </div>
-
-                                        <!-- LAYER 2 : CAPTION panel KIRI -->
-                                        <div class="wo-pic-caption" v-if="models.vehicle_detail">
-                                            <div class="wo-pc-top">
-                                                <p class="wo-pc-brand" v-if="models.vehicle_detail.brand_detail">{{ models.vehicle_detail.brand_detail.name }}</p>
-                                                <p class="wo-pc-type" v-if="models.vehicle_detail.type_detail">{{ models.vehicle_detail.type_detail.name }}</p>
-                                                <p class="wo-pc-model" v-if="models.vehicle_detail.model_detail">
-                                                    {{ models.vehicle_detail.model_detail.model }} | {{ models.vehicle_detail.year_production }}<br />
-                                                    <img class="wo-pc-ic-img-small" src="/img/icon/color_wheel.png" /> {{ models.vehicle_detail.color_detail ? models.vehicle_detail.color_detail.name : 'N/A' }}
-                                                </p>
-                                            </div>
-                                            <div class="wo-pc-row">
-                                                <img class="wo-pc-ic-img" src="/img/icon/chassis.png" alt="VIN" />
-                                                <div class="wo-pc-info">
-                                                    <span class="wo-pc-label">VIN</span>
-                                                    <span class="wo-pc-val">{{ models.vehicle_detail.chassis_number }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- PLAT NOMOR : pojok kanan atas -->
-                                        <div class="wo-pic-plate" v-if="models.vehicle_detail && models.vehicle_detail.vehicle_number">
-                                            <p class="wo-plate-nopol">{{ models.vehicle_detail.vehicle_number }}</p>
-                                            <span class="wo-plate-line"></span>
-                                            <p class="wo-plate-stnk">{{ models.vehicle_detail.stnk_date | formatDate }}</p>
-                                        </div>
-
-                                        <!-- ODOMETER (read-only) + HISTORY : pojok kanan bawah -->
-                                        <div class="wo-pic-odo">
-                                            <div class="wo-odo-block">
-                                                <img class="wo-odo-img" src="/img/icon/odo.png" alt="Odometer" />
-                                                <div class="wo-odo-info">
-                                                    <span class="wo-odo-label">Odometer</span>
-                                                    <span class="wo-odo-val">{{ models.odometer_in | currency }}</span>
-                                                </div>
-                                            </div>
-                                            <button type="button" class="wo-odo-history" @click="openVehicleHistoryModal" title="Vehicle History">
-                                                <img class="wo-odo-img" src="/img/icon/history.png" alt="History" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <!-- ============ Kolom 1 : WO VEHICLE PIC (component bersama, read-only) ============ -->
+                            <vehicle-pic :models="models" @open-history="openVehicleHistoryModal" />
                             <!-- ============ Kolom 2 : WO INFO (read-only) ============ -->
                             <div class="wo-info">
                                 <!-- Baris ATAS : 3 kolom -->
@@ -195,30 +145,35 @@
                                         </div>
                                     </div>
                                     <div class="info-3">
-                                        <div class="area-box">
-                                            <!-- KIRI : No badge + Return + Date of Receive Car -->
-                                            <div class="info-3-left">
-                                                <div v-if="models.no" class="badge badge-primary info-3-no">{{ models.no }}</div>
-                                                <div v-if="models.wo_return_number" class="badge badge-warning info-3-return">
-                                                    Return : {{ models.wo_return_number }}
+                                        <div class="area-box info-3-rows">
+                                            <!-- BARIS ATAS : No (kiri) | judul halaman (kanan) -->
+                                            <div class="info-3-row">
+                                                <div class="info-3-left">
+                                                    <div v-if="models.no" class="badge badge-primary info-3-no">{{ models.no }}</div>
                                                 </div>
-                                                <div class="info-3-date">
-                                                    <p class="info-3-date-title">Date of Receive Car</p>
-                                                    <p class="info-3-date-val">{{ models.submission_date | formatDate }}</p>
+                                                <div class="info-3-right">
+                                                    <div class="area-title-info-3">{{ $route.meta.label }}</div>
                                                 </div>
                                             </div>
-                                            <!-- KANAN : judul + WO date / expire date -->
-                                            <div class="info-3-right">
-                                                <div class="area-title-info-3">{{ $route.meta.label }}</div>
-                                                <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
-                                                    <div class="group-item">
-                                                        <p class="input-title">WO Date</p>
-                                                        <p>{{ models.date | formatDate }}</p>
+                                            <!-- BARIS BAWAH : Date of Receive Car (kiri) | WO Date + Expire Date (kanan) -->
+                                            <div class="info-3-row">
+                                                <div class="info-3-left">
+                                                    <div class="info-3-date">
+                                                        <p class="info-3-date-title">Date of Receive Car</p>
+                                                        <p class="info-3-date-val">{{ models.submission_date | formatDate }}</p>
                                                     </div>
-                                                    <div class="separator text-muted">/</div>
-                                                    <div class="group-item">
-                                                        <p class="input-title">Expire Date</p>
-                                                        <p>{{ models.expired_at | formatDate }}</p>
+                                                </div>
+                                                <div class="info-3-right">
+                                                    <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
+                                                        <div class="group-item">
+                                                            <p class="input-title">WO Date</p>
+                                                            <p>{{ models.date | formatDate }}</p>
+                                                        </div>
+                                                        <div class="separator text-muted">/</div>
+                                                        <div class="group-item">
+                                                            <p class="input-title">Expire Date</p>
+                                                            <p>{{ models.expired_at | formatDate }}</p>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -901,6 +856,7 @@
 	import ResponseAlert from '@/components/response_alert';
 	import PartModal from '@/components/modals/part';
 	import ReportUnitService from '@/views/report/unit_service/index.vue';
+    import VehiclePic from '@/components/vehicle_pic.vue';
 
 	export default {
 		name: 'FormPartman',
@@ -908,6 +864,7 @@
 			ResponseAlert,
 			PartModal,
 			ReportUnitService,
+            VehiclePic,
 		},
 		data() {
 			return {

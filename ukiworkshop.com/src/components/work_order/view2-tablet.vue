@@ -36,7 +36,7 @@
 
       <!-- ======= BARIS 1 : USERS (kiri) | PROGRESS (kanan) =======
            Lebar kolom = --wot-status-left-w / --wot-status-right-w ======= -->
-      <div class="wo-status-row1">
+      <div class="wo-status-row1" :class="{ 'has-chevron': !models.note && !(models.rating > 0) }">
         <!-- ===== KOLOM KIRI : hanya users ===== -->
         <div class="wo-status-col-left">
 
@@ -100,10 +100,21 @@
             </div>
           </div>
         </div>
+        <!-- CHEVRON : hanya muncul di sini kalau TIDAK ada note & TIDAK ada rating -->
+        <button
+          v-if="!models.note && !(models.rating > 0)"
+          type="button"
+          class="wo-status-chevron"
+          :class="{ 'is-open': showStatusDetail }"
+          :title="showStatusDetail ? 'Hide detail' : 'Show detail'"
+          @click="showStatusDetail = !showStatusDetail"
+        >
+          <i class="fa" :class="showStatusDetail ? 'fa-chevron-down' : 'fa-chevron-left'"></i>
+        </button>
       </div>
 
       <!-- ======= BARIS 2 : NOTE | RATING | CHEVRON ======= -->
-      <div class="wo-status-row2">
+       <div class="wo-status-row2" v-if="models.note || models.rating > 0">
         <div class="wo-status-note" v-if="models.note">
           <img class="wo-status-note-icon" src="/img/icon/post_it.png" alt="Note to Customer" />
           <div class="wo-status-note-body">
@@ -128,6 +139,10 @@
         >
           <i class="fa" :class="showStatusDetail ? 'fa-chevron-down' : 'fa-chevron-left'"></i>
         </button>
+      </div>
+      <!-- BADGE RETURN (pindahan dari info-3) : di bawah wo-status-row2 -->
+      <div v-if="models.wo_return_number" class="badge badge-warning wo-status-return">
+        Return : {{ models.wo_return_number }}
       </div>
 
       <!-- alasan cancel (kondisional) -->
@@ -186,30 +201,35 @@
         </div>
       </div>
       <div class="info-3">
-        <div class="area-box">
-          <!-- KOLOM KIRI : No + Return + Date of Receive Car -->
-          <div class="info-3-left">
-            <div class="badge badge-primary info-3-no">{{ models.no }}</div>
-            <div v-if="models.wo_return_number" class="badge badge-warning info-3-return">
-              Return : {{ models.wo_return_number }}
+        <div class="area-box info-3-rows">
+          <!-- BARIS ATAS : No (kiri) | judul halaman (kanan) -->
+          <div class="info-3-row">
+            <div class="info-3-left">
+              <div class="badge badge-primary info-3-no">{{ models.no }}</div>
             </div>
-            <div class="info-3-date">
-              <p class="info-3-date-title">Date of Receive Car</p>
-              <p class="info-3-date-val">{{ models.submission_date | formatDate }}</p>
+            <div class="info-3-right">
+              <div class="area-title-info-3">{{ $route.meta.label }}</div>
             </div>
           </div>
-          <!-- KOLOM KANAN : label halaman + WO Date / Expire Date -->
-          <div class="info-3-right">
-            <div class="area-title-info-3">{{ $route.meta.label }}</div>
-            <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
-              <div class="group-item">
-                <p class="input-title">WO Date</p>
-                <p>{{ models.date | formatDate }}</p>
+          <!-- BARIS BAWAH : Date of Receive Car (kiri) | WO Date + Expire Date (kanan) -->
+          <div class="info-3-row">
+            <div class="info-3-left">
+              <div class="info-3-date">
+                <p class="info-3-date-title">Date of Receive Car</p>
+                <p class="info-3-date-val">{{ models.submission_date | formatDate }}</p>
               </div>
-              <div class="separator text-muted">/</div>
-              <div class="group-item">
-                <p class="input-title">Expire Date</p>
-                <p>{{ models.expired_at | formatDate }}</p>
+            </div>
+            <div class="info-3-right">
+              <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
+                <div class="group-item">
+                  <p class="input-title">WO Date</p>
+                  <p>{{ models.date | formatDate }}</p>
+                </div>
+                <div class="separator text-muted">/</div>
+                <div class="group-item">
+                  <p class="input-title">Expire Date</p>
+                  <p>{{ models.expired_at | formatDate }}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -1327,8 +1347,21 @@ export default {
 .view-wo-tablet .wot-row1 .info-3 .group-item .input-title { font-size: 10px; line-height: 1.1; margin: 0; }
 .view-wo-tablet .wot-row1 .info-3 .group-item > p:not(.input-title) { font-size: 13px; line-height: 1.2; margin: 0; }
 .view-wo-tablet .wot-row1 .info-3 .separator { padding: 0 8px; }
-/* badge Return (khas WO) */
-.view-wo-tablet .wot-row1 .info-3 .info-3-return { font-size: 11px; }
+/* badge Return (sekarang ada di status-row) */
+.view-wo-tablet .wo-status-return { font-size: 11px; }
+.view-wo-tablet .wot-row1 .info-3 .info-3-rows { gap: 4px; }
+/* chevron di baris 1 (saat tidak ada note & rating) */
+.view-wo-tablet .wo-status-row1.has-chevron .wo-status-col-right {
+  flex: 1 1 0;              /* menimpa 0 0 70% : progress + chevron sharing sisa lebar */
+  min-width: 0;
+}
+.view-wo-tablet .wo-status-row1 .wo-status-chevron {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-left: auto;
+}
+/* rating & chevron di baris 2 : tetap di posisinya */
+.view-wo-tablet .wo-status-row2 .wo-rating { white-space: nowrap; }
 
 /* =============================================================
    BARIS INFO 2 : vehicle pic (55%) | engine (45%)

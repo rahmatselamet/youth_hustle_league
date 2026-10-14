@@ -40,53 +40,63 @@
           </div>
         </div>
         <div class="info-3">
-          <div class="area-box">
-            <div class="info-3-left">
-              <div v-if="models.no" class="badge badge-primary info-3-no">{{ models.no }}</div>
-              <div v-else>-</div>
-              <div class="info-3-date">
-                <p class="info-3-date-title">Date of Receive Car</p>
-                <input
-                  type="date"
-                  class="form-control wo-date-input"
-                  v-model="models.submission_date"
-                  v-validate="'required'"
-                  data-vv-name="Date of Receive Car"
-                />
-                <div v-if="errors.has('Date of Receive Car')" class="wo-date-error">
-                  <span class="text-danger">{{ errors.first('Date of Receive Car') }}</span>
-                </div>
+          <div class="area-box info-3-rows">
+            <!-- BARIS ATAS : No (rata kiri) | judul halaman (rata kanan) -->
+            <div class="info-3-row">
+              <div class="info-3-left">
+                <div v-if="models.no" class="badge badge-primary info-3-no">{{ models.no }}</div>
+                <div v-else>-</div>
+              </div>
+              <div class="info-3-right">
+                <div class="area-title-info-3">{{ $route.meta.label }}</div>
               </div>
             </div>
-            <div class="info-3-right">
-              <div class="area-title-info-3">{{ $route.meta.label }}</div>
-              <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
-                <div class="group-item">
-                  <p class="input-title">Estimation Date</p>
+            <!-- BARIS BAWAH : Date of Receive Car (rata kiri) | Estimation + Expire date (rata kanan) -->
+            <div class="info-3-row">
+              <div class="info-3-left">
+                <div class="info-3-date">
+                  <p class="info-3-date-title">Date of Receive Car</p>
                   <input
                     type="date"
                     class="form-control wo-date-input"
-                    v-model="models.date"
-                    @change="actions.setExpiredAt"
+                    v-model="models.submission_date"
                     v-validate="'required'"
-                    data-vv-name="Estimation Date"
+                    data-vv-name="Date of Receive Car"
                   />
-                  <div v-if="errors.has('Estimation Date')" class="wo-date-error">
-                    <span class="text-danger">{{ errors.first('Estimation Date') }}</span>
+                  <div v-if="errors.has('Date of Receive Car')" class="wo-date-error">
+                    <span class="text-danger">{{ errors.first('Date of Receive Car') }}</span>
                   </div>
                 </div>
-                <div class="separator text-muted">/</div>
-                <div class="group-item">
-                  <p class="input-title">Expire Date</p>
-                  <input
-                    type="date"
-                    class="form-control wo-date-input"
-                    v-model="models.expired_at"
-                    v-validate="'required'"
-                    data-vv-name="Expired Date"
-                  />
-                  <div v-if="errors.has('Expired Date')" class="wo-date-error">
-                    <span class="text-danger">{{ errors.first('Expired Date') }}</span>
+              </div>
+              <div class="info-3-right">
+                <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
+                  <div class="group-item">
+                    <p class="input-title">Estimation Date</p>
+                    <input
+                      type="date"
+                      class="form-control wo-date-input"
+                      v-model="models.date"
+                      @change="actions.setExpiredAt"
+                      v-validate="'required'"
+                      data-vv-name="Estimation Date"
+                    />
+                    <div v-if="errors.has('Estimation Date')" class="wo-date-error">
+                      <span class="text-danger">{{ errors.first('Estimation Date') }}</span>
+                    </div>
+                  </div>
+                  <div class="separator text-muted">/</div>
+                  <div class="group-item">
+                    <p class="input-title">Expire Date</p>
+                    <input
+                      type="date"
+                      class="form-control wo-date-input"
+                      v-model="models.expired_at"
+                      v-validate="'required'"
+                      data-vv-name="Expired Date"
+                    />
+                    <div v-if="errors.has('Expired Date')" class="wo-date-error">
+                      <span class="text-danger">{{ errors.first('Expired Date') }}</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -621,12 +631,13 @@ export default {
 .est2-form-tablet .eft-row1 .info-3 { width: var(--eft-row1-info3, 70%); padding: 0 0 0 6px; }
 
 .eft-row1 .info-3 .area-box { padding: 8px 12px; overflow: hidden; }
-.eft-row1 .info-3 .info-3-left { gap: 4px; width: 45%; }
-.eft-row1 .info-3 .info-3-no { font-size: 16px; }
+.eft-row1 .info-3 .info-3-rows { gap: 4px; }
+.eft-row1 .info-3 .info-3-left { gap: 4px; width: 40%; }
+.eft-row1 .info-3 .info-3-no { font-size: 20px; }
 .eft-row1 .info-3 .info-3-date-title { font-size: 9px; margin: 0; }
 .eft-row1 .info-3 .info-3-date-val { font-size: 13px; }
-.eft-row1 .info-3 .info-3-right { padding: 0; gap: 2px; }
-.eft-row1 .info-3 .area-title-info-3 { font-size: 15px; line-height: 1.2; }
+.eft-row1 .info-3 .info-3-right { padding: 0; gap: 18px; }
+.eft-row1 .info-3 .area-title-info-3 { font-size: 20px; line-height: 1.2; }
 .eft-row1 .info-3 .group-item .input-title { font-size: 10px; line-height: 1.1; margin: 0; }
 .eft-row1 .info-3 .group-item > p:not(.input-title) { font-size: 13px; line-height: 1.2; margin: 0; }
 .eft-row1 .info-3 .separator { padding: 0 8px; }
@@ -737,7 +748,7 @@ export default {
   min-width: 0;
 }
 .wo-info5-pic-item { display: flex; flex-direction: column; min-width: 0; }
-.wo-info5-pic-label { font-size: 9px; font-weight: 500; color: #555; margin: 0; }
+.wo-info5-pic-label { font-size: 12px; font-weight: 500; color: #555; margin: 0; }
 .wo-info5-pic .form-control { font-size: 11px; padding: 1px 6px; height: 22px; width: 108px; }
 
 /* --- Est. Cost input --- */

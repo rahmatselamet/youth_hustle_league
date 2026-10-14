@@ -137,7 +137,7 @@
   width: 60%;
 }
 .info-3-no {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -169,6 +169,29 @@
   box-sizing: border-box;
   text-align: right;
   width: 40%;
+}
+
+/* -------------------------------------------------------------
+   info-3 versi 2 BARIS (berlaku untuk semua halaman estimation & WO,
+   view maupun form, desktop maupun tablet):
+     baris ATAS  = No (rata kiri)          | judul halaman (rata kanan)
+     baris BAWAH = Date of Receive Car     | WO/Estimation Date + Expire Date
+   Class .info-3-left / .info-3-right TETAP dipakai (per sel di dalam baris)
+   supaya override ukuran yang sudah ada tetap berlaku.
+   ------------------------------------------------------------- */
+.info-3 .area-box.info-3-rows {
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 6px;                 /* jarak antar 2 baris (bisa di-adjust) */
+}
+.info-3-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;      /* isi kiri & kanan sejajar 1 garis */
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
 }
 
 /* ----- WO INFO ROW DOWN : 2 kolom ----- */
@@ -373,7 +396,7 @@
   padding-bottom: 6px;
 }
 .area-title-info-3 {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -992,12 +1015,14 @@
     line-height: 1.35;
   }
 
-  /* badge Return Number di info-3 kiri */
-  .info-3-return {
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
+  /* badge Return Number — dipindah dari info-3 ke status-row
+   (di bawah wo-status-note) */
+.wo-status-return {
+  align-self: flex-start;   /* nempel kiri, tidak melebar full */
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 
   /* rating bintang di info-3 kanan */
   .wo-rating {
@@ -2261,6 +2286,33 @@
     background: var(--wo-status-note-bg, rgba(255, 249, 219, 0.85));
     color: var(--wo-status-note-color, #8a6d00);
   }
+  /* ---------- WRAPPER BARIS : NOTE (kiri) + RATING (kanan) ----------
+   Rating (star) tidak pernah turun baris walaupun teks note panjang. */
+.wo-status-note-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.wo-status-note-row .wo-status-note {
+  flex: 1 1 auto;
+  width: auto;              /* menimpa width:100% supaya ada ruang utk rating */
+  min-width: 0;             /* teks panjang WRAP di dalam note, bukan mendorong rating */
+}
+/* kalau ada rating : batasi lebar note secara eksplisit */
+.wo-status-note-row.has-rating .wo-status-note {
+  max-width: calc(100% - var(--wo-rating-w, 150px));
+}
+.wo-status-note-row .wo-rating {
+  flex: 0 0 auto;           /* ukuran tetap, tidak melar/menyusut */
+  margin-left: auto;        /* tetap pojok kanan walau note tidak ada */
+  margin-top: 0;
+  line-height: 1;
+  white-space: nowrap;      /* bintang TIDAK boleh wrap ke baris bawah */
+}
   /* icon note : sekarang gambar (post_it.png), bukan font-icon */
   .wo-status-note-icon {
     flex: 0 0 auto;

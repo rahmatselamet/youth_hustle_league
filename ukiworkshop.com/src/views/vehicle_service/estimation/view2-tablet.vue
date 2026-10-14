@@ -28,29 +28,37 @@
         </div>
       </div>
       <div class="info-3">
-        <div class="area-box">
-          <!-- KOLOM KIRI : No + Date of Receive Car -->
-          <div class="info-3-left">
-            <div class="badge badge-primary info-3-no">{{ models.no }}</div>
-            <div class="info-3-date">
-              <p class="info-3-date-title">Date of Receive Car</p>
-              <p class="info-3-date-val">{{ models.submission_date | formatDate }}</p>
+        <div class="area-box info-3-rows">
+          <!-- BARIS ATAS : No (rata kiri) | judul halaman (rata kanan) -->
+          <div class="info-3-row">
+            <div class="info-3-left">
+              <div class="badge badge-primary info-3-no">{{ models.no }}</div>
+            </div>
+            <div class="info-3-right">
+              <div class="area-title-info-3">{{ $route.meta.label }}</div>
             </div>
           </div>
-          <!-- KOLOM KANAN : judul halaman + estimation date / expire date -->
-          <div class="info-3-right">
-            <div class="area-title-info-3">{{ $route.meta.label }}</div>
-            <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
-              <div class="group-item">
-                <p class="input-title">Estimation Date</p>
-                <p>{{ models.date | formatDate }}</p>
+          <!-- BARIS BAWAH : Date of Receive Car (rata kiri) | Estimation + Expire date (rata kanan) -->
+          <div class="info-3-row">
+            <div class="info-3-left">
+              <div class="info-3-date">
+                <p class="info-3-date-title">Date of Receive Car</p>
+                <p class="info-3-date-val">{{ models.submission_date | formatDate }}</p>
               </div>
-              <div class="separator text-muted">
-                /
-              </div>
-              <div class="group-item">
-                <p class="input-title">Expire Date</p>
-                <p>{{ models.expired_at | formatDate }}</p>
+            </div>
+            <div class="info-3-right">
+              <div class="input-group align-items-center info-3-dates" style="justify-content: flex-end; text-align: right;">
+                <div class="group-item">
+                  <p class="input-title">Estimation Date</p>
+                  <p>{{ models.date | formatDate }}</p>
+                </div>
+                <div class="separator text-muted">
+                  /
+                </div>
+                <div class="group-item">
+                  <p class="input-title">Expire Date</p>
+                  <p>{{ models.expired_at | formatDate }}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -581,13 +589,18 @@ export default {
   padding: 8px 12px;        /* desktop : 12px 14px */
   overflow: hidden;         /* pengaman : isi tidak keluar box (boleh dihapus kalau ganggu) */
 }
+/* --- info-3 versi 2 BARIS : rapatkan jarak antar baris --- */
+.est2t-row1 .info-3 .info-3-rows {
+  gap: 4px;                 /* desktop : 6px */
+}
 
 /* --- KOLOM KIRI : No + Date of Receive Car --- */
 .est2t-row1 .info-3 .info-3-left {
   gap: 4px;                 /* desktop : 8px */
+  width: 40%;
 }
 .est2t-row1 .info-3 .info-3-no {
-  font-size: 18px;          /* desktop : 25px */
+  font-size: 20px;          /* desktop : 25px */
 }
 .est2t-row1 .info-3 .info-3-date-title {
   font-size: 9px;
@@ -603,7 +616,7 @@ export default {
   gap: 2px;                 /* desktop : 4px */
 }
 .est2t-row1 .info-3 .area-title-info-3 {
-  font-size: 15px;          /* desktop : 18px */
+  font-size: 20px;          /* desktop : 18px */
   line-height: 1.2;
 }
 .est2t-row1 .info-3 .group-item .input-title {
