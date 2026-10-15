@@ -20,7 +20,7 @@
         />
 
         <template #footer>
-          <div class="d-flex justify-content-between align-items-center">
+			<div v-if="!isMobileView" class="d-flex justify-content-between align-items-center">
             <div>
               <button type="button" class="btn-action text-muted" @click="$router.go(-1)">
                 <i class="fa fa-arrow-left mr-2"></i>
@@ -36,6 +36,9 @@
           </div>
         </template>
       </b-card>
+
+	  !-- FAB SPEED-DIAL (mobile, pola form2.vue estimation) -->
+      <fab-speed-dial v-if="isMobileView" :items="fabItems" />
 
       <!-- MODALS (tetap di dispatcher) -->
       <VehicleModal ref="vehicle" @selectVehicle="selectVehicle"/>
@@ -409,6 +412,11 @@
 
 /* Foreman's Request : satu kolom penuh (tanpa kolom Mechanics) */
 .wo-row-mid .wo-mid-box { min-height: 120px; }
+
+@media (max-width: 540px) {
+  /* Footer di HP digantikan FAB (pola form2.vue) */
+  .card-footer { display: none !important; }
+}
 </style>
 <script>
 	import api from '@/utils/api.js'
@@ -425,6 +433,7 @@
 	import moment from 'moment';
 	import VueTimepicker from 'vue2-timepicker';
 	import 'vue2-timepicker/dist/VueTimepicker.css';
+	import FabSpeedDial from '@/components/fab_speed_dial.vue';
 
 	export default {
 		name: 'FormPkb',
@@ -439,6 +448,7 @@
 			FormSaDesktop,
       		FormSaTablet,
 		    FormSaMobile,
+			FabSpeedDial,
 		},
 		data() {
 			return {
@@ -611,6 +621,21 @@ viewActions() {
     closeVehicleHistoryModal: () => _.closeVehicleHistoryModal(),
     toggleStooringMaps: () => { _.showStooringMaps = !_.showStooringMaps; },
   };
+},
+// FAB mobile (pola form2.vue estimation) : Save / Send to Foreman
+fabItems() {
+  const _ = this;
+  const items = [];
+  if (this.isEdit || this.vehicleSelected) {
+    const isReopen = !!this.$route.query.reopen_wo;
+    items.push({
+      icon: isReopen ? 'fa fa-paper-plane text-success' : 'fa fa-save',
+      title: isReopen ? 'Send to Foreman' : 'Save',
+      class: 'is-primary',
+      click: () => _.save(),
+    });
+  }
+  return items;
 },
 			// Singkatan tipe WO (sama seperti components/work_order/view2.vue)
 			typeAbbr() {

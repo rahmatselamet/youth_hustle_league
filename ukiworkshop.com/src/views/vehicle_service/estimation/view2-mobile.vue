@@ -383,6 +383,10 @@ export default {
   --wo-r-disc-size: 10px;      /* keterangan disc (global : 12px) */
 }
 
+.est2-mobile .wo-r-card {
+  box-shadow: 0 3px 10px var(--uki-focus, rgba(31,38,135,0.06));
+}
+
 /* =============================================================
    KHUSUS HP (<= 540px) — halaman view estimation
    Gaya card list mengikuti pola delivery_schedule/mobile.vue.

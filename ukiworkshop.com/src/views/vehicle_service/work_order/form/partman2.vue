@@ -17,7 +17,7 @@
         />
 
         <template #footer>
-          <div class="d-flex justify-content-between align-items-center">
+          <div v-if="!isMobileView" class="d-flex justify-content-between align-items-center">
             <div>
               <button type="button" class="btn-action text-muted" @click="$router.go(-1)">
                 <i class="fa fa-arrow-left mr-2"></i>
@@ -33,6 +33,8 @@
           </div>
         </template>
       </b-card>
+
+      <fab-speed-dial v-if="isMobileView" :items="fabItems" />
 
       <!-- MODALS (tetap di dispatcher) -->
       <PartModal ref="part" @selectPart="selectPart"/>
@@ -561,6 +563,12 @@
 		}
 	}
 </script> -->
+<style scooped>
+@media (max-width: 540px) {
+  .card-footer { display: none !important; }
+}
+.view-partman-mobile { --fab-size: 42px; --fab-radius: 90px; --fab-item-size: 42px; }
+</style>
 
 <script>
 import api from '@/utils/api.js'
@@ -570,6 +578,7 @@ import ReportUnitService from '@/views/report/unit_service/index.vue';
 import FormPartmanDesktop from './partman2-desktop.vue';
 import FormPartmanTablet from './partman2-tablet.vue';
 import FormPartmanMobile from './partman2-mobile.vue';
+import FabSpeedDial from '@/components/fab_speed_dial.vue';
 
 export default {
   name: 'FormPartman',
@@ -580,6 +589,7 @@ export default {
     FormPartmanDesktop,
     FormPartmanTablet,
     FormPartmanMobile,
+    FabSpeedDial,
   },
   data() {
     return {
@@ -747,6 +757,14 @@ export default {
       });
       return groups;
     },
+    fabItems() {
+  const _ = this;
+  const items = [];
+  if (this.vehicleSelected) {
+    items.push({ icon: 'fa fa-save', title: 'Save', class: 'is-primary', click: () => _.save() });
+  }
+  return items;
+},
   },
   methods: {
     async getById() {

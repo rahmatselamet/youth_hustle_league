@@ -494,6 +494,10 @@ export default {
   --efm-cust-height: 200px;
 }
 
+.est2-form-mobile .wo-r-card {
+  box-shadow: 0 3px 10px var(--uki-focus, rgba(31,38,135,0.06));
+}
+
 /* --- SEARCH VEHICLE : SAMA dengan desktop --- */
 .wo-vehicle-picker {
   width: 100%;
