@@ -415,7 +415,7 @@
           </div>
         </div>
         <div class="wo-st-cost parts-footer-left" style="font-size: 12px">
-          <i class="fa fa-money"></i>
+          <img class="wo-used-icon" src="/img/icon/money.png" alt="Stooring Est." title="Stooring Est." />
           <span>Est.</span>
           <strong style="font-size: 16px">{{ models.stooring_detail.estimation_cost | currency }}</strong>
         </div>

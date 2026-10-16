@@ -303,7 +303,7 @@ export default {
 .view-partman-tablet .wot-row1 .info-3 .info-3-no { font-size: 20px; }
 .view-partman-tablet .wot-row1 .info-3 .info-3-date-title { font-size: 9px; margin: 0; }
 .view-partman-tablet .wot-row1 .info-3 .info-3-date-val { font-size: 13px; }
-.view-partman-tablet .wot-row1 .info-3 .area-title-info-3 { font-size: 15px; }
+.view-partman-tablet .wot-row1 .info-3 .area-title-info-3 { font-size: 20px; }
 .view-partman-tablet .wot-row1 .info-3 .group-item .input-title { font-size: 10px; margin: 0; }
 .view-partman-tablet .wot-row1 .info-3 .group-item > p:not(.input-title) { font-size: 13px; margin: 0; }
 .wot-row2 { display: flex; flex-direction: row; align-items: stretch; gap: 12px; width: 100%; min-height: 280px; box-sizing: border-box; }

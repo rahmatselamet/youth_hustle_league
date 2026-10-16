@@ -1343,7 +1343,7 @@ export default {
 .view-wo-tablet .wot-row1 .info-3 .info-3-date-title { font-size: 9px; margin: 0; }
 .view-wo-tablet .wot-row1 .info-3 .info-3-date-val { font-size: 13px; }
 .view-wo-tablet .wot-row1 .info-3 .info-3-right { padding: 0; gap: 2px; }
-.view-wo-tablet .wot-row1 .info-3 .area-title-info-3 { font-size: 15px; line-height: 1.2; }
+.view-wo-tablet .wot-row1 .info-3 .area-title-info-3 { font-size: 20px; line-height: 1.2; }
 .view-wo-tablet .wot-row1 .info-3 .group-item .input-title { font-size: 10px; line-height: 1.1; margin: 0; }
 .view-wo-tablet .wot-row1 .info-3 .group-item > p:not(.input-title) { font-size: 13px; line-height: 1.2; margin: 0; }
 .view-wo-tablet .wot-row1 .info-3 .separator { padding: 0 8px; }

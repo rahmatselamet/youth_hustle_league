@@ -966,7 +966,7 @@ export default {
 .view-sa-tablet .wot-row1 .info-3 .info-3-left { gap: 4px; width: 40%; }
 .view-sa-tablet .wot-row1 .info-3 .info-3-no { font-size: 20px; }
 .view-sa-tablet .wot-row1 .info-3 .info-3-date-title { font-size: 9px; margin: 0; }
-.view-sa-tablet .wot-row1 .info-3 .area-title-info-3 { font-size: 15px; line-height: 1.2; }
+.view-sa-tablet .wot-row1 .info-3 .area-title-info-3 { font-size: 20px; line-height: 1.2; }
 .view-sa-tablet .wot-row1 .info-3 .group-item .input-title { font-size: 10px; line-height: 1.1; margin: 0; }
 .view-sa-tablet .wot-row1 .info-3 .separator { padding: 0 8px; }
 .wot-row2 { display: flex; flex-direction: row; align-items: stretch; gap: 12px; width: 100%; min-height: var(--wot-row2-height, 280px); box-sizing: border-box; }
@@ -996,7 +996,7 @@ export default {
 .wo-date-error { font-size: 9px; line-height: 1.1; }
 .wo-calc-cost-input { width: 110px; height: 24px; padding: 1px 6px; font-size: 12px; }
 .wo-time-input { width: 110px; font-size: 12px; height: 24px; padding: 1px 6px; }
-.wo-st-time-input { width: 100%; height: 26px; padding: 1px 6px; font-size: 13px; font-weight: 600; }
+.wo-st-time-input { width: 110%; height: calc(2.5em + 0.75rem + 2px); padding: 1px 6px; font-size: 13px; font-weight: 600; }
 .wo-pic-change { position: static; flex: 0 0 auto; }
 .wo-info5-pic { display: flex; flex-direction: row; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
 .wo-info5-pic-item { display: flex; flex-direction: column; min-width: 0; }
@@ -1005,7 +1005,23 @@ export default {
 .wo-r-instr textarea { width: 100%; font-size: 13px; min-height: 300px; }
 /* STOORING / WARRANTY full width */
 .view-sa-tablet .stooring-info-box, .view-sa-tablet .warranty-info-box { flex: 0 0 auto; min-height: 0; }
-.view-sa-tablet .stooring-info-box { --wo-st-track-gap: 14px; }
+.view-sa-tablet .stooring-info-box {
+  --wo-st-track-gap: 14px;
+  --wo-st-distance-w: 100px;   /* <<< KNOB lebar input Distance */
+}
+.view-wo-2 .wo-st-distance {
+  display: flex;
+  justify-content: center;              /* input tetap TENGAH seperti desktop */
+}
+.view-wo-2 .wo-st-distance-input {
+  width: var(--wo-st-distance-w, 150px); /* <<< lebar ikut variabel di STEP 1 */
+  max-width: 100%;                       /* jaga-jaga di layar sangat sempit */
+  height: 26px;
+  padding: 1px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
 .view-sa-tablet .warranty-info-box { --wo-wr-track-gap: 12px; --wo-wr-dot-size: 28px; --wo-wr-label-min-height: 6px; }
 .view-sa-tablet .service-footer, .view-sa-tablet .parts-footer { justify-content: space-between; }
 .view-sa-tablet .parts-footer-right { margin-left: auto; }
@@ -1022,5 +1038,63 @@ export default {
 .wo-type-seg-btn { border: none; background: transparent; color: var(--uki-text-body, rgba(185, 77, 31, 0.8)); font-size: 13px; font-weight: 600; padding: 6px 18px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
 .wo-type-seg-btn:hover { background: rgba(185, 77, 31, 0.10); }
 .wo-type-seg-btn.is-active { color: #ffffff; background: var(--uki-brand-glass, #b94d1f); box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.15); }
-.wo-st-form-label { font-size: 11px; font-weight: 600; color: #666; }
+.wo-st-form-label { font-size: 14px; font-weight: 600; color: #666; }
+/* =============================================================
+   TOGGLE "Show Maps Detail" + CHEVRON Google Maps
+   (SAMA PERSIS dengan <style scoped> sa2-desktop.vue)
+   Dipasang di scoped file ini supaya gaya & posisi tombol chevron
+   identik dengan desktop : teks + tombol rata KANAN.
+   ============================================================= */
+.view-wo-2 .wo-st-maps-toggle {
+  display: flex;
+  justify-content: flex-end;   /* teks + chevron didorong ke KANAN */
+  align-items: center;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(185, 77, 31, 0.3);
+  font-size: 14px;
+}
+.view-wo-2 .wo-st-maps-chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  color: #666666;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s, color 0.2s;
+}
+.view-wo-2 .wo-st-maps-chevron:hover {
+  background: rgba(192, 192, 192, 0.55);
+  transform: translateY(-2px);
+}
+.view-wo-2 .wo-st-maps-chevron.is-open {
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+}
+/* OPSIONAL : blok isi Google Maps (URL + Get Coordinates + Lat/Long)
+   supaya tata letaknya sama dengan desktop */
+.view-wo-2 .wo-st-maps {
+  margin-top: 2px;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.view-wo-2 .wo-st-maps .form-control { height: 30px; font-size: 13px; }
+.view-wo-2 .wo-st-latlng { display: flex; flex-direction: row; gap: 12px; }
+.view-wo-2 .wo-st-latlng-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 0;
+}
 </style>

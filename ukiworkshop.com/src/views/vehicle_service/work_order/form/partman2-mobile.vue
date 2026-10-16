@@ -51,8 +51,42 @@
       <!-- 9. REQUEST -->
       <div class="area-box" v-if="models.requests && models.requests.length > 0"><div class="wo-mid-head"><h6 class="area-title">Foreman's Request</h6></div><div class="wom-req-card" v-for="(v,k) in models.requests" :key="'req'+k"><div class="wom-req-head"><span class="wom-req-type">{{ v.type }}</span><span :class="'badge ' + (v.status === 'done' ? 'badge-success' : ((v.status === 'reject' || v.status === 'cancel') ? 'badge-danger' : 'badge-info'))" style="font-size: 10px;">{{ v.status }}</span></div><p class="wom-req-text">{{ v.request }}</p><div class="wom-req-img" v-if="v.image"><a :href="v.image" target="_blank"><img class="wo-mid-img" :src="v.image" /></a></div></div></div>
 
-      <!-- 10. STOORING -->
-      <div class="area-box stooring-info-box" v-if="models.type === 'Stooring' && models.stooring_detail"><h6 class="area-title">Stooring Information</h6><div class="wo-st-top"><div class="wo-st-distance">{{ models.stooring_detail.distance }} Km</div><div class="wo-st-track"><span class="wo-st-node"></span><div class="wo-st-bar"><div class="wo-st-bar-fill"></div></div><i class="fa fa-map-marker text-danger wo-st-pin" :class="{ 'is-empty': !models.stooring_detail.maps }" @click="actions.openStooringMaps"></i></div><div class="wo-st-labels"><span class="wo-st-label-time"><i class="fa fa-clock-o"></i> {{ models.stooring_detail.hour_of_departure }}</span><span class="wo-st-label-loc">{{ models.stooring_detail.location }}</span></div></div><div class="wo-st-bottom"><div class="wo-st-item text-muted"><div class="wo-st-icon"><img v-if="helpers.stooringVisitIcon" :src="helpers.stooringVisitIcon" /><i v-else class="fa fa-truck"></i></div><div class="wo-st-info"><p class="wo-st-title">Visit By</p><p class="wo-st-value">{{ models.stooring_detail.visit_by }}</p></div></div><div class="wo-st-cost parts-footer-left" style="font-size: 12px"><i class="fa fa-money"></i><span>Est.</span><strong style="font-size: 16px">{{ models.stooring_detail.estimation_cost | currency }}</strong></div></div></div>
+      <!-- 10. STOORING (identik view2-mobile) -->
+      <div class="area-box stooring-info-box" v-if="models.type === 'Stooring' && models.stooring_detail">
+        <h6 class="area-title">Stooring Information</h6>
+        <div class="wo-st-top">
+          <div class="wo-st-distance">{{ models.stooring_detail.distance }} Km</div>
+          <div class="wo-st-track">
+            <span class="wo-st-node"></span>
+            <div class="wo-st-bar"><div class="wo-st-bar-fill"></div></div>
+            <i class="fa fa-map-marker text-danger wo-st-pin"
+              :class="{ 'is-empty': !(models.stooring_detail && models.stooring_detail.maps) }"
+              :title="(models.stooring_detail && models.stooring_detail.maps) ? 'Open Location' : 'No maps link'"
+              @click="actions.openStooringMaps"></i>
+          </div>
+          <div class="wo-st-labels">
+            <span class="wo-st-label-time" title="Hour of Departure"><i class="fa fa-clock-o"></i> {{ models.stooring_detail.hour_of_departure }}</span>
+            <span class="wo-st-label-loc" title="Location">{{ models.stooring_detail.location }}</span>
+          </div>
+        </div>
+        <div class="wo-st-bottom">
+          <div class="wo-st-item text-muted">
+            <div class="wo-st-icon">
+              <img v-if="helpers.stooringVisitIcon" :src="helpers.stooringVisitIcon" alt="Visit By" />
+              <i v-else class="fa fa-truck"></i>
+            </div>
+            <div class="wo-st-info">
+              <p class="wo-st-title">Visit By</p>
+              <p class="wo-st-value">{{ models.stooring_detail.visit_by }}</p>
+            </div>
+          </div>
+          <div class="wo-st-cost parts-footer-left" style="font-size: 12px">
+            <img class="wo-used-icon" src="/img/icon/money.png" alt="Stooring Est." title="Stooring Est." />
+            <span>Est.</span>
+            <strong style="font-size: 16px">{{ models.stooring_detail.estimation_cost | currency }}</strong>
+          </div>
+        </div>
+      </div>
 
       <!-- 11. WARRANTY -->
       <div class="area-box warranty-info-box" v-if="['Warranty', 'Warranty Claim'].includes(models.type)"><h6 class="area-title" style="padding-bottom: 0;">Warranty Information</h6><div class="wo-wr-top"><div class="wo-wr-approval"><span class="wo-wr-approval-label">Approval Process</span><span class="wo-wr-approval-value">{{ helpers.warrantyProgress }}%</span></div><div class="wo-wr-bar"><div class="wo-wr-bar-fill" :style="{ width: helpers.warrantyProgress + '%', background: helpers.warrantyBarGradient }"></div></div><div class="wo-wr-dots"><div class="wo-wr-dot-col" v-for="(step, i) in helpers.warrantySteps" :key="'dt'+i"><span class="wo-wr-dot" :class="{ 'is-done': step.done }" :title="step.label"><i class="fa fa-check"></i></span></div></div><div class="wo-wr-labels"><div class="wo-wr-label-col mb-2" v-for="(step, i) in helpers.warrantySteps" :key="'lb'+i"><span class="wo-wr-label-text" :class="{ 'is-done': step.done }" style="font-size: 8px; min-height:auto;">{{ step.label }}</span><a v-if="step.done" :href="step.file" target="_blank" class="wo-wr-file-link"><img class="wo-wr-file-icon" src="/img/icon/file.png" /></a></div></div></div><div class="wo-wr-bottom"><div class="wo-wr-item"><div class="wo-wr-icon"><img src="/img/icon/spanner.png" /></div><div class="wo-wr-info"><p class="wo-wr-title">M. Operation</p><p class="wo-wr-value" style="font-size: 12px">{{ models.main_operation || '-' }}</p></div></div><div class="wo-wr-item justify-content-end"><div class="wo-wr-icon"><img src="/img/icon/box.png" /></div><div class="wo-wr-info"><p class="wo-wr-title">OFP</p><p class="wo-wr-value" style="font-size: 12px">{{ models.ofp || '-' }}</p></div></div></div></div>
@@ -189,7 +223,9 @@ export default {
 .view-partman-mobile .wom-req-head { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--uki-brand); padding-bottom: 10px; margin-bottom: 6px; }
 .view-partman-mobile .wom-req-type { font-size: 18px; font-weight: 700; }
 .view-partman-mobile .wom-req-text { font-size: 13px; white-space: pre-line; word-break: break-word; }
+.view-partman-mobile .warranty-info-box { --wo-wr-track-gap: 2px; --wo-wr-dot-size: 16px; --wo-wr-label-min-height: 26px; }
 .view-partman-mobile .stooring-info-box, .view-partman-mobile .warranty-info-box { flex: 0 0 auto; min-height: 0; }
+.view-partman-mobile .stooring-info-box { --wo-st-track-gap: 2px; }
 .view-partman-mobile .wo-r-card { box-shadow: 0 3px 10px var(--uki-focus, rgba(31,38,135,0.06)); }
 .view-partman-mobile .service-footer { justify-content: space-between; flex-wrap: wrap; }
 .view-partman-mobile .service-footer-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; }

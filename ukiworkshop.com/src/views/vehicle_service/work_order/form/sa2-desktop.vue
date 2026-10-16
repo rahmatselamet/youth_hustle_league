@@ -1077,8 +1077,33 @@ export default {
 /* tombol ganti vehicle */
 .wo-pic-change { position: static; flex: 0 0 auto; }
 
-/* ---------- VEHICLE PIC : PLAT NOMOR + STNK (khusus form SA) ---------- */
+/* ---------- VEHICLE PIC : disamakan dengan view2-desktop ----------
+   Kenapa selector ".form-mode .vehicle-pic"?
+   vehicle_pic.vue mendeklarasikan semua variable --veh-* di elemen
+   .vehicle-pic -> override HARUS menyasar elemen yang sama.
+   Di scoped file ini jadi ".form-mode .vehicle-pic[data-v-xxx]" = 0-3-0
+   -> MENANG atas style component ".vehicle-pic[data-v-yyy]" = 0-2-0.
+   Nilai di bawah = SAMA PERSIS dengan components/work_order/view2-desktop.vue.
+   Kuncinya: --veh-card-h: 300px mematok tinggi kartu supaya TIDAK ikut
+   melar setinggi wo-row-up (400-600px) -> tidak ada jarak kosong di bawah VIN. */
 .form-mode .vehicle-pic {
+  /* ---- GAMBAR ---- */
+  --veh-img-h: 200px;
+  --veh-img-out: 0.54;
+  --veh-img-maxw: 88%;
+  --veh-noicon-size: 22px;
+  --veh-noicon-font: 12px;
+
+  /* ---- ISI KARTU ---- */
+  --veh-flow-gap: 5px;
+  --veh-flow-pad-under: 0px;
+  --veh-flow-pad-x: 18px;
+  --veh-flow-pad-bottom: 12px;
+
+  /* ---- TINGGI KARTU (kunci utama anti-jarak-kosong) ---- */
+  --veh-card-h: 300px;
+
+  /* ---- PLAT NOMOR + STNK ---- */
   --veh-plate-min-w: 35%;
   --veh-plate-pad: 4px 14px;
   --veh-plate-mt: 2px;
@@ -1093,6 +1118,51 @@ export default {
   --veh-plate-line-margin: 3px 0;
   --veh-stnk-size: 11px;
   --veh-stnk-space: 2px;
+
+  /* ---- ODOMETER ---- */
+  --veh-odo-gap: 6px;
+  --veh-odo-icon: 20px;
+  --veh-odo-size: 18px;
+
+  /* ---- GARIS JALAN (animasi) ---- */
+  --veh-road-speed: 1.5s;
+  --veh-road-thick: 10px;
+  --veh-road-tilt: -40deg;
+  --veh-road-radius: 4px;
+  --veh-road-gap: 6px;
+  --veh-road-pad: 4px;
+  --veh-road-end-gap: 8px;
+  --veh-road-dot-size: 10px;
+  --veh-road-dot-border: 2px;
+  --veh-road-dot-color: var(--uki-focus, rgba(185, 77, 31, 0.55));
+  --veh-road-dot-bg: #ffffff;
+  --veh-road-idle: rgba(185, 77, 31, 0.14);
+  --veh-road-lit: linear-gradient(90deg, var(--uki-brand-deep, #b94d1f) 0%, var(--uki-brand-solid, #bb3e08) 100%);
+
+  /* ---- BRAND / TYPE / WARNA / MODEL ---- */
+  --veh-spec-gap: 2px;
+  --veh-line1-gap: 8px;
+  --veh-name-gap: 6px;
+  --veh-brand-size: 18px;
+  --veh-type-size: 14px;
+  --veh-color-size: 12px;
+  --veh-color-icon: 14px;
+  --veh-color-gap: 4px;
+  --veh-model-size: 12px;
+  --veh-model-color: #666666;
+
+  /* ---- VIN + TOMBOL HISTORY / CHANGE VEHICLE ---- */
+  --veh-vin-icon: 28px;
+  --veh-vin-gap: 8px;
+  --veh-vin-info-gap: 2px;
+  --veh-vin-label-size: 12px;
+  --veh-vin-label-color: #888888;
+  --veh-vin-val-size: 18px;
+  --veh-hist-pad: 5px 8px;
+  --veh-hist-icon: 28px;
+  --veh-hist-bg: rgba(255, 255, 255, 0.55);
+  --veh-hist-radius: 8px;
+  --veh-hist-hover-bg: rgba(192, 192, 192, 0.55);
 }
 
 /* PIC name / PIC phone di info-5 */

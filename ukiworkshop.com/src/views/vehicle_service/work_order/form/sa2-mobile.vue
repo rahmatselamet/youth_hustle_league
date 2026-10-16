@@ -764,7 +764,28 @@ export default {
 .view-sa-mobile .wom-req-type { font-size: 18px; font-weight: 700; }
 .view-sa-mobile .wom-req-text { margin: 0 0 6px 0; font-size: 13px; white-space: pre-line; word-break: break-word; }
 .view-sa-mobile .stooring-info-box, .view-sa-mobile .warranty-info-box { flex: 0 0 auto; min-height: 0; }
-.view-sa-mobile .stooring-info-box { --wo-st-track-gap: 2px; }
+.view-sa-mobile .stooring-info-box {
+  --wo-st-track-gap: 2px;
+  --wo-st-distance-w: 150px;   /* <<< KNOB lebar input Distance (ubah sesuai kebutuhan) */
+}
+/* =============================================================
+   DISTANCE (input tengah atas, Stooring versi HP)
+   (pola sama dengan sa2-desktop.vue, lebar diatur lewat variabel
+    --wo-st-distance-w di .view-sa-mobile .stooring-info-box)
+   ============================================================= */
+.view-wo-2 .wo-st-distance {
+  display: flex;
+  justify-content: center;              /* input tetap TENGAH seperti desktop */
+}
+.view-wo-2 .wo-st-distance-input {
+  width: var(--wo-st-distance-w, 150px); /* <<< lebar ikut variabel di STEP 1 */
+  max-width: 100%;                       /* jaga-jaga di layar sangat sempit */
+  height: 26px;
+  padding: 1px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
 .view-sa-mobile .warranty-info-box { --wo-wr-track-gap: 2px; --wo-wr-dot-size: 16px; --wo-wr-label-min-height: 26px; }
 .view-sa-mobile .wo-r-card { box-shadow: 0 3px 10px var(--uki-focus, rgba(31,38,135,0.06)); }
 .view-sa-mobile .service-footer { justify-content: space-between; flex-wrap: wrap; row-gap: 4px; }
@@ -781,6 +802,65 @@ export default {
 .wo-type-seg { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10); }
 .wo-type-seg-btn { border: none; background: transparent; color: var(--uki-text-body, rgba(185, 77, 31, 0.8)); font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
 .wo-type-seg-btn.is-active { color: #fff; background: var(--uki-brand-glass, #b94d1f); }
-.wo-st-form-label { font-size: 11px; font-weight: 600; color: #666; }
+.wo-st-form-label { font-size: 12px; font-weight: 600; color: #666; }
 .wo-pic-change { position: static; flex: 0 0 auto; }
+/* =============================================================
+   TOGGLE "Show Maps Detail" + CHEVRON Google Maps
+   (SAMA PERSIS dengan <style scoped> sa2-desktop.vue)
+   Dipasang di scoped file ini supaya gaya & posisi tombol chevron
+   identik dengan desktop : teks + tombol rata KANAN.
+   ============================================================= */
+.view-wo-2 .wo-st-maps-toggle {
+  display: flex;
+  justify-content: flex-end;   /* teks + chevron didorong ke KANAN */
+  align-items: center;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(185, 77, 31, 0.3);
+  font-size: 12px;
+}
+.view-wo-2 .wo-st-maps-chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  color: #666666;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s, color 0.2s;
+}
+.view-wo-2 .wo-st-maps-chevron:hover {
+  background: rgba(192, 192, 192, 0.55);
+  transform: translateY(-2px);
+}
+.view-wo-2 .wo-st-maps-chevron.is-open {
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+}
+
+/* OPSIONAL : blok isi Google Maps (URL + Get Coordinates + Lat/Long)
+   supaya tata letaknya sama dengan desktop */
+.view-wo-2 .wo-st-maps {
+  margin-top: 2px;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.view-wo-2 .wo-st-maps .form-control { height: 30px; font-size: 13px; }
+.view-wo-2 .wo-st-latlng { display: flex; flex-direction: row; gap: 12px; }
+.view-wo-2 .wo-st-latlng-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 0;
+}
 </style>
