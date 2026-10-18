@@ -8,7 +8,7 @@
 !.env.example
 
 # Laravel
-**/vendor/
+/api.ukiworkshop.com/vendor/
 **/storage/logs/
 **/storage/framework/cache/
 **/storage/framework/sessions/
