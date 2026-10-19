@@ -81,9 +81,9 @@ import ServiceModal from '@/components/modals/service';
 import EstimationModal from '@/components/modals/estimation';
 import ReportUnitService from '@/views/report/unit_service/index.vue';
 import FabSpeedDial from '@/components/fab_speed_dial.vue';
-import FormEstimationDesktop from './form2-desktop.vue';
-import FormEstimationTablet from './form2-tablet.vue';
-import FormEstimationMobile from './form2-mobile.vue';
+import FormEstimationDesktop from './device/form/form2-desktop.vue';
+import FormEstimationTablet from './device/form/form2-tablet.vue';
+import FormEstimationMobile from './device/form/form2-mobile.vue';
 import moment from 'moment';
 
 export default {

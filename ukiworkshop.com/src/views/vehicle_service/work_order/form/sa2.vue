@@ -427,9 +427,9 @@
 	import ServiceModal from '@/components/modals/service';
 	import EstimationModal from '@/components/modals/estimation';
 	import ReportUnitService from '@/views/report/unit_service/index.vue';
-	import FormSaDesktop from './sa2-desktop.vue';
-  	import FormSaTablet from './sa2-tablet.vue';
-  	import FormSaMobile from './sa2-mobile.vue';
+	import FormSaDesktop from './device/sa2-desktop.vue';
+	import FormSaTablet from './device/sa2-tablet.vue';
+	import FormSaMobile from './device/sa2-mobile.vue';
 	import moment from 'moment';
 	import VueTimepicker from 'vue2-timepicker';
 	import 'vue2-timepicker/dist/VueTimepicker.css';

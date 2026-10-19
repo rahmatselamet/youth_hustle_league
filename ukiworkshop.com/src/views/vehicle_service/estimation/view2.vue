@@ -137,10 +137,10 @@
 	import api from '@/utils/api.js'
 	import ResponseAlert from '@/components/response_alert';
 	import ReportUnitService from '@/views/report/unit_service/index.vue';
-	import ViewEstimationDesktop from './view2-desktop.vue';
-	import ViewEstimationTablet from './view2-tablet.vue';
-	import ViewEstimationMobile from './view2-mobile.vue';
-  import FabSpeedDial from '@/components/fab_speed_dial.vue';
+	import ViewEstimationDesktop from './device/view/view2-desktop.vue';
+	import ViewEstimationTablet from './device/view/view2-tablet.vue';
+	import ViewEstimationMobile from './device/view/view2-mobile.vue';
+  	import FabSpeedDial from '@/components/fab_speed_dial.vue';
 
 	export default {
 		name: 'ViewEstimation',

@@ -34,9 +34,9 @@
 </template>
 <script>
 import ReportUnitService from '@/views/report/unit_service/index.vue';
-import ViewWoDesktop from './view2-desktop.vue';
-import ViewWoTablet from './view2-tablet.vue';
-import ViewWoMobile from './view2-mobile.vue';
+import ViewWoDesktop from './device/view/view2-desktop.vue';
+import ViewWoTablet from './device/view/view2-tablet.vue';
+import ViewWoMobile from './device/view/view2-mobile.vue';
 
 export default {
   name: 'ViewWo',
