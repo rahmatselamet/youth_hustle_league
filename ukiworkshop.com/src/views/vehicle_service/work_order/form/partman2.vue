@@ -575,9 +575,9 @@ import api from '@/utils/api.js'
 import ResponseAlert from '@/components/response_alert';
 import PartModal from '@/components/modals/part';
 import ReportUnitService from '@/views/report/unit_service/index.vue';
-import FormPartmanDesktop from './device/partman2-desktop.vue';
-import FormPartmanTablet from './device/partman2-tablet.vue';
-import FormPartmanMobile from './device/partman2-mobile.vue';
+import FormPartmanDesktop from './device/partman/partman2-desktop.vue';
+import FormPartmanTablet from './device/partman/partman2-tablet.vue';
+import FormPartmanMobile from './device/partman/partman2-mobile.vue';
 import FabSpeedDial from '@/components/fab_speed_dial.vue';
 
 export default {
