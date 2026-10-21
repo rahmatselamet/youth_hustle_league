@@ -117,7 +117,7 @@
 
           <div class="wo-info wof2-wo-info">
             <!-- ATAS : area kosong -> judul (mengisi sisa ruang di atas info-5) -->
-            <div class="area-box wof2-cust-title">
+            <div class="wof2-cust-title">
               <h6 class="area-title">Customer Information</h6>
             </div>
 
@@ -155,7 +155,238 @@
             </div>
           </div>
         </div>
-        <!-- /baris vehicle -->
+
+        <!-- ===== BARIS BARU : ISSUE INFORMATION (di bawah wof2-row-veh) ===== -->
+        <div class="wof2-row-issue">
+          <div class="area-box wof2-area-issue">
+            <h6 class="area-title">Issue Information</h6>
+            <div class="wof2-issue-scroll">
+              <table class="table b-table table-striped wof2-issue-table">
+                <thead>
+                  <tr>
+                    <th width="65%">Issue</th>
+                    <th width="35%">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template
+                    v-if="
+                      models.work_order_detail
+                      && models.work_order_detail.complaints
+                      && models.work_order_detail.complaints.length > 0
+                    "
+                  >
+                    <tr v-for="(v, k) in models.work_order_detail.complaints" :key="k">
+                      <td>{{ v.complaint }}</td>
+                      <td>
+                        <span
+                          :class="
+                            'badge ' +
+                            (v.status === 'done' ? 'badge-success' : 'badge-info')
+                          "
+                        >
+                          {{ v.status }}
+                        </span>
+                      </td>
+                    </tr>
+                  </template>
+                  <tr v-else>
+                    <td colspan="2" align="center">No Data Available</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="wof2-issue-instruction" v-if="models.work_order_detail.instruction">
+              <h6 class="area-title">Instruction</h6>
+              <div class="wof2-issue-instr-text">{{models.work_order_detail.instruction || "-"}}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== STOORING INFORMATION (hanya tipe Stooring) ===== -->
+        <div class="wof2-row-stooring"
+             v-if="models.work_order_detail
+                     && models.work_order_detail.type === 'Stooring'
+                     && models.work_order_detail.stooring_detail">
+          <div class="area-box wof2-area-stooring">
+            <h6 class="area-title">Stooring Information</h6>
+
+            <!-- BARIS ATAS : jarak tempuh + progress bar -->
+            <div class="wof2-st-top">
+              <div class="wof2-st-distance">
+                {{ models.work_order_detail.stooring_detail.distance }} Km
+              </div>
+
+              <div class="wof2-st-track">
+                <span class="wof2-st-node"></span>
+                <div class="wof2-st-bar">
+                  <div class="wof2-st-bar-fill"></div>
+                </div>
+                <span
+                  class="fa fa-map-marker text-danger wof2-st-pin"
+                  :class="{ 'is-empty': !(models.work_order_detail.stooring_detail.maps) }"
+                  :title="
+                    models.work_order_detail.stooring_detail.maps
+                      ? 'Open Location'
+                      : 'No maps link'
+                  "
+                  @click="openStooringMaps"
+                ></span>
+              </div>
+
+              <div class="wof2-st-labels">
+                <span class="wof2-st-label-time" title="Hour of Departure">
+                  <i class="fa fa-clock-o"></i> start :
+                  {{ models.work_order_detail.stooring_detail.hour_of_departure }}
+                </span>
+                <span class="wof2-st-label-loc" title="Location">
+                  {{ models.work_order_detail.stooring_detail.location }}
+                </span>
+              </div>
+            </div>
+
+            <!-- BARIS BAWAH : Visit By + Stooring Est. -->
+            <div class="wof2-st-bottom">
+              <div class="wof2-st-item">
+                <div class="wof2-st-icon">
+                  <img v-if="stooringVisitIcon" :src="stooringVisitIcon" alt="Visit By" />
+                  <i v-else class="fa fa-truck"></i>
+                </div>
+                <div class="wof2-st-info">
+                  <p class="wof2-st-title">Visit By</p>
+                  <p class="wof2-st-value">
+                    {{ models.work_order_detail.stooring_detail.visit_by }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="wof2-st-cost">
+                <i class="fa fa-money mr-1"></i>
+                <span>Stooring Est.</span>
+                <strong>
+                  {{ models.work_order_detail.stooring_detail.estimation_cost | currency }}
+                </strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== SERVICE INFORMATION ===== -->
+        <div class="wof2-row-service">
+          <div class="area-box wof2-area-service">
+            <h6 class="area-title">Service Information</h6>
+            <div class="wof2-service-scroll">
+              <table class="table b-table table-striped wof2-service-table">
+                <thead>
+                  <tr>
+                    <th width="35%">Service</th>
+                    <th class="text-right" width="20%">Price</th>
+                    <th v-if="hasServiceDiscount" class="text-right" width="15%">Discount</th>
+                    <th class="text-right" width="20%">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template v-if="(models.services || []).length > 0">
+                    <template v-for="(v, k) in models.services">
+                      <tr :key="k">
+                        <td>
+                          <template v-if="v.service_detail">
+                            <p class="m-0 fw-700">{{ v.service_detail.code }}</p>
+                            <p class="m-0 fw-500">{{ v.service_detail.service_name }}</p>
+                            {{ v.service_detail.other_information }}
+                            <div class="wof2-muted-small">{{ v.service_detail.other_name }}</div>
+                            <!-- <i class="fa fa-clock-o mr-1"></i>
+                            <b>{{ v.service_detail.service_time }} Hours</b> -->
+                            <div v-if="v.outcome_number" class="wof2-muted-small">
+                              Outcome No: <b>{{ v.outcome_number }}</b>
+                            </div>
+                            <span class="text-muted mt-2" v-if="v.reason && v.reason.trim() !== ''">
+                              <b><br>Reason price under database :</b><br>{{ v.reason }}
+                            </span>
+                          </template>
+                        </td>
+                        <td class="text-right">{{ v.service_price | currency }}</td>
+                        <td v-if="hasServiceDiscount" class="text-right">
+                          {{ v.discount | currency }}
+                          <span
+                            v-if="v.discount_id"
+                            class="wof2-discount-link"
+                            @click="showDiscountDetail(v.discount_id)"
+                          >
+                            <i class="fa fa-exclamation-circle"></i>
+                          </span>
+                        </td>
+                        <td class="text-right">{{ v.subtotal | currency }}</td>
+                      </tr>
+                      <!-- <tr :key="'note' + k" class="wof2-advice-row">
+                        <td colspan="4" class="no-border py-0">
+                          <img class="wof2-advice-icon" src="/img/icon/sticky_notes.png" alt="Note" />
+                          : {{ v.advice || "-" }}
+                        </td>
+                      </tr> -->
+                    </template>
+                  </template>
+                  <tr v-else>
+                    <td colspan="4" align="center">No Data Available</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== PARTS INFORMATION ===== -->
+        <div class="wof2-row-parts">
+          <div class="area-box wof2-area-parts">
+            <h6 class="area-title">Parts Information</h6>
+            <div class="wof2-parts-scroll">
+              <table class="table b-table table-striped wof2-parts-table">
+                <thead>
+                  <tr>
+                    <th class="text-left" width="39%">Part</th>
+                    <th class="text-right" width="10%">Qty</th>
+                    <th class="text-right" width="13%">Price</th>
+                    <th v-if="models.parts.some(p => p.discount && p.discount != 0)" class="text-right" width="15%">Discount</th>
+                    <th class="text-right" width="13%">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template v-if="(models.parts || []).length > 0">
+                    <tr v-for="(v, k) in models.parts" :key="k">
+                      <td>
+                        <div class="wof2-part-cell">
+                          <img
+                            v-if="v.part_detail && v.part_detail.photo"
+                            class="wof2-part-thumb"
+                            :src="v.part_detail.photo"
+                            alt="Part"
+                          />
+                          <div class="wof2-part-info">
+                            <p class="m-0 fw-700">{{ v.part_detail ? v.part_detail.barcode : '-' }}</p>
+                            <p class="m-0">{{ v.part_detail ? v.part_detail.part_name : '-' }}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td align="right">{{ v.qty }}</td>
+                      <td align="right">{{ v.price | currency }}</td>
+                      <td v-if="models.parts.some(p => p.discount && p.discount != 0)" align="right">
+											  {{ v.discount | currency }}
+											  <span v-if="v.discount_id" style="cursor:pointer;color:#e67e22;margin-left:4px;"
+        									  	@click="showDiscountDetail(v.discount_id)">
+    									  	<i class="fa fa-exclamation-circle"></i>
+  										  </span>
+										  </td>
+                      <td align="right">{{ v.subtotal | currency }}</td>
+                    </tr>
+                  </template>
+                  <tr v-else>
+                    <td colspan="4" align="center">No Data Available</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
 
         <!-- MODAL : Vehicle History (lokal di file ini, pola WO) -->
         <b-modal id="WofVehicleHistoryModal" size="xl" hide-footer hide-header>
@@ -214,7 +445,6 @@ export default {
     },
     // photo kasir ; kalau kosong/error -> ikut gender (pola dashboard.vue)
     kasirPhoto() {
-      if (!this.kasirPhotoError && this.kasir.photo) return this.kasir.photo;
       if (this.kasir.gender === 'L' || this.kasir.gender === 'Male') {
         return '/img/avatars/male.jpeg';
       }
@@ -277,10 +507,54 @@ export default {
       else if (hour >= 10 && hour < 17) return '/img/icon/day_mode.png';
       else return '/img/icon/cloudy_night.png';
     },
+    stooringVisitIcon() {
+      const sd =
+        this.models.work_order_detail &&
+        this.models.work_order_detail.stooring_detail
+          ? this.models.work_order_detail.stooring_detail
+          : null;
+
+      const visit = (sd && sd.visit_by) ? String(sd.visit_by).toLowerCase() : '';
+
+      if (visit === 'motorcycle') return '/img/icon/motorcycle.png';
+      if (visit === 'car')        return '/img/icon/van.png';
+      if (visit === 'towing')     return '/img/icon/towing.png';
+
+      return null;   // fallback: template akan pakai <i class="fa fa-truck">
+    },
+
+    // ---- CEK ADAKA DISKON PADA SERVICE ----
+    hasServiceDiscount() {
+      return (this.models.services || []).some(
+        s => s.discount && Number(s.discount) !== 0
+      );
+    },
+
+    // ---- CEK ADAKA DISKON PADA PARTS ----
+    hasPartDiscount() {
+      return (this.models.parts || []).some(
+        p => p.discount && Number(p.discount) !== 0
+      );
+    },
   },
   methods: {
     openVehicleHistoryModal() {
       this.$bvModal.show('WofVehicleHistoryModal');
+    },
+    openStooringMaps() {
+      const stooring =
+        this.models &&
+        this.models.work_order_detail &&
+        this.models.work_order_detail.stooring_detail
+          ? this.models.work_order_detail.stooring_detail
+          : null;
+      const maps = stooring ? stooring.maps : null;
+      if (maps) window.open(maps);
+    },
+    showDiscountDetail(id) {
+      if (this.$parent && typeof this.$parent.showDiscountDetail === 'function') {
+        this.$parent.showDiscountDetail(id);
+      }
     },
   },
 };
@@ -307,16 +581,30 @@ export default {
   --wof2-subcol-r-grow: 1;     /* bobot lebar area kanan */
 
   /* ---------- KNOB : ARC ---------- */
-  --wof2-arc-w: 160px;         /* lebar arc (tinggi ikut rasio viewBox) */
+  --wof2-arc-w: 150px;         /* lebar arc (tinggi ikut rasio viewBox) */
   --wof2-arc-track-w: 14px;    /* tebal garis arc */
   --wof2-arc-track-bg: rgba(185, 77, 31, 0.15);
   --wof2-arc-pct-size: 24px;   /* ukuran tulisan persen */
-  --wof2-arc-status-size: 13px;
+  --wof2-arc-status-size: 12px;
 
   /* ---------- KNOB : foto kasir ---------- */
   --wof2-kasir-avatar: 56px;   /* diameter foto kasir */
-  --wof2-info5-pct: 65;        /* porsi tinggi info-5 thd kolom wo-info (SATUAN: angka 0-100, tanpa %). Area judul otomatis = 100 - nilai ini */
+  --wof2-info5-pct: 85;        /* porsi tinggi info-5 thd kolom wo-info (SATUAN: angka 0-100, tanpa %). Area judul otomatis = 100 - nilai ini */
   --wof2-info5-min: 220px;     /* pengaman: info-5 tidak boleh lebih pendek dari ini */
+
+  /* ---------- KNOB : Issue Information (baris baru di bawah vehicle) ---------- */
+  --wof2-issue-min: 220px;      /* tinggi minimum area issue */
+  --wof2-issue-maxh: none;      /* batas tinggi maks (contoh: 400px) untuk scroll internal */
+  --wof2-issue-gap: 12px;       /* jarak elemen di dalam area issue */
+
+  /* ---------- KNOB : Stooring ---------- */
+  --wof2-st-track-gap: 18px;       /* jarak progress bar dari kiri & kanan */
+  --wof2-st-bar-height: 6px;       /* tebal bar progress */
+  --wof2-st-progress: 100%;         /* panjang isi bar (0-100%) */
+
+  /* ---------- KNOB : Service & Parts ---------- */
+  --wof2-service-maxh: 400px;      /* batas tinggi tabel service sebelum scroll */
+  --wof2-parts-maxh: 400px;        /* batas tinggi tabel parts sebelum scroll */
 }
 
 /* ----- KERANGKA 2 KOLOM ----- */
@@ -608,11 +896,16 @@ export default {
   min-width: 0;
   height: auto;
   padding: var(--wof2-area-pad, 12px 14px);
-  justify-content: flex-start;
+  display: flex;                     /* Tambah: jadikan flex container */
+  justify-content: center;           /* Ubah: tengah horizontal */
+  align-items: center;               /* Tambah: tengah vertikal */
   overflow: hidden;
+  text-align: center;
 }
 .view-wof-2 .wof2-cust-title .area-title {
   margin: 0;
+  font-size: 32px;
+  font-weight: 700;
 }
 /* BAWAH : info-5 rata bawah — porsi = info5-pct. */
 .view-wof-2 .wof2-info5 {
@@ -634,8 +927,458 @@ export default {
    (Pola specificity sama seperti WO : .view-xxx .vehicle-pic 0-3-0
     menang atas scoped component 0-2-0, tidak bocor ke halaman lain.) */
 .view-wof-2 .vehicle-pic {
-  --veh-img-h: 200px;
+  --veh-img-h: 140px;
   --veh-img-out: 0.54;
   --veh-card-h: 300px;
+}
+
+/* =============================================================
+   BARIS ISSUE INFORMATION (di bawah wof2-row-veh)
+   ============================================================= */
+.view-wof-2 .wof2-row-issue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wof2-area-gap, 12px);
+  margin-top: var(--wof2-area-gap, 12px);
+  min-height: 0;
+  min-width: 0;
+}
+
+.view-wof-2 .wof2-area-issue {
+  height: auto;
+  min-height: var(--wof2-issue-min, 220px);
+  padding: var(--wof2-area-pad, 12px 14px);
+  flex: 0 0 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wof2-issue-gap, 12px);
+}
+
+.view-wof-2 .wof2-issue-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  max-height: var(--wof2-issue-maxh, none);
+}
+
+.view-wof-2 .wof2-issue-table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+
+.view-wof-2 .wof2-issue-table th,
+.view-wof-2 .wof2-issue-table td {
+  padding: 8px 10px;
+  border-top: 1px solid #dee2e6;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.view-wof-2 .wof2-issue-table thead th {
+  background: #f8f9fa;
+  font-weight: 600;
+  font-size: 13px;
+  color: #666;
+}
+
+.view-wof-2 .wof2-issue-instruction {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.view-wof-2 .wof2-issue-instr-text {
+  white-space: pre-wrap;
+  line-height: 1.5;
+  font-size: 14px;
+  /* color: #333; */
+}
+
+/* =============================================================
+   STOORING INFORMATION
+   ============================================================= */
+.view-wof-2 .wof2-row-stooring {
+  margin-top: var(--wof2-area-gap, 12px);
+  min-width: 0;
+}
+
+.view-wof-2 .wof2-area-stooring {
+  height: auto;
+  min-height: 0;
+  padding: var(--wof2-area-pad, 12px 14px);
+  flex: 0 0 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wof2-issue-gap, 12px);
+}
+
+.view-wof-2 .wof2-st-top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+}
+.view-wof-2 .wof2-st-distance {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.view-wof-2 .wof2-st-track {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  padding: 0 var(--wof2-st-track-gap, 14px);
+  box-sizing: border-box;
+  gap: 6px;
+}
+.view-wof-2 .wof2-st-node {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  box-shadow: 0 0 0 4px rgba(185, 77, 31, 0.15);
+  flex: 0 0 auto;
+}
+.view-wof-2 .wof2-st-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--wof2-st-bar-height, 6px);
+  border-radius: 999px;
+  background: var(--uki-brand-weak, rgba(185, 77, 31, 0.15));
+  overflow: hidden;
+}
+.view-wof-2 .wof2-st-bar-fill {
+  height: 100%;
+  width: var(--wof2-st-progress, 55%);
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--uki-brand-hairline, rgba(185, 77, 31, 0.45)) 0%,
+    var(--uki-brand, rgba(185, 77, 31, 0.8)) 100%
+  );
+}
+.view-wof-2 .wof2-st-pin {
+  font-size: 18px;
+  line-height: 1;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.view-wof-2 .wof2-st-pin.is-empty {
+  color: #c0c0c0 !important;
+  cursor: not-allowed;
+}
+
+.view-wof-2 .wof2-st-labels {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 var(--wof2-st-track-gap, 14px);
+  box-sizing: border-box;
+}
+.view-wof-2 .wof2-st-label-time {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.view-wof-2 .wof2-st-label-loc {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 65%;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.view-wof-2 .wof2-st-bottom {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-top: auto;
+}
+.view-wof-2 .wof2-st-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.view-wof-2 .wof2-st-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  flex: 0 0 auto;
+}
+.view-wof-2 .wof2-st-icon img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+.view-wof-2 .wof2-st-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.view-wof-2 .wof2-st-title {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 400;
+}
+.view-wof-2 .wof2-st-value {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.view-wof-2 .wof2-st-cost {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+/* =============================================================
+   SERVICE INFORMATION
+   ============================================================= */
+.view-wof-2 .wof2-row-service {
+  margin-top: var(--wof2-area-gap, 12px);
+  min-width: 0;
+}
+.view-wof-2 .wof2-area-service {
+  height: auto;
+  min-height: 0;
+  padding: var(--wof2-area-pad, 12px 14px);
+  flex: 0 0 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wof2-issue-gap, 12px);
+}
+.view-wof-2 .wof2-service-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  max-height: var(--wof2-service-maxh, 400px);
+}
+.view-wof-2 .wof2-service-table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.view-wof-2 .wof2-service-table th,
+.view-wof-2 .wof2-service-table td {
+  padding: 6px 8px;
+  border-top: 1px solid #dee2e6;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.view-wof-2 .wof2-service-table thead th {
+  background: #f8f9fa;
+  font-weight: 600;
+  font-size: 13px;
+  color: #666;
+}
+.view-wof-2 .wof2-service-footer {
+  flex: 0 0 auto;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.view-wof-2 .wof2-service-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.view-wof-2 .wof2-est-time-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+}
+.view-wof-2 .wof2-service-footer-right {
+  text-align: right;
+}
+.view-wof-2 .wof2-service-total {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* =============================================================
+   PARTS INFORMATION
+   ============================================================= */
+.view-wof-2 .wof2-row-parts {
+  margin-top: var(--wof2-area-gap, 12px);
+  min-width: 0;
+}
+.view-wof-2 .wof2-area-parts {
+  height: auto;
+  min-height: 0;
+  padding: var(--wof2-area-pad, 12px 14px);
+  flex: 0 0 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wof2-issue-gap, 12px);
+}
+.view-wof-2 .wof2-parts-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  max-height: var(--wof2-parts-maxh, 400px);
+}
+.view-wof-2 .wof2-parts-table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.view-wof-2 .wof2-parts-table th,
+.view-wof-2 .wof2-parts-table td {
+  padding: 6px 8px;
+  border-top: 1px solid #dee2e6;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  text-align: right;
+}
+.view-wof-2 .wof2-parts-table th.text-left,
+.view-wof-2 .wof2-parts-table td:first-child {
+  text-align: left;
+}
+.view-wof-2 .wof2-parts-table thead th {
+  background: #f8f9fa;
+  font-weight: 600;
+  font-size: 13px;
+  color: #666;
+}
+.view-wof-2 .wof2-parts-footer {
+  flex: 0 0 auto;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.view-wof-2 .wof2-used-part {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.view-wof-2 .wof2-used-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+}
+.view-wof-2 .wof2-used-label {
+  font-weight: 500;
+}
+.view-wof-2 .wof2-used-link {
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.view-wof-2 .wof2-used-empty {
+  font-weight: 500;
+}
+.view-wof-2 .wof2-parts-footer-right {
+  text-align: right;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.view-wof-2 .wof2-parts-footer-right strong {
+  margin-left: 4px;
+}
+
+.view-wof-2 .wof2-part-cell {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.view-wof-2 .wof2-part-info {
+  min-width: 0;
+  word-break: break-word;
+}
+.view-wof-2 .wof2-part-thumb {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.6);
+  flex: 0 0 auto;
+}
+
+/* Advice row (note to customer per service) */
+.view-wof-2 .wof2-advice-row td {
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.35);
+  white-space: pre-line;
+}
+.view-wof-2 .wof2-advice-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: -0.2em;
+  margin-right: 4px;
+}
+
+/* Teks kecil abu-abu */
+.view-wof-2 .wof2-muted-small {
+  font-size: 11px;
+  color: #888;
+  line-height: 1.35;
+}
+
+/* Discount link di tabel Service & Parts */
+.view-wof-2 .wof2-discount-link {
+  cursor: pointer;
+  color: #e67e22;
+  margin-left: 4px;
+  display: inline-flex;
+  align-items: center;
+}
+.view-wof-2 .wof2-discount-link i {
+  font-size: 12px;
+}
+
+/* Pastikan pin maps bisa diklik */
+.view-wof-2 .wof2-st-pin {
+  cursor: pointer;
+  pointer-events: auto;
 }
 </style>
