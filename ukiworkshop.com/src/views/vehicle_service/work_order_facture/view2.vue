@@ -17,6 +17,8 @@
 					:is="activeView"
 					:models="models"
                     :roles="roles"
+					:payments="models.payments || []"
+					@viewPayment="viewPayment"
 				/>
 
 				<!-- ============ FOOTER BUTTONS (tetap di container, gaya estimation) ============ -->
@@ -62,6 +64,69 @@
 				</template>
 			</b-card>
 		</div>
+		<b-modal id="viewWofPayment" size="md" hide-footer hide-header>
+  <div v-if="selectedPayment">
+    <b-card class="position-relative">
+      <i class="fa fa-close btn-close-modal" @click="$bvModal.hide('viewWofPayment')"></i>
+      <h5 class="mb-4">View Payment</h5>
+      <b-row>
+        <b-col md="12" class="mb-2">
+          <b-form-group label="No">{{ selectedPayment.no }}</b-form-group>
+          <b-form-group label="Date">{{ selectedPayment.date | formatDate }}</b-form-group>
+          <template v-if="selectedPayment.payment_method_detail">
+            <b-form-group label="Payment Method">{{ selectedPayment.payment_method_detail ? selectedPayment.payment_method_detail.name : "-" }}</b-form-group>
+            <template v-if="selectedPayment.payment_method_detail.code === '05' && selectedPayment.customer_deposit_id">
+              <b-form-group label="Deposit No">
+                <span v-if="depositNumbers[selectedPayment.customer_deposit_id]">
+                  {{ depositNumbers[selectedPayment.customer_deposit_id] }}
+                </span>
+                <span v-else>
+                  {{ fetchDepositNumber(selectedPayment.customer_deposit_id) }}
+                </span>
+              </b-form-group>
+            </template>
+            <template v-if="selectedPayment.payment_method_detail.code === '02'">
+              <b-form-group label="Bank Name">{{ selectedPayment.payment_detail.bank_name }}</b-form-group>
+              <b-form-group label="Account Number">{{ selectedPayment.payment_detail.account_number }}</b-form-group>
+              <b-form-group label="Account Name">{{ selectedPayment.payment_detail.account_name }}</b-form-group>
+            </template>
+            <template v-if="selectedPayment.payment_method_detail.code === '03' || selectedPayment.payment_method_detail.code === '04'">
+              <b-form-group label="Card Number">{{ selectedPayment.payment_detail.card_number }}</b-form-group>
+            </template>
+          </template>
+          <b-form-group v-if="selectedPayment.wallet_detail" label="Wallet">
+            {{ selectedPayment.wallet_detail.name || "-" }}
+            <template v-if="selectedPayment.wallet_detail.type === 'cashless'">
+              <br>{{ selectedPayment.wallet_detail.bank_name }} {{ selectedPayment.wallet_detail.account_number }} a/n {{ selectedPayment.wallet_detail.account_name }}
+            </template>
+          </b-form-group>
+          <b-form-group label="Amount">{{ selectedPayment.payment_amount | currency }}</b-form-group>
+          <b-form-group label="Receipt">
+            <p v-if="selectedPayment.receipt_url || selectedPayment.receipt" class="help-text">
+              <a :href="selectedPayment.receipt_url || selectedPayment.receipt" target="_blank">View Receipt</a>
+            </p>
+          </b-form-group>
+          <b-form-group label="Cashier">{{ selectedPayment.kasir_detail.name }}</b-form-group>
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <button type="button" @click="$bvModal.hide('viewWofPayment')" variant="default" class="btn-action text-muted">
+                <i class="fa fa-arrow-left mr-2"></i> Back
+              </button>
+            </div>
+            <div class="d-flex align-items-center">
+              <button type="button" v-if="$store.state.permission.void" @click="voidPayment(selectedPayment)" variant="danger" class="btn-action text-danger mr-2">
+                <i class="fa fa-money mr-2"></i> Void
+              </button>
+              <button type="button" @click="printReceipt(selectedPayment)" class="btn btn-dark-blue pull-right">
+                <i class="fa fa-print"></i>
+              </button>
+            </div>
+          </div>
+        </b-col>
+      </b-row>
+    </b-card>
+  </div>
+</b-modal>
 		<b-modal
     			id="CustomerSatisfactionModal"
     			size="md"
@@ -214,6 +279,8 @@
 				isMobileView: false,     // <= 540 px
 				viewportQueries: null,
 				viewportHandler: null,
+				selectedPayment: null,
+				depositNumbers: {},
 			}
 		},
         computed: {
@@ -681,6 +748,47 @@
 					.then((res) => { _.roles = (res.data && res.data.data) || []; })
 					.catch(() => { _.roles = []; });
 			},
+			viewPayment(row) {
+  this.selectedPayment = row;
+  this.$bvModal.show('viewWofPayment');
+},
+voidPayment(payment) {
+  const _ = this;
+  _.$dialog.confirm(
+    `
+      <div class="delete-dialog-custom text-center">
+        <i class="fa fa-exclamation text-danger fa-5x mt-2 mb-2"></i>
+        <div class="mb-1 mt-3 font-weight-bold">Are you sure<br>you want to void this payment ?</div>
+      </div>
+    `,
+    {
+      okText: '<i class="fa fa-hand-paper-o"></i> Yes, Void',
+      okClass: 'btn btn-danger btn-delete-dialog',
+      cancelText: 'Cancel',
+      html: true
+    })
+    .then(() => {
+      _.$axios.delete(`${api.wo_facture_payment}/${payment.id}`)
+      .then(() => {
+        _.$bvModal.hide('viewWofPayment');
+        _.$refs.response.setResponse('Payment voided successfully', 'success');
+        _.getById();
+      }).catch((error) => _.$refs.response.setResponse(error.response.data.message, 'danger'))
+    });
+},
+printReceipt(payment) {
+  window.open(payment.print_url);
+},
+async fetchDepositNumber(depositId) {
+  if (!depositId) return;
+  if (this.depositNumbers[depositId]) return;
+  try {
+    const res = await this.$axios.get(`/customer-deposit/${depositId}`);
+    this.$set(this.depositNumbers, depositId, res.data.data.no);
+  } catch (e) {
+    this.$set(this.depositNumbers, depositId, '-');
+  }
+},
 		},
 	}
 </script>

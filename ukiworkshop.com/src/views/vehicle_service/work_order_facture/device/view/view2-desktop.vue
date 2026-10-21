@@ -408,7 +408,55 @@
 
       <!-- ==================== KOLOM KANAN : 45% ==================== -->
       <div class="wof2-col-right">
-        <!-- MENYUSUL -->
+        <!-- ============ AREA PAYMENT INFORMATION ============ -->
+        <div class="area-box wof2-area wof2-area-payment">
+          <!-- HEADER : Judul + Chevron toggle -->
+          <div class="wof2-payment-header">
+            <span class="wof2-payment-title">Payment</span>
+            <button
+              type="button"
+              class="wof2-payment-chevrpn"
+              :class="{ 'is-open': paymentExpanded }"
+              aria-label="Toggle Payment"
+              @click.stop="togglePayment"
+            >
+              <i class="fa" :class="paymentExpanded ? 'fa-chevron-down' : 'fa-chevron-left'"></i>
+            </button>
+          </div>
+
+          <!-- ISI CARD PAYMENT (muncul saat chevron terbuka) -->
+          <div v-if="paymentExpanded" class="wof2-payment-content">
+            <div v-if="(payments || []).length > 0" class="wof2-payment-list">
+              <div v-for="(row, k) in payments" :key="k" class="wof2-payment-card">
+                <!-- BARIS ATAS : Tanggal | No | Icon+Amount+Metode | Foto+Nama | Eye -->
+                <div class="wof2-payment-row">
+                    <div class="wof2-pay-date">{{ row.date | formatDate }}</div>
+                    <div class="wof2-pay-no">{{ row.no }}</div>
+                    <div class="wof2-pay-center">
+                      <img class="wof2-pay-icon" :src="paymentIcon(row.payment_method_detail)" :alt="paymentMethodName(row.payment_method_detail)" />
+                      <div class="wof2-pay-details">
+                        <div class="wof2-pay-amt">{{ row.payment_amount | currency }}</div>
+                        <div class="wof2-pay-method">{{ paymentMethodName(row.payment_method_detail) }}</div>
+                      </div>
+                    </div>
+                    <div class="wof2-pay-kasir">
+                      <img class="wof2-kasir-sm" :src="kasirPhotoFor(row.kasir_detail)" :alt="row.kasir_detail ? row.kasir_detail.name : ''" @error="kasirPhotoError = true" />
+                      <span class="wof2-kasir-name-sm">{{ row.kasir_detail ? row.kasir_detail.name : '-' }}</span>
+                    </div>
+                    <button type="button" class="wof2-view-payment" title="View Payment" @click="viewPayment(row)">
+                      <i class="fa fa-eye"></i>
+                    </button>
+                  </div>
+              </div>
+            </div>
+            <div v-else class="wof2-payment-empty">
+              No Data Available
+            </div>
+          </div>
+        </div>
+        <!-- /AREA PAYMENT -->
+
+        <!-- AREA BERIKUTNYA (baris 2-6) : MENYUSUL -->
       </div>
       <!-- /kanan 45% -->
 
@@ -428,12 +476,13 @@ export default {
   },
   props: {
     models: { type: Object, default: () => ({}) },
-    // daftar role (di-fetch di container view2.vue) utk resolve role_id -> name
     roles: { type: Array, default: () => [] },
+    payments: { type: Array, default: () => [] },
   },
   data() {
     return {
       kasirPhotoError: false,   // photo error -> fallback male/female.jpeg
+      paymentExpanded: false,
     };
   },
   computed: {
@@ -555,6 +604,39 @@ export default {
       if (this.$parent && typeof this.$parent.showDiscountDetail === 'function') {
         this.$parent.showDiscountDetail(id);
       }
+    },
+    viewPayment(row) {
+      // Emit ke container (view2.vue) agar bisa ditangani di sisi parent
+      this.$emit('viewPayment', row);
+    },
+    kasirPhotoFor(kasir) {
+      if (!kasir) {
+        return '/img/avatars/male.jpeg';
+      }
+      const g = String(kasir.gender || '');
+      if (g === 'L' || g === 'Male') return kasir.photo || '/img/avatars/male.jpeg';
+      return kasir.photo || '/img/avatars/female.jpeg';
+    },
+    togglePayment() {
+        this.paymentExpanded = !this.paymentExpanded;
+        console.log('Payment expanded:', this.paymentExpanded); // <-- hapus baris ini setelah berhasil
+    },
+    paymentIcon(pm) {
+      const map = {
+        '01': '/img/icon/money.png',
+        '02': '/img/icon/transfer.png',
+        '03': '/img/icon/edc.png',
+        '04': '/img/icon/credit.png',
+        '05': '/img/icon/deposit.png',
+        '06': '/img/icon/point.png',
+      };
+      if (!pm || !pm.code) return '/img/icon/money.png';
+      const c = String(pm.code).padStart(2, '0');
+      return map[c] || '/img/icon/money.png';
+    },
+    paymentMethodName(pm) {
+      if (!pm) return '-';
+      return pm.name || '-';
     },
   },
 };
@@ -1380,5 +1462,248 @@ export default {
 .view-wof-2 .wof2-st-pin {
   cursor: pointer;
   pointer-events: auto;
+}
+
+/* =============================================================
+   AREA PAYMENT INFORMATION (kolom kanan, baris pertama)
+   ============================================================= */
+.wof2-area-payment {
+  /* height auto, padding dari .wof2-area global */
+}
+
+/* Header : judul + chevron */
+.wof2-payment-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
+  box-sizing: border-box;
+}
+
+.wof2-payment-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  white-space: nowrap;
+}
+
+/* Tombol chevron */
+.wof2-payment-chevrpn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  color: #666666;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, color 0.2s;
+}
+.wof2-payment-chevrpn:hover {
+  background: rgba(192, 192, 192, 0.55);
+  transform: translateY(-2px);
+}
+.wof2-payment-chevrpn.is-open {
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+}
+
+/* Icon putar saat terbuka */
+.wof2-payment-chevrpn .fa {
+  transition: transform 0.3s ease;
+  display: inline-block;
+}
+
+/* Konten tabel */
+.wof2-payment-content {
+  min-width: 0;
+}
+
+/* Tombol view */
+.wof2-view-payment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0 auto;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  color: #666666;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.wof2-view-payment:hover {
+  background: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  color: #ffffff;
+}
+
+/* =============================================================
+   AREA PAYMENT : CARD LAYOUT (bukan tabel)
+   ============================================================= */
+.wof2-payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wof2-payment-card {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  box-sizing: border-box;
+  transition: box-shadow 0.2s;
+}
+.wof2-payment-card:hover {
+  box-shadow: 0 4px 12px 0 rgba(31, 38, 135, 0.15);
+}
+
+/* Baris atas : Date | No | Icon+Amount | Foto+Nama | Eye */
+.wof2-payment-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.wof2-pay-date {
+  flex: 0 0 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wof2-pay-no {
+  flex: 0 0 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+.wof2-pay-center {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wof2-pay-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.wof2-pay-center .wof2-pay-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+}
+
+.wof2-pay-center .wof2-pay-amt {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wof2-pay-center .wof2-pay-method {
+  font-size: 11px;
+  font-weight: 600;
+  color: #666;
+  white-space: nowrap;
+}
+
+/* Foto kasir + nama (kiri dari eye) */
+.wof2-pay-kasir {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wof2-kasir-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 1px 4px 0 rgba(31, 38, 135, 0.10);
+}
+
+.wof2-kasir-name-sm {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  min-width: 0;
+}
+
+/* Tombol mata (paling kanan, tidak melar) */
+.wof2-view-payment {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  color: #666666;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.wof2-view-payment:hover {
+  background: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  color: #ffffff;
+}
+
+/* Empty state */
+.wof2-payment-empty {
+  text-align: center;
+  font-size: 13px;
+  color: #888;
+  padding: 12px 0;
 }
 </style>
