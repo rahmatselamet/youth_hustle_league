@@ -117,9 +117,7 @@
 
           <div class="wo-info wof2-wo-info">
             <!-- ATAS : area kosong -> judul (mengisi sisa ruang di atas info-5) -->
-            <div class="wof2-cust-title">
-              <h6 class="area-title">Customer Information</h6>
-            </div>
+            
 
             <div class="info-5 wof2-info5">
               <div
@@ -153,6 +151,24 @@
                 </div>
               </div>
             </div>
+
+            <div class="wof2-note-block">
+  <div class="wof2-note-row">
+    <label class="wof2-note-label" title="Note">
+      <img src="/img/icon/sticky_notes.png" alt="Note" class="wof2-note-icon" />
+    </label>
+    <p class="wof2-note-value">{{ models.note || "-" }}</p>
+  </div>
+  <div class="wof2-note-row">
+    <label class="wof2-note-label" title="Insurance Item">
+      <img src="/img/icon/box.png" alt="Insurance Item" class="wof2-note-icon" />
+    </label>
+    <div v-if="$store.state.permission.payment && models.status !== 'paid'" class="wof2-note-value wof2-note-value-input">
+      <input type="text" v-model="models.insurance_item" @blur="updateNote" class="form-control wof2-note-input"/>
+    </div>
+    <p v-else class="wof2-note-value">{{ models.insurance_item || "-" }}</p>
+  </div>
+</div>
           </div>
         </div>
 
@@ -471,7 +487,7 @@
 
         <!-- ===== AREA RINGKASAN TAGIHAN ===== -->
         <div class="area-box wof2-area wof2-area-summary">
-          <h6 class="area-title">SUB TOTAL</h6>
+          <h6 class="area-title">Subtotal</h6>
           <div class="wof2-summary-row">
             <span class="wof2-summary-label">Total Service</span>
             <span class="wof2-summary-value text-right">{{ totalService | currency }}</span>
@@ -481,27 +497,27 @@
             <span class="wof2-summary-value text-right">{{ totalParts | currency }}</span>
           </div>
           <div class="wof2-summary-row wof2-summary-subtotal">
-            <span class="wof2-summary-label">Sub Total</span>
+            <span class="wof2-summary-label">Subtotal</span>
             <span class="wof2-summary-value text-right">{{ models.subtotal | currency }}</span>
           </div>
         </div>
 
         <!-- ===== AREA DISKON ===== -->
-        <div class="area-box wof2-area wof2-area-discount">
+        <div class="area-box wof2-area wof2-area-discount" v-if="hasAnyDiscount">
           <h6 class="area-title">Discount</h6>
 
           <!-- Special Discount -->
-          <div class="wof2-disc-row">
+          <div class="wof2-disc-row" v-if="models.status === 'waiting_payment' || (models.special_discount && Number(models.special_discount) !== 0)">
             <span class="wof2-disc-label">Special Discount:</span>
             <div v-if="$store.state.permission.payment && models.status === 'waiting_payment'" class="wof2-disc-input-wrap">
               <money
                 v-model="models.special_discount"
                 @blur.native="updateSpecialDiscount"
-                class="form-control text-right mb-2 wof2-disc-input"
+                class="form-control text-right wof2-disc-input"
                 :readonly="!specialDiscountUnlocked"
                 :disabled="!specialDiscountUnlocked"
               />
-              <div class="ml-2 d-flex align-items-center" style="min-width:180px;">
+              <div class="ml-2 d-flex align-items-center">
                 <b-button
                   v-if="!specialDiscountUnlocked && !loadingSpecialDiscount && $store.state.permission.payment && models.status === 'waiting_payment'"
                   size="sm"
@@ -511,30 +527,36 @@
                 >
                   <i class="fa fa-paper-plane"></i>
                 </b-button>
-                <span v-if="loadingSpecialDiscount" class="d-flex align-items-center">
-                  <i class="fa fa-spinner fa-spin mr-2"></i>
-                  <span style="font-size:13px;">{{ specialDiscountLoadingMessage }}</span>
-                </span>
               </div>
             </div>
             <p v-else class="wof2-disc-value text-right">{{ models.special_discount | currency }}</p>
           </div>
+          <span v-if="loadingSpecialDiscount" class="d-flex align-items-center wof2-disc-loading-row">
+            <i class="fa fa-spinner fa-spin mr-2"></i>
+            <span style="font-size:13px;">{{ specialDiscountLoadingMessage }}</span>
+          </span>
 
           <!-- Voucher Discount -->
           <div class="wof2-disc-row" v-if="models.voucher_discount && models.voucher_discount != 0">
-            <span class="wof2-disc-label">Voucher Discount:</span>
+            <span class="wof2-disc-label">Voucher Discount</span>
             <span class="wof2-disc-value text-right">{{ models.voucher_discount | currency }}</span>
           </div>
 
           <!-- Coupon Discount -->
           <div class="wof2-disc-row" v-if="models.coupon_discount && models.coupon_discount != 0">
-            <span class="wof2-disc-label">Coupon Discount:</span>
+            <span class="wof2-disc-label">Coupon Discount</span>
             <span class="wof2-disc-value text-right">{{ models.coupon_discount | currency }}</span>
           </div>
 
+          <!-- Service Discount (tampil nilai saat bukan waiting_payment) -->
+          <div class="wof2-disc-row" v-if="models.status !== 'waiting_payment' && models.service_discount && Number(models.service_discount) !== 0">
+            <span class="wof2-disc-label">Service Discount</span>
+            <span class="wof2-disc-value text-right">{{ models.service_discount | currency }}</span>
+          </div>
+
           <!-- Service Discount Row -->
-          <div class="wof2-disc-row wof2-disc-mt-2">
-            <span style="font-size:13px; min-width:180px; display: inline-block;">
+          <div class="wof2-disc-row wof2-disc-mt-2" v-if="models.status === 'waiting_payment'">
+            <span style="color: var(--uki-text-secondary, #333);">
               {{ (models.branch && models.branch.service_note) ? models.branch.service_note : '-' }}
             </span>
             <p class="text-right">
@@ -547,8 +569,8 @@
             </p>
           </div>
 
-          <div v-if="showServiceDiscountRow" class="wof2-disc-row wof2-disc-align">
-            <label class="wof2-disc-label">Service Discount:</label>
+          <div v-if="showServiceDiscountRow && models.status === 'waiting_payment'" class="wof2-disc-row wof2-disc-align">
+            <label class="wof2-disc-label">Service Discount</label>
             <div class="wof2-disc-input-wrap">
               <b-form-checkbox
                 v-model="serviceDiscountSwitch"
@@ -570,12 +592,12 @@
         </div>
 
         <!-- ===== AREA PAJAK ===== -->
-        <div class="area-box wof2-area wof2-area-tax">
+        <div class="area-box wof2-area wof2-area-tax" v-if="hasAnyTax">
           <h6 class="area-title">Tax</h6>
 
           <!-- PPh 21 -->
-          <div class="wof2-disc-row" v-if="[2,3,4,8,9].includes(Number(models.customer_type_id || (models.customer && models.customer.customer_type_id)))">
-            <label class="wof2-disc-label">PPh 21:</label>
+          <div class="wof2-disc-row" v-if="[2,3,4,8,9].includes(Number(models.customer_type_id || (models.customer && models.customer.customer_type_id))) && (models.status === 'waiting_payment' || (models.pph21 && models.pph21 != 0))">
+            <label class="wof2-disc-label">PPh 21</label>
             <div class="wof2-disc-input-wrap">
               <b-form-checkbox
                 v-model="pph21Switch"
@@ -592,27 +614,27 @@
                 class="form-control text-right mb-2 wof2-disc-input"
               />
             </div>
-            <small v-if="models.pph21 && models.pph21 != 0" class="text-danger ml-2 wof2-disc-note">always check the results</small>
           </div>
+          <small v-if="models.pph21 && models.pph21 != 0" class="text-danger wof2-disc-note">always check the results</small>
 
           <!-- Tax -->
           <div class="wof2-disc-row" v-if="models.tax && models.tax != 0">
-            <span class="wof2-disc-label">Tax:</span>
+            <span class="wof2-disc-label">Tax</span>
             <span class="wof2-disc-value text-right">{{ models.tax | currency }}</span>
           </div>
 
           <!-- Materai -->
           <div class="wof2-disc-row" v-if="models.materai && models.materai != 0">
-            <span class="wof2-disc-label">Materai:</span>
+            <span class="wof2-disc-label">Materai</span>
             <span class="wof2-disc-value text-right">{{ models.materai | currency }}</span>
           </div>
         </div>
 
         <!-- ===== AREA GRAND TOTAL ===== -->
-        <div class="area-box wof2-area wof2-area-grand-total">
+        <div class="area-box wof2-area wof2-area-grand-total" style="background: var(--uki-brand);">
           <!-- <h6 class="area-title">Grand Total</h6> -->
           <div class="wof2-grand-total-row">
-            <span class="wof2-grand-total-label">Grand Total:</span>
+            <span class="wof2-grand-total-label">Grand Total</span>
             <span class="wof2-grand-total-value text-right">{{ models.grand_total | currency }}</span>
           </div>
         </div>
@@ -621,11 +643,11 @@
         <div class="area-box wof2-area wof2-area-payment-summary">
           <h6 class="area-title">Summary</h6>
           <div class="wof2-pay-summary-row">
-            <span class="wof2-pay-summary-label">Total Payment:</span>
+            <span class="wof2-pay-summary-label">Total Payment</span>
             <span class="wof2-pay-summary-value text-right">{{ models.total_payment | currency }}</span>
           </div>
           <div class="wof2-pay-summary-row">
-            <span class="wof2-pay-summary-label">Payment Remaining:</span>
+            <span class="wof2-pay-summary-label">Payment Remaining</span>
             <span class="wof2-pay-summary-value text-right">{{ models.payment_remaining | currency }}</span>
           </div>
         </div>
@@ -672,6 +694,19 @@ export default {
       serviceDiscountNote: '',
       showServiceDiscountRow: false,
     };
+  },
+  watch: {
+    'models.pph21_active': {
+      handler(val) {
+        this.pph21Switch = !!val;
+        if (val) {
+          this.pph21Value = this.models.pph21;
+        } else {
+          this.pph21Value = 0;
+        }
+      },
+      immediate: true
+    },
   },
   created() {
     this.showServiceDiscountRow = !!this.models.service_discount_active;
@@ -791,6 +826,27 @@ export default {
         0
       );
     },
+    hasAnyDiscount() {
+      const m = this.models || {};
+      if (m.status === 'waiting_payment') return true; // toggle tetap bisa diakses
+      let any = false;
+      if (m.voucher_discount && Number(m.voucher_discount) !== 0) any = true;
+      if (m.coupon_discount && Number(m.coupon_discount) !== 0) any = true;
+      if (m.service_discount && Number(m.service_discount) !== 0) any = true;
+      if (m.special_discount && Number(m.special_discount) !== 0) any = true;
+      return any;
+    },
+    hasAnyTax() {
+      const m = this.models || {};
+      const custType = Number(m.customer_type_id || (m.customer && m.customer.customer_type_id));
+      const pphEligible = [2, 3, 4, 8, 9].includes(custType);
+      if (m.status === 'waiting_payment' && pphEligible) return true; // toggle PPh 21 bisa diakses
+      let any = false;
+      if (pphEligible && m.pph21 && Number(m.pph21) !== 0) any = true;
+      if (m.tax && Number(m.tax) !== 0) any = true;
+      if (m.materai && Number(m.materai) !== 0) any = true;
+      return any;
+    },
   },
   methods: {
     openVehicleHistoryModal() {
@@ -878,13 +934,13 @@ export default {
     async startSpecialDiscountLoading() {
       const _ = this;
       _.loadingSpecialDiscount = true;
-      _.specialDiscountLoadingMessage = "ask to management programs.";
+      _.specialDiscountLoadingMessage = "ask to management programs. . .";
       setTimeout(() => {
-        _.specialDiscountLoadingMessage = "system trying to calculate this facture.";
+        _.specialDiscountLoadingMessage = "system trying to calculate this facture. . .";
         setTimeout(() => {
-          _.specialDiscountLoadingMessage = "looking into the possibility of giving a discount.";
+          _.specialDiscountLoadingMessage = "looking into the possibility of giving a discount. . .";
           setTimeout(() => {
-            _.specialDiscountLoadingMessage = "waiting for calculate discount.";
+            _.specialDiscountLoadingMessage = "waiting for calculate discount. . .";
             setTimeout(async () => {
               await _.unlockAndCalculateSpecialDiscount();
               _.loadingSpecialDiscount = false;
@@ -915,25 +971,32 @@ export default {
     },
 
     async updatePph21() {
-      const _ = this;
-      await _.$axios.post(`${api.wo_facture}/update-pph21/${_.$route.params.id}`, {
-        pph21: _.pph21Value,
-        pph21_active: _.pph21Switch,
-      });
-      if (_.getById) _.getById();
-    },
+  const _ = this;
+  await _.$axios.post(`${api.wo_facture}/update-pph21/${_.$route.params.id}`, {
+    pph21: _.pph21Value,
+    pph21_active: _.pph21Switch,
+  });
+  // Refresh models dari backend agar models.pph21 ter-update
+  // dan note "always check the results" muncul (paritas dengan view.vue)
+  if (this.$parent && typeof this.$parent.getById === 'function') {
+    await this.$parent.getById();
+  }
+},
 
     onTogglePph21(val) {
-      this.pph21Switch = val;
-      if (val) {
-        const subtotalService = (this.models.services || []).reduce((sum, svc) => sum + Number(svc.subtotal || 0), 0);
-        const coupon = Number(this.models.coupon_discount || 0);
-        this.pph21Value = Math.round(0.025 * (subtotalService - coupon));
-      } else {
-        this.pph21Value = 0;
-      }
-      this.updatePph21();
-    },
+  this.pph21Switch = val;
+  if (val) {
+    const subtotalService = (this.models.services || []).reduce((sum, svc) => sum + Number(svc.subtotal || 0), 0);
+    const coupon = Number(this.models.coupon_discount || 0);
+    this.pph21Value = Math.round(0.025 * (subtotalService - coupon));
+    // tampilkan note segera (refresh backend tetap dilakukan di updatePph21)
+    this.models.pph21 = this.pph21Value;
+  } else {
+    this.pph21Value = 0;
+    this.models.pph21 = 0;
+  }
+  this.updatePph21();
+},
 
     onManualPph21Input(val) {
       this.pph21Value = val;
@@ -1001,6 +1064,20 @@ export default {
         return Math.round(percentage / 100 * afterCoupon);
       }
     },
+    updateNote() {
+  const _ = this;
+  _.$axios.post(`${api.wo_facture}/update_note/${_.$route.params.id}`, {
+    insurance_item: _.models.insurance_item,
+  }).then(() => {
+    if (this.$parent && typeof this.$parent.getById === 'function') {
+      this.$parent.getById();
+    }
+  }).catch((e) => {
+    if (this.$refs && this.$refs.response) {
+      this.$refs.response.setResponse('Failed to update note', 'danger');
+    }
+  });
+},
   },
 };
 </script>
@@ -1016,8 +1093,8 @@ export default {
   box-sizing: border-box;
 
   /* ---------- KNOB : lebar 2 kolom ---------- */
-  --wof2-left-w: 55%;
-  --wof2-right-w: 45%;
+  --wof2-left-w: 60%;
+  --wof2-right-w: 40%;
   --wof2-col-gap: 12px;        /* jarak antar kolom */
   --wof2-area-gap: 10px;       /* jarak antar area (di kolom) */
   --wof2-area-pad: 12px 14px;  /* padding dalam area-box */
@@ -1034,7 +1111,7 @@ export default {
 
   /* ---------- KNOB : foto kasir ---------- */
   --wof2-kasir-avatar: 56px;   /* diameter foto kasir */
-  --wof2-info5-pct: 85;        /* porsi tinggi info-5 thd kolom wo-info (SATUAN: angka 0-100, tanpa %). Area judul otomatis = 100 - nilai ini */
+  --wof2-info5-pct: 73;        /* porsi tinggi info-5 thd kolom wo-info (SATUAN: angka 0-100, tanpa %). Area judul otomatis = 100 - nilai ini */
   --wof2-info5-min: 220px;     /* pengaman: info-5 tidak boleh lebih pendek dari ini */
 
   /* ---------- KNOB : Issue Information (baris baru di bawah vehicle) ---------- */
@@ -1050,6 +1127,8 @@ export default {
   /* ---------- KNOB : Service & Parts ---------- */
   --wof2-service-maxh: 400px;      /* batas tinggi tabel service sebelum scroll */
   --wof2-parts-maxh: 400px;        /* batas tinggi tabel parts sebelum scroll */
+
+  --wof2-note-font-size: 12px;   /* KNOB: ukuran font Note & Insurance Item */
 }
 
 /* ----- KERANGKA 2 KOLOM ----- */
@@ -1341,12 +1420,62 @@ export default {
   min-width: 0;
   height: auto;
   padding: var(--wof2-area-pad, 12px 14px);
-  display: flex;                     /* Tambah: jadikan flex container */
-  justify-content: center;           /* Ubah: tengah horizontal */
-  align-items: center;               /* Tambah: tengah vertikal */
+  display: flex;
+  justify-content: flex-start;   /* rata kiri */
+  align-items: flex-start;       /* rata atas */
   overflow: hidden;
-  text-align: center;
+  text-align: left;
 }
+
+.view-wof-2 .wof2-note-block {
+  width: 100%;
+  font-size: var(--wof2-note-font-size, 14px);
+}
+
+.view-wof-2 .wof2-note-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.view-wof-2 .wof2-note-label {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+}
+
+.view-wof-2 .wof2-note-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.view-wof-2 .wof2-note-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.view-wof-2 .wof2-note-value-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.view-wof-2 .wof2-note-input {
+  width: 100%;
+  text-align: left;
+  height: 32px;
+}
+
 .view-wof-2 .wof2-cust-title .area-title {
   margin: 0;
   font-size: 32px;
@@ -1841,14 +1970,14 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  /* margin-bottom: 8px;
   padding-bottom: 8px;
-  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
+  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2)); */
   box-sizing: border-box;
 }
 
 .wof2-payment-title {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--uki-brand, rgba(185, 77, 31, 0.8));
   white-space: nowrap;
@@ -1889,6 +2018,9 @@ export default {
 /* Konten tabel */
 .wof2-payment-content {
   min-width: 0;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
 }
 
 /* Tombol view */
@@ -1922,6 +2054,7 @@ export default {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  margin-top: 2px;
 }
 
 .wof2-payment-card {
@@ -2088,7 +2221,7 @@ export default {
 .wof2-area-grand-total .area-title,
 .wof2-area-payment-summary .area-title {
   margin: 0 0 8px 0;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--uki-brand, rgba(185, 77, 31, 0.8));
   text-transform: uppercase;
@@ -2100,12 +2233,12 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 13px;
+  font-size: 16px;
   padding: 4px 0;
 }
 .wof2-summary-label {
   font-weight: 600;
-  color: #333;
+  color: var(--uki-text-header, #333);
 }
 .wof2-summary-value {
   font-weight: 700;
@@ -2115,14 +2248,14 @@ export default {
   border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
   padding-top: 6px;
   margin-top: 4px;
-  font-size: 14px;
+  font-size: 18px;
 }
 .wof2-summary-subtotal .wof2-summary-label {
   font-weight: 700;
 }
 .wof2-summary-subtotal .wof2-summary-value {
   font-weight: 700;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 /* Baris diskon */
@@ -2130,12 +2263,12 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 13px;
-  padding: 3px 0;
+  font-size: 16px;
+  padding: 6px 0;
 }
 .wof2-disc-label {
   font-weight: 600;
-  color: #333;
+  color: var(--uki-text-header, #333);
 }
 .wof2-disc-value {
   font-weight: 700;
@@ -2157,10 +2290,23 @@ export default {
 .wof2-disc-input {
   width: 120px;
   text-align: right;
+  height: 32px;
+}
+.wof2-disc-loading-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 4px;
+  margin-left: 0;
+  font-size: 13px;
+  color: #666;
 }
 .wof2-disc-note {
   display: block;
+  text-align: right;
   margin-top: 2px;
+  margin-bottom: 4px;
+  font-size: 13px;
 }
 
 /* Grand Total */
@@ -2168,18 +2314,22 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   padding: 6px 0;
+  color:#ffffff;
   /* border-top: 1px solid var(--uki-brand, rgba(185, 77, 31, 0.8)); */
   /* margin-top: 4px; */
 }
 .wof2-grand-total-label {
-  color: #333;
+  /* color: #333; */
 }
 .wof2-grand-total-value {
-  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  /* color: var(--uki-brand, rgba(185, 77, 31, 0.8)); */
+  color:#ffffff;
   white-space: nowrap;
+  font-size: 20px;
+  font-weight: 700;
 }
 
 /* Ringkasan Pembayaran */
@@ -2187,12 +2337,12 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 13px;
+  font-size: 16px;
   padding: 3px 0;
 }
 .wof2-pay-summary-label {
   font-weight: 600;
-  color: #333;
+  color: var(--uki-text-header, #333);
 }
 .wof2-pay-summary-value {
   font-weight: 700;
