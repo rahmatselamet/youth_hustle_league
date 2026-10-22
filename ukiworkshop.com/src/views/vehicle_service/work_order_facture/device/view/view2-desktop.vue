@@ -471,7 +471,7 @@
 
         <!-- ===== AREA RINGKASAN TAGIHAN ===== -->
         <div class="area-box wof2-area wof2-area-summary">
-          <h6 class="area-title">Ringkasan Tagihan</h6>
+          <h6 class="area-title">SUB TOTAL</h6>
           <div class="wof2-summary-row">
             <span class="wof2-summary-label">Total Service</span>
             <span class="wof2-summary-value text-right">{{ totalService | currency }}</span>
@@ -488,14 +488,13 @@
 
         <!-- ===== AREA DISKON ===== -->
         <div class="area-box wof2-area wof2-area-discount">
-          <h6 class="area-title">Diskon</h6>
+          <h6 class="area-title">Discount</h6>
 
           <!-- Special Discount -->
           <div class="wof2-disc-row">
             <span class="wof2-disc-label">Special Discount:</span>
             <div v-if="$store.state.permission.payment && models.status === 'waiting_payment'" class="wof2-disc-input-wrap">
-              <input
-                type="text"
+              <money
                 v-model="models.special_discount"
                 @blur.native="updateSpecialDiscount"
                 class="form-control text-right mb-2 wof2-disc-input"
@@ -572,7 +571,7 @@
 
         <!-- ===== AREA PAJAK ===== -->
         <div class="area-box wof2-area wof2-area-tax">
-          <h6 class="area-title">Pajak</h6>
+          <h6 class="area-title">Tax</h6>
 
           <!-- PPh 21 -->
           <div class="wof2-disc-row" v-if="[2,3,4,8,9].includes(Number(models.customer_type_id || (models.customer && models.customer.customer_type_id)))">
@@ -611,7 +610,7 @@
 
         <!-- ===== AREA GRAND TOTAL ===== -->
         <div class="area-box wof2-area wof2-area-grand-total">
-          <h6 class="area-title">Grand Total</h6>
+          <!-- <h6 class="area-title">Grand Total</h6> -->
           <div class="wof2-grand-total-row">
             <span class="wof2-grand-total-label">Grand Total:</span>
             <span class="wof2-grand-total-value text-right">{{ models.grand_total | currency }}</span>
@@ -620,7 +619,7 @@
 
         <!-- ===== AREA RINGKASAN PEMBAYARAN ===== -->
         <div class="area-box wof2-area wof2-area-payment-summary">
-          <h6 class="area-title">Ringkasan Pembayaran</h6>
+          <h6 class="area-title">Summary</h6>
           <div class="wof2-pay-summary-row">
             <span class="wof2-pay-summary-label">Total Payment:</span>
             <span class="wof2-pay-summary-value text-right">{{ models.total_payment | currency }}</span>
@@ -1020,7 +1019,7 @@ export default {
   --wof2-left-w: 55%;
   --wof2-right-w: 45%;
   --wof2-col-gap: 12px;        /* jarak antar kolom */
-  --wof2-area-gap: 12px;       /* jarak antar area (di kolom) */
+  --wof2-area-gap: 10px;       /* jarak antar area (di kolom) */
   --wof2-area-pad: 12px 14px;  /* padding dalam area-box */
   /* ---------- KNOB : 2 area berdampingan di kolom kiri ---------- */
   --wof2-subcol-l-grow: 1;     /* bobot lebar area kiri  */
@@ -1067,14 +1066,14 @@ export default {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--wof2-area-gap, 12px);
+  /* gap: var(--wof2-area-gap, 12px); */
 }
 .wof2-col-right {
   width: var(--wof2-right-w, 40%);
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--wof2-area-gap, 12px);
+  /* gap: var(--wof2-area-gap, 12px); */
 }
 
 /* ----- AREA BOX (menimpa height:100% global -> ikut isi) ----- */
@@ -2172,8 +2171,8 @@ export default {
   font-size: 15px;
   font-weight: 700;
   padding: 6px 0;
-  border-top: 1px solid var(--uki-brand, rgba(185, 77, 31, 0.8));
-  margin-top: 4px;
+  /* border-top: 1px solid var(--uki-brand, rgba(185, 77, 31, 0.8)); */
+  /* margin-top: 4px; */
 }
 .wof2-grand-total-label {
   color: #333;
