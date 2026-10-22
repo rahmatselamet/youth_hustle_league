@@ -1504,6 +1504,7 @@ export default {
   --veh-img-h: 140px;
   --veh-img-out: 0.54;
   --veh-card-h: 300px;
+  --veh-plate-min-w: 40%;
 }
 
 /* =============================================================
