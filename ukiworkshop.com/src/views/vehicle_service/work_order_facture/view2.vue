@@ -14,13 +14,14 @@
 				       HP      <= 540px   ->  view2-mobile
 				============================================================ -->
 				<component
-					:is="activeView"
-					:models="models"
-                    :roles="roles"
-					:payments="models.payments || []"
-					@viewPayment="viewPayment"
-					:show-deposit-info="showDepositInfo"
-					:deposit-cust-name="depositCustName"
+    				:is="activeView"
+    				:models="models"
+    				:roles="roles"
+    				:payments="models.payments || []"
+    				@viewPayment="viewPayment"
+    				@getById="getById"
+    				:show-deposit-info="showDepositInfo"
+    				:deposit-cust-name="depositCustName"
 				/>
 
 				<!-- ============ FOOTER BUTTONS (tetap di container, gaya estimation) ============ -->

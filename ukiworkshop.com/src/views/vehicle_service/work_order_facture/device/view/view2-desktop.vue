@@ -424,19 +424,129 @@
 
           </div>
           <div v-else key="payment" class="wof2-payment-area">
-      <div class="area-box wof2-area">
-        <div class="wof2-payment-area-header">
-          <span class="wof2-payment-title">Payment</span>
-          <!-- <button type="button" class="wof2-payment-chevrpn" aria-label="Close Payment" @click="closePaymentArea">
-            <i class="fa fa-times"></i>
-          </button> -->
-        </div>
-        <div class="wof2-payment-area-body">
-          <!-- isi komponen payment menyusul -->
-          <p class="text-muted">Payment area (coming soon)</p>
+            <div class="area-box wof2-area">
+              <div class="wof2-payment-area-header">
+                <span class="wof2-payment-title">Payment</span>
+                <!-- <button type="button" class="wof2-payment-chevrpn" aria-label="Close Payment" @click="closePaymentArea">
+                  <i class="fa fa-times"></i>
+                </button> -->
+              </div>
+              <div class="wof2-payment-area-body">
+  <ResponseAlert ref="response" />
+
+  <form class="form-horizontal" @submit.prevent="addPayment">
+    <b-form-group label="Date">
+      <input type="date" class="form-control" v-model="paymentForm.date" required />
+    </b-form-group>
+
+    <b-form-group label="">
+      <div class="wof2-pm-grid">
+        <div
+          v-for="(v, i) in masters.payment_methods"
+          :key="i"
+          class="wof2-pm-card"
+          :class="{ 'is-active': paymentForm.payment_method && paymentForm.payment_method.id === v.id }"
+          @click="selectPaymentMethod(v)"
+        >
+          <img class="wof2-pm-icon" :src="paymentIcon(v)" :alt="v.name" />
+          <span class="wof2-pm-name">{{ v.name }}</span>
         </div>
       </div>
+      <input type="hidden" v-model="paymentForm.payment_method_id" />
+    </b-form-group>
+
+    <template v-if="paymentForm.payment_method && paymentForm.payment_method.code === '02'">
+      <div class="wof2-pay-fields">
+        <div class="wof2-pay-field-row wof2-pay-field-row-2">
+          <div class="wof2-pay-field">
+            <label class="wof2-pay-label">Bank Name</label>
+            <input type="text" v-model="paymentForm.payment_detail.bank_name" class="form-control" required />
+          </div>
+          <div class="wof2-pay-field">
+            <label class="wof2-pay-label">Account Name</label>
+            <input type="text" v-model="paymentForm.payment_detail.account_name" class="form-control" required />
+          </div>
+        </div>
+        <div class="wof2-pay-field wof2-pay-field-acct">
+          <label class="wof2-pay-label">Account Number</label>
+          <div class="wof2-pay-acct-line">
+            <input type="text" v-model="paymentForm.payment_detail.account_number" class="form-control" required />
+            <div class="wof2-pay-upload">
+              <label class="wof2-pay-upload-btn" title="Upload Receipt">
+                <input type="file" accept="image/png, image/jpeg, image/jpg" class="wof2-pay-upload-input" @change="uploadFile($event)" />
+                <img :src="paymentForm.receipt_url ? '/img/file.png' : '/img/icon/clip.png'" alt="Upload" class="wof2-pay-upload-icon" />
+              </label>
+            </div>
+          </div>
+          <a v-if="paymentForm.receipt_url" :href="paymentForm.receipt_url" target="_blank" class="wof2-pay-upload-view">View</a>
+        </div>
+      </div>
+    </template>
+
+    <template v-if="paymentForm.payment_method && (paymentForm.payment_method.code === '03' || paymentForm.payment_method.code === '04')">
+      <div class="wof2-pay-field wof2-pay-field-acct">
+          <label class="wof2-pay-label">Card Number</label>
+          <div class="wof2-pay-acct-line">
+            <input type="text" v-model="paymentForm.payment_detail.card_number" class="form-control" required />
+            <div class="wof2-pay-upload">
+              <label class="wof2-pay-upload-btn" title="Upload Receipt">
+                <input type="file" accept="image/png, image/jpeg, image/jpg" class="wof2-pay-upload-input" @change="uploadFile($event)" />
+                <img :src="paymentForm.receipt_url ? '/img/file.png' : '/img/icon/clip.png'" alt="Upload" class="wof2-pay-upload-icon" />
+              </label>
+            </div>
+          </div>
+          <a v-if="paymentForm.receipt_url" :href="paymentForm.receipt_url" target="_blank" class="wof2-pay-upload-view">View</a>
+        </div>
+    </template>
+
+    <b-form-group v-if="paymentForm.payment_method && paymentForm.payment_method.code === '05'" label="Deposit No">
+      <select v-model="paymentForm.customer_deposit_id" @change="onSelectDeposit" class="form-control" required>
+        <option value="">Select Deposit</option>
+        <option v-for="d in masters.customer_deposits" :value="d.id" :key="d.id">
+          {{ d.no }} | {{ d.cust_name || '' }} | {{ d.remaining_amount | currency }} | ({{ d.used_status }}) | {{ d.branch ? d.branch.name : '-' }}
+        </option>
+      </select>
+    </b-form-group>
+
+    <b-form-group v-if="paymentForm.payment_method && paymentForm.payment_method.code === '05' && selectedDeposit" label="Deposit Remaining">
+      {{ selectedDeposit.remaining_amount | currency }}
+    </b-form-group>
+
+    <b-form-group v-if="paymentForm.payment_method && paymentForm.payment_method.code === '06'" label="Point Remaining">
+      {{ models.customer.point | currency }}
+    </b-form-group>
+
+    <b-form-group
+      v-if="paymentForm.payment_method && paymentForm.payment_method.code && paymentForm.payment_method.code !== '05' && paymentForm.payment_method.code !== '06'"
+      label="Wallet"
+      style="margin-top: 1rem;"
+    >
+      <select v-model="paymentForm.wallet_id" required class="form-control">
+        <option :value="0">Select Wallet</option>
+        <option v-for="(v, i) in masters.wallets" :value="v.id" :key="i">
+          {{ v.name }}
+        </option>
+      </select>
+    </b-form-group>
+
+    <b-form-group label="Amount">
+      <money class="form-control" v-model="paymentForm.payment_amount" required></money>
+    </b-form-group>
+
+    <div class="d-flex justify-content-between align-items-center">
+      <button type="button" @click="closePaymentArea" class="btn-action text-muted">
+        <i class="fa fa-arrow-left mr-2"></i>
+        Back
+      </button>
+      <b-button type="submit" variant="primary" class="btn-min-width float-right">
+        <i class="fa fa-save mr-2"></i>
+        Save
+      </b-button>
     </div>
+  </form>
+</div>
+            </div>
+          </div>
         </transition>
       </div>
       <!-- /kiri 55% -->
@@ -447,42 +557,42 @@
         <div class="area-box wof2-area wof2-area-payment">
           <!-- HEADER : Judul + Chevron toggle -->
           <div class="wof2-payment-header">
-  <div class="wof2-payment-header-left">
-    <span class="wof2-payment-title">Payment</span>
-    <template v-if="showDepositInfo">
-      <div class="text-tinfo wof2-deposit-alert">
-        This customer has a deposits ! ! !<span v-if="depositCustName"> ({{ depositCustName }})</span>
-      </div>
-    </template>
-  </div>
-  <div class="wof2-payment-header-right">
-    <button
-  v-if="$store.state.permission.payment && models.status !== 'paid' && models.status !== 'cancel'"
-  type="button"
-  class="wof2-payment-plus"
-  :aria-label="paymentAreaOpen ? 'Close Payment' : 'Add Payment'"
-  @click.stop="paymentAreaOpen ? closePaymentArea() : openPaymentArea()"
->
-  <transition name="wof2-icon-swap" mode="out-in">
-    <i
-      :key="paymentAreaOpen ? 'close' : 'plus'"
-      class="fa"
-      :class="paymentAreaOpen ? 'fa-times text-danger' : 'fa-plus'"
-    ></i>
-  </transition>
-</button>
-    <button
-      v-if="(payments || []).length > 0"
-      type="button"
-      class="wof2-payment-chevrpn"
-      :class="{ 'is-open': paymentExpanded }"
-      aria-label="Toggle Payment"
-      @click.stop="togglePayment"
-    >
-      <i class="fa" :class="paymentExpanded ? 'fa-chevron-down' : 'fa-chevron-left'"></i>
-    </button>
-  </div>
-</div>
+            <div class="wof2-payment-header-left">
+              <span class="wof2-payment-title">Payment Information</span>
+              <template v-if="showDepositInfo">
+                <div class="text-success wof2-deposit-alert">
+                  This customer has a deposits ! ! !<span v-if="depositCustName"> ({{ depositCustName }})</span>
+                </div>
+              </template>
+            </div>
+            <div class="wof2-payment-header-right">
+              <button
+                v-if="$store.state.permission.payment && models.status !== 'paid' && models.status !== 'cancel'"
+                type="button"
+                class="wof2-payment-plus"
+                :aria-label="paymentAreaOpen ? 'Close Payment' : 'Add Payment'"
+                @click.stop="paymentAreaOpen ? closePaymentArea() : openPaymentArea()"
+              >
+                <transition name="wof2-icon-swap" mode="out-in">
+                  <i
+                    :key="paymentAreaOpen ? 'close' : 'plus'"
+                    class="fa"
+                    :class="paymentAreaOpen ? 'fa-times text-danger' : 'fa-plus'"
+                  ></i>
+                </transition>
+              </button>
+              <button
+                v-if="(payments || []).length > 0"
+                type="button"
+                class="wof2-payment-chevrpn"
+                :class="{ 'is-open': paymentExpanded }"
+                aria-label="Toggle Payment"
+                @click.stop="togglePayment"
+              >
+                <i class="fa" :class="paymentExpanded ? 'fa-chevron-down' : 'fa-chevron-left'"></i>
+              </button>
+            </div>
+          </div>
 
           <!-- ISI CARD PAYMENT (muncul saat chevron terbuka) -->
           <div v-if="paymentExpanded" class="wof2-payment-content">
@@ -707,18 +817,20 @@
 <script>
 import VehiclePic from '@/components/vehicle_pic.vue';
 import ReportUnitService from '@/views/report/unit_service/index.vue';
-import api from '@/utils/api.js'
+import api from '@/utils/api.js';
+import moment from 'moment';
+import ResponseAlert from '@/components/response_alert';
 
 export default {
   name: 'ViewWofDesktop',
   components: {
     VehiclePic,
     ReportUnitService,
+    ResponseAlert,
   },
   props: {
     models: { type: Object, default: () => ({}) },
     roles: { type: Array, default: () => [] },
-    payments: { type: Array, default: () => [] },
     payments: { type: Array, default: () => [] },
     showDepositInfo: { type: Boolean, default: false },
     depositCustName: { type: String, default: '' },
@@ -741,6 +853,27 @@ export default {
       serviceDiscountNote: '',
       showServiceDiscountRow: false,
       paymentAreaOpen: false,
+      paymentForm: {
+        date: '',
+        work_order_id: null,
+        work_order_facture_id: null,
+        customer_id: null,
+        payment_amount: 0,
+        payment_method: {},
+        payment_method_id: '',
+        payment_detail: {},
+        wallet_id: 0,
+        receipt: '',
+        receipt_url: '',
+        customer_deposit_id: '',
+      },
+      masters: {
+        payment_methods: [],
+        wallets: [],
+        customer_deposits: [],
+      },
+      selectedDeposit: null,
+      userBranchId: this.$cookies.get('branchId'),
     };
   },
   watch: {
@@ -760,13 +893,13 @@ export default {
     this.showServiceDiscountRow = !!this.models.service_discount_active;
   },
   mounted() {
-  const host = document.querySelector('.app-body');
-  if (host) host.classList.add('wof2-sticky-host');
-},
-beforeDestroy() {
-  const host = document.querySelector('.app-body');
-  if (host) host.classList.remove('wof2-sticky-host');
-},
+    const host = document.querySelector('.app-body');
+    if (host) host.classList.add('wof2-sticky-host');
+  },
+  beforeDestroy() {
+    const host = document.querySelector('.app-body');
+    if (host) host.classList.remove('wof2-sticky-host');
+  },
   computed: {
     kasir() {
       return this.models.kasir_detail || {};
@@ -1027,32 +1160,32 @@ beforeDestroy() {
     },
 
     async updatePph21() {
-  const _ = this;
-  await _.$axios.post(`${api.wo_facture}/update-pph21/${_.$route.params.id}`, {
-    pph21: _.pph21Value,
-    pph21_active: _.pph21Switch,
-  });
-  // Refresh models dari backend agar models.pph21 ter-update
-  // dan note "always check the results" muncul (paritas dengan view.vue)
-  if (this.$parent && typeof this.$parent.getById === 'function') {
-    await this.$parent.getById();
-  }
-},
+      const _ = this;
+      await _.$axios.post(`${api.wo_facture}/update-pph21/${_.$route.params.id}`, {
+        pph21: _.pph21Value,
+        pph21_active: _.pph21Switch,
+      });
+      // Refresh models dari backend agar models.pph21 ter-update
+      // dan note "always check the results" muncul (paritas dengan view.vue)
+      if (this.$parent && typeof this.$parent.getById === 'function') {
+        await this.$parent.getById();
+      }
+    },
 
     onTogglePph21(val) {
-  this.pph21Switch = val;
-  if (val) {
-    const subtotalService = (this.models.services || []).reduce((sum, svc) => sum + Number(svc.subtotal || 0), 0);
-    const coupon = Number(this.models.coupon_discount || 0);
-    this.pph21Value = Math.round(0.025 * (subtotalService - coupon));
-    // tampilkan note segera (refresh backend tetap dilakukan di updatePph21)
-    this.models.pph21 = this.pph21Value;
-  } else {
-    this.pph21Value = 0;
-    this.models.pph21 = 0;
-  }
-  this.updatePph21();
-},
+      this.pph21Switch = val;
+      if (val) {
+        const subtotalService = (this.models.services || []).reduce((sum, svc) => sum + Number(svc.subtotal || 0), 0);
+        const coupon = Number(this.models.coupon_discount || 0);
+        this.pph21Value = Math.round(0.025 * (subtotalService - coupon));
+        // tampilkan note segera (refresh backend tetap dilakukan di updatePph21)
+        this.models.pph21 = this.pph21Value;
+      } else {
+        this.pph21Value = 0;
+        this.models.pph21 = 0;
+      }
+      this.updatePph21();
+    },
 
     onManualPph21Input(val) {
       this.pph21Value = val;
@@ -1121,24 +1254,192 @@ beforeDestroy() {
       }
     },
     updateNote() {
-  const _ = this;
-  _.$axios.post(`${api.wo_facture}/update_note/${_.$route.params.id}`, {
-    insurance_item: _.models.insurance_item,
-  }).then(() => {
-    if (this.$parent && typeof this.$parent.getById === 'function') {
-      this.$parent.getById();
-    }
-  }).catch((e) => {
-    if (this.$refs && this.$refs.response) {
-      this.$refs.response.setResponse('Failed to update note', 'danger');
-    }
-  });
-},
-openPaymentArea() {
+      const _ = this;
+      _.$axios.post(`${api.wo_facture}/update_note/${_.$route.params.id}`, {
+        insurance_item: _.models.insurance_item,
+      }).then(() => {
+        if (this.$parent && typeof this.$parent.getById === 'function') {
+          this.$parent.getById();
+        }
+      }).catch((e) => {
+        if (this.$refs && this.$refs.response) {
+          this.$refs.response.setResponse('Failed to update note', 'danger');
+        }
+      });
+    },
+    openPaymentArea() {
   this.paymentAreaOpen = true;
+  this.resetPaymentForm();
+  this.paymentForm = {
+    date: moment().format('YYYY-MM-DD'),
+    work_order_id: this.models.work_order_id,
+    work_order_facture_id: Number(this.models.id) || Number(this.$route.params.id) || null,
+    customer_id: this.models.customer ? this.models.customer.id : null,
+    payment_amount: this.models.payment_remaining,
+    payment_method: {},
+    payment_method_id: '',
+    payment_detail: {},
+    wallet_id: 0,
+    receipt: '',
+    receipt_url: '',
+    customer_deposit_id: '',
+  };
+  this.getPaymentMethods();
 },
+
 closePaymentArea() {
   this.paymentAreaOpen = false;
+  this.resetPaymentForm();
+},
+
+resetPaymentForm() {
+  this.paymentForm = {
+    date: '',
+    work_order_id: null,
+    work_order_facture_id: null,
+    customer_id: null,
+    payment_amount: 0,
+    payment_method: {},
+    payment_method_id: '',
+    payment_detail: {},
+    wallet_id: 0,
+    receipt: '',
+    receipt_url: '',
+    customer_deposit_id: '',
+  };
+  this.selectedDeposit = null;
+  this.masters = {
+    payment_methods: [],
+    wallets: [],
+    customer_deposits: [],
+  };
+},
+
+getPaymentMethods() {
+  const _ = this;
+  _.$axios
+    .get(`${api.payment_method}`, {
+      params: {
+        status: 'active',
+        orderby: 'code',
+        sort: 'asc',
+      }
+    })
+    .then(res => _.masters.payment_methods = res.data.data.data);
+},
+
+getWallets() {
+  const _ = this;
+  _.$axios
+    .get(`${api.wallet}`, {
+      params: {
+        branch_id: this.$cookies.get('branchId'),
+        type: _.paymentForm.payment_method.code === '01' ? 'cash' : 'cashless',
+        status: 'active',
+        orderby: 'id',
+        sort: 'asc',
+      }
+    })
+    .then(res => _.masters.wallets = res.data.data.data);
+},
+
+setPaymentMethod() {
+  this.paymentForm.payment_method_id = this.paymentForm.payment_method.id;
+  this.paymentForm.wallet_id = 0;
+  if (this.paymentForm.payment_method.code === '05') {
+    this.getCustomerDeposits();
+  }
+  this.getWallets();
+},
+selectPaymentMethod(v) {
+  this.paymentForm.payment_method = v;
+  this.setPaymentMethod();
+},
+
+getCustomerDeposits() {
+  const _ = this;
+  _.$axios
+    .get('customer-deposit/available', {
+      params: { customer_id: _.models.customer.id }
+    })
+    .then(res => _.masters.customer_deposits = res.data.data);
+},
+
+onSelectDeposit() {
+  this.selectedDeposit = this.masters.customer_deposits.find(
+    d => d.id == this.paymentForm.customer_deposit_id
+  ) || null;
+},
+
+uploadFile(event) {
+  const _ = this;
+  const file = event.target.files[0];
+  _.FormData = new FormData();
+  _.FormData.append('file', file);
+  _.FormData.append('menu', 'work_order_facture_payment');
+  _.FormData.append('branch_id', this.$cookies.get('branchId'));
+
+  if (_.paymentForm.receipt) {
+    const oldFileName = _.paymentForm.receipt.replace(/^.*\/storage\//, '');
+    _.FormData.append('old_file', oldFileName);
+  }
+
+  _.$axios
+    .post('upload', _.FormData)
+    .then((resp) => {
+      _.paymentForm.receipt = resp.data.data.file;
+      _.paymentForm.receipt_url = resp.data.data.url;
+    });
+},
+
+async addPayment() {
+  const _ = this;
+
+  if (
+    _.paymentForm.payment_method.code === '05' &&
+    _.selectedDeposit &&
+    String(_.selectedDeposit.branch_id) !== String(_.userBranchId)
+  ) {
+    const branchName = _.selectedDeposit.branch && _.selectedDeposit.branch.name
+      ? _.selectedDeposit.branch.name
+      : '-';
+
+    const confirmed = await this.$dialog.confirm(
+      `This deposit from <b>${branchName}</b>.<br>Are you sure to use this?`,
+      {
+        html: true,
+        okText: 'Yes',
+        cancelText: 'No'
+      }
+    ).catch(() => false);
+
+    if (!confirmed) return;
+  }
+
+  if (
+    _.paymentForm.payment_method.code !== '01' &&
+    _.paymentForm.payment_method.code !== '05' &&
+    _.paymentForm.payment_method.code !== '06' &&
+    _.paymentForm.payment_detail.receipt == ''
+  ) {
+    alert('Receipt is required');
+    return;
+  }
+
+  _.$axios
+    .post(api.wo_facture_payment, _.paymentForm)
+    .then(() => {
+      _.$emit('getById');
+      _.closePaymentArea();
+      if (_.$refs.response) {
+        _.$refs.response.setResponse('Payment saved successfully', 'success');
+      }
+    })
+    .catch(error => {
+      if (_.$refs.response) {
+        _.$refs.response.setResponse(error.response.data.message, 'danger');
+      }
+    });
 },
   },
 };
@@ -2050,7 +2351,7 @@ closePaymentArea() {
 }
 
 .wof2-payment-title {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--uki-brand, rgba(185, 77, 31, 0.8));
   white-space: nowrap;
@@ -2495,15 +2796,163 @@ closePaymentArea() {
   min-height: 120px;
 }
 
+/* ====== PAYMENT METHOD CARDS (horizontal) ====== */
+.wof2-pm-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.wof2-pm-card {
+  flex: 1 1 0;
+  min-width: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(31, 38, 135, 0.08);
+  transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
+  user-select: none;
+}
+.wof2-pm-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(31, 38, 135, 0.15);
+  border-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+}
+.wof2-pm-card.is-active {
+  border-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  background: rgba(185, 77, 31, 0.12);
+  box-shadow: 0 4px 12px rgba(185, 77, 31, 0.25);
+}
+.wof2-pm-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+}
+.wof2-pm-name {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ====== PAYMENT FORM FIELDS (code 02 / 03 / 04) ====== */
+.wof2-pay-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.wof2-pay-field-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.wof2-pay-field-row-2 .wof2-pay-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.wof2-pay-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.wof2-pay-label {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+  /* color: var(--uki-text-header, #333); */
+}
+.wof2-pay-field-acct {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.wof2-pay-upload {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wof2-pay-acct-line {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wof2-pay-acct-line .form-control {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.wof2-pay-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  margin-bottom: 0;
+}
+.wof2-pay-upload-btn:hover {
+  border-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(31, 38, 135, 0.15);
+}
+.wof2-pay-upload-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.wof2-pay-upload-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.wof2-pay-upload-view {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  text-decoration: underline;
+}
+
 /* transisi masuk dari kanan ke kiri */
 .wof2-fade-slide-enter-active,
 .wof2-fade-slide-leave-active {
   transition: transform 0.35s ease, opacity 0.35s ease;
 }
-.wof2-fade-slide-enter { transform: translateX(100%); opacity: 0; }
-.wof2-fade-slide-enter-to { transform: translateX(0); opacity: 1; }
-.wof2-fade-slide-leave { transform: translateX(0); opacity: 1; }
-.wof2-fade-slide-leave-to { transform: translateX(100%); opacity: 0; }
+.wof2-fade-slide-enter { transform: translateX(70%); opacity: 0; }
+.wof2-fade-slide-enter-to { transform: translateX(0); opacity: 0.5; }
+.wof2-fade-slide-leave { transform: translateX(0); opacity: 0.5; }
+.wof2-fade-slide-leave-to { transform: translateX(70%); opacity: 0; }
 </style>
 <style>
 .app-body.wof2-sticky-host {
