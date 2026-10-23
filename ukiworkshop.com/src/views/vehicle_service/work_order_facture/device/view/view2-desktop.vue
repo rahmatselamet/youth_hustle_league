@@ -11,6 +11,8 @@
 
       <!-- ==================== KOLOM KIRI : 55% ==================== -->
       <div class="wof2-col-left">
+        <transition name="wof2-fade-slide" mode="out-in">
+          <div v-if="!paymentAreaOpen" key="main" class="wof2-col-left-main">
 
         <!-- ===== 2 AREA BERDAMPINGAN : kiri | kanan ===== -->
         <div class="wof2-subcols">
@@ -153,22 +155,22 @@
             </div>
 
             <div class="wof2-note-block">
-  <div class="wof2-note-row">
-    <label class="wof2-note-label" title="Note">
-      <img src="/img/icon/sticky_notes.png" alt="Note" class="wof2-note-icon" />
-    </label>
-    <p class="wof2-note-value">{{ models.note || "-" }}</p>
-  </div>
-  <div class="wof2-note-row">
-    <label class="wof2-note-label" title="Insurance Item">
-      <img src="/img/icon/box.png" alt="Insurance Item" class="wof2-note-icon" />
-    </label>
-    <div v-if="$store.state.permission.payment && models.status !== 'paid'" class="wof2-note-value wof2-note-value-input">
-      <input type="text" v-model="models.insurance_item" @blur="updateNote" class="form-control wof2-note-input"/>
-    </div>
-    <p v-else class="wof2-note-value">{{ models.insurance_item || "-" }}</p>
-  </div>
-</div>
+              <div class="wof2-note-row">
+                <label class="wof2-note-label" title="Note">
+                  <img src="/img/icon/sticky_notes.png" alt="Note" class="wof2-note-icon" />
+                </label>
+                <p class="wof2-note-value">{{ models.note || "-" }}</p>
+              </div>
+              <div class="wof2-note-row">
+                <label class="wof2-note-label" title="Insurance Item">
+                  <img src="/img/icon/box.png" alt="Insurance Item" class="wof2-note-icon" />
+                </label>
+                <div v-if="$store.state.permission.payment && models.status !== 'paid'" class="wof2-note-value wof2-note-value-input">
+                  <input type="text" v-model="models.insurance_item" @blur="updateNote" class="form-control wof2-note-input"/>
+                </div>
+                <p v-else class="wof2-note-value">{{ models.insurance_item || "-" }}</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -418,7 +420,24 @@
           </b-card>
         </b-modal>
         <!-- AREA LAIN (full width) DI KOLOM KIRI : MENYUSUL -->
+         
 
+          </div>
+          <div v-else key="payment" class="wof2-payment-area">
+      <div class="area-box wof2-area">
+        <div class="wof2-payment-area-header">
+          <span class="wof2-payment-title">Payment</span>
+          <!-- <button type="button" class="wof2-payment-chevrpn" aria-label="Close Payment" @click="closePaymentArea">
+            <i class="fa fa-times"></i>
+          </button> -->
+        </div>
+        <div class="wof2-payment-area-body">
+          <!-- isi komponen payment menyusul -->
+          <p class="text-muted">Payment area (coming soon)</p>
+        </div>
+      </div>
+    </div>
+        </transition>
       </div>
       <!-- /kiri 55% -->
 
@@ -428,17 +447,42 @@
         <div class="area-box wof2-area wof2-area-payment">
           <!-- HEADER : Judul + Chevron toggle -->
           <div class="wof2-payment-header">
-            <span class="wof2-payment-title">Payment</span>
-            <button
-              type="button"
-              class="wof2-payment-chevrpn"
-              :class="{ 'is-open': paymentExpanded }"
-              aria-label="Toggle Payment"
-              @click.stop="togglePayment"
-            >
-              <i class="fa" :class="paymentExpanded ? 'fa-chevron-down' : 'fa-chevron-left'"></i>
-            </button>
-          </div>
+  <div class="wof2-payment-header-left">
+    <span class="wof2-payment-title">Payment</span>
+    <template v-if="showDepositInfo">
+      <div class="text-tinfo wof2-deposit-alert">
+        This customer has a deposits ! ! !<span v-if="depositCustName"> ({{ depositCustName }})</span>
+      </div>
+    </template>
+  </div>
+  <div class="wof2-payment-header-right">
+    <button
+  v-if="$store.state.permission.payment && models.status !== 'paid' && models.status !== 'cancel'"
+  type="button"
+  class="wof2-payment-plus"
+  :aria-label="paymentAreaOpen ? 'Close Payment' : 'Add Payment'"
+  @click.stop="paymentAreaOpen ? closePaymentArea() : openPaymentArea()"
+>
+  <transition name="wof2-icon-swap" mode="out-in">
+    <i
+      :key="paymentAreaOpen ? 'close' : 'plus'"
+      class="fa"
+      :class="paymentAreaOpen ? 'fa-times text-danger' : 'fa-plus'"
+    ></i>
+  </transition>
+</button>
+    <button
+      v-if="(payments || []).length > 0"
+      type="button"
+      class="wof2-payment-chevrpn"
+      :class="{ 'is-open': paymentExpanded }"
+      aria-label="Toggle Payment"
+      @click.stop="togglePayment"
+    >
+      <i class="fa" :class="paymentExpanded ? 'fa-chevron-down' : 'fa-chevron-left'"></i>
+    </button>
+  </div>
+</div>
 
           <!-- ISI CARD PAYMENT (muncul saat chevron terbuka) -->
           <div v-if="paymentExpanded" class="wof2-payment-content">
@@ -675,6 +719,9 @@ export default {
     models: { type: Object, default: () => ({}) },
     roles: { type: Array, default: () => [] },
     payments: { type: Array, default: () => [] },
+    payments: { type: Array, default: () => [] },
+    showDepositInfo: { type: Boolean, default: false },
+    depositCustName: { type: String, default: '' },
   },
   data() {
     return {
@@ -693,6 +740,7 @@ export default {
       serviceDiscountValue: 0,
       serviceDiscountNote: '',
       showServiceDiscountRow: false,
+      paymentAreaOpen: false,
     };
   },
   watch: {
@@ -711,6 +759,14 @@ export default {
   created() {
     this.showServiceDiscountRow = !!this.models.service_discount_active;
   },
+  mounted() {
+  const host = document.querySelector('.app-body');
+  if (host) host.classList.add('wof2-sticky-host');
+},
+beforeDestroy() {
+  const host = document.querySelector('.app-body');
+  if (host) host.classList.remove('wof2-sticky-host');
+},
   computed: {
     kasir() {
       return this.models.kasir_detail || {};
@@ -1078,6 +1134,12 @@ export default {
     }
   });
 },
+openPaymentArea() {
+  this.paymentAreaOpen = true;
+},
+closePaymentArea() {
+  this.paymentAreaOpen = false;
+},
   },
 };
 </script>
@@ -1093,7 +1155,7 @@ export default {
   box-sizing: border-box;
 
   /* ---------- KNOB : lebar 2 kolom ---------- */
-  --wof2-left-w: 60%;
+  --wof2-left-w: 58%;
   --wof2-right-w: 40%;
   --wof2-col-gap: 12px;        /* jarak antar kolom */
   --wof2-area-gap: 10px;       /* jarak antar area (di kolom) */
@@ -1129,13 +1191,16 @@ export default {
   --wof2-parts-maxh: 400px;        /* batas tinggi tabel parts sebelum scroll */
 
   --wof2-note-font-size: 12px;   /* KNOB: ukuran font Note & Insurance Item */
+
+  /* ---------- KNOB : sticky kolom kanan ---------- */
+  --wof2-right-sticky-top: 100px;  /* jarak dari atas viewport saat kolom kanan sticky (ubah untuk adjust) */
 }
 
 /* ----- KERANGKA 2 KOLOM ----- */
 .wof2-cols {
   display: flex;
   flex-direction: row;
-  align-items: stretch;
+  align-items: flex-start;   /* kolom independen, tidak saling stretch */
   gap: var(--wof2-col-gap, 12px);
   width: 100%;
   box-sizing: border-box;
@@ -1145,6 +1210,7 @@ export default {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  align-self: flex-start;                    /* jangan ikut stretch kolom kanan */
   /* gap: var(--wof2-area-gap, 12px); */
 }
 .wof2-col-right {
@@ -1152,7 +1218,13 @@ export default {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  align-self: flex-start;                    /* wajib agar sticky bekerja di flex container */
+  position: sticky;                          /* kolom kanan tetap saat halaman di-scroll */
+  top: var(--wof2-right-sticky-top, 80px);   /* offset dari atas viewport */
   /* gap: var(--wof2-area-gap, 12px); */
+  /* OPSIONAL (safety net jika konten kolom kanan lebih tinggi dari viewport):
+     max-height: calc(100vh - var(--wof2-right-sticky-top, 80px) - 20px);
+     overflow-y: auto; */
 }
 
 /* ----- AREA BOX (menimpa height:100% global -> ikut isi) ----- */
@@ -1504,7 +1576,7 @@ export default {
   --veh-img-h: 140px;
   --veh-img-out: 0.54;
   --veh-card-h: 300px;
-  --veh-plate-min-w: 40%;
+  --veh-plate-min-w: 45%;
 }
 
 /* =============================================================
@@ -2348,5 +2420,93 @@ export default {
 .wof2-pay-summary-value {
   font-weight: 700;
   white-space: nowrap;
+}
+
+.wof2-payment-header-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* gap: 6px; */
+  min-width: 0;
+}
+.wof2-payment-header-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.wof2-payment-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  color: #28a745;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, color 0.2s;
+}
+.wof2-payment-plus:hover {
+  background: rgba(40, 167, 69, 0.15);
+  transform: translateY(-2px);
+}
+/* Transisi icon + <-> x pada tombol payment */
+.wof2-icon-swap-enter-active,
+.wof2-icon-swap-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.wof2-icon-swap-enter {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.8);
+}
+.wof2-icon-swap-enter-to {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+.wof2-icon-swap-leave {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+.wof2-icon-swap-leave-to {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.8);
+}
+.wof2-deposit-alert {
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+.wof2-payment-area-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.wof2-payment-area-body {
+  min-height: 120px;
+}
+
+/* transisi masuk dari kanan ke kiri */
+.wof2-fade-slide-enter-active,
+.wof2-fade-slide-leave-active {
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+.wof2-fade-slide-enter { transform: translateX(100%); opacity: 0; }
+.wof2-fade-slide-enter-to { transform: translateX(0); opacity: 1; }
+.wof2-fade-slide-leave { transform: translateX(0); opacity: 1; }
+.wof2-fade-slide-leave-to { transform: translateX(100%); opacity: 0; }
+</style>
+<style>
+.app-body.wof2-sticky-host {
+  overflow: visible;
 }
 </style>
