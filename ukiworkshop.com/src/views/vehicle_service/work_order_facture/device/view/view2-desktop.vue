@@ -11,10 +11,7 @@
 
       <!-- ==================== KOLOM KIRI : 55% ==================== -->
       <div class="wof2-col-left">
-        <transition name="wof2-fade-slide" mode="out-in">
-          <div v-if="!paymentAreaOpen" key="main" class="wof2-col-left-main">
-
-        <!-- ===== 2 AREA BERDAMPINGAN : kiri | kanan ===== -->
+        <!-- ===== 2 AREA BERDAMPINGAN : kiri | kanan (selalu tampil) ===== -->
         <div class="wof2-subcols">
 
           <!-- ============ AREA KIRI : FACTURE INFORMATION ============ -->
@@ -112,6 +109,9 @@
 
         </div>
         <!-- /2 area berdampingan -->
+
+        <transition name="wof2-fade-slide" mode="out-in">
+          <div v-if="!paymentAreaOpen" key="main" class="wof2-col-left-main">
         <!-- ===== BARIS BARU : VEHICLE PIC (kiri) + CUSTOMER/PIC info-5 (kanan) ===== -->
         <!-- rangka .wo-row-up dipakai ulang dari WO : vehicle 40% | info 60% -->
         <div class="wo-row-up wof2-row-veh">
@@ -406,27 +406,13 @@
           </div>
         </div>
 
-        <!-- MODAL : Vehicle History (lokal di file ini, pola WO) -->
-        <b-modal id="WofVehicleHistoryModal" size="xl" hide-footer hide-header>
-          <b-card class="position-relative">
-            <i class="fa fa-close btn-close-modal" @click="$bvModal.hide('WofVehicleHistoryModal')"></i>
-            <h5 class="my-4 form-subtitle">Vehicle History</h5>
-            <ReportUnitService
-              v-if="vehicleNumber"
-              :vehicleNumber="vehicleNumber"
-              :fromViewWo="true"
-              @close="$bvModal.hide('WofVehicleHistoryModal')"
-            />
-          </b-card>
-        </b-modal>
         <!-- AREA LAIN (full width) DI KOLOM KIRI : MENYUSUL -->
          
-
           </div>
           <div v-else key="payment" class="wof2-payment-area">
             <div class="area-box wof2-area">
               <div class="wof2-payment-area-header">
-                <span class="wof2-payment-title">Payment</span>
+                <span class="wof2-payment-title">{{ paymentViewMode ? 'View Payment' : 'Payment' }}</span>
                 <!-- <button type="button" class="wof2-payment-chevrpn" aria-label="Close Payment" @click="closePaymentArea">
                   <i class="fa fa-times"></i>
                 </button> -->
@@ -434,9 +420,9 @@
               <div class="wof2-payment-area-body">
   <ResponseAlert ref="response" />
 
-  <form class="form-horizontal" @submit.prevent="addPayment">
+  <form class="form-horizontal" @submit.prevent="paymentViewMode ? null : addPayment">
     <b-form-group label="Date">
-      <input type="date" class="form-control" v-model="paymentForm.date" required />
+      <input type="date" class="form-control" v-model="paymentForm.date" required :disabled="paymentViewMode" />
     </b-form-group>
 
     <!-- ===== KARTU ATM (baris sendiri, terpusat, hanya code 02 + wallet terpilih) ===== -->
@@ -455,12 +441,16 @@
           <span v-else class="wof2-atm-logo-fallback"></span>
           <span class="wof2-atm-spinner" aria-hidden="true"></span>
         </div>
-        <div class="wof2-atm-bank">{{ selectedWallet.bank_name || '-' }}</div>
-        <div class="wof2-atm-acctrow">
-          <span class="wof2-atm-acct">{{ selectedWallet.account_number || '-' }}</span>
-          <img src="/img/icon/chip.png" class="wof2-atm-chip" alt="Chip" />
+        <div class="wof2-atm-bottom">
+          <div class="wof2-atm-bottom-left">
+            <div class="wof2-atm-bank">{{ selectedWallet.bank_name || '-' }}</div>
+            <div class="wof2-atm-acct">{{ formatAccountNumber(selectedWallet.account_number) }}</div>
+            <div class="wof2-atm-name">{{ selectedWallet.account_name || '-' }}</div>
+          </div>
+          <div class="wof2-atm-bottom-right">
+            <img src="/img/icon/chip.png" class="wof2-atm-chip" alt="Chip" />
+          </div>
         </div>
-        <div class="wof2-atm-name">{{ selectedWallet.account_name || '-' }}</div>
       </div>
     </div>
 
@@ -470,8 +460,8 @@
           v-for="(v, i) in masters.payment_methods"
           :key="i"
           class="wof2-pm-card"
-          :class="{ 'is-active': paymentForm.payment_method && paymentForm.payment_method.id === v.id }"
-          @click="selectPaymentMethod(v)"
+          :class="{ 'is-active': paymentForm.payment_method && paymentForm.payment_method.id === v.id, 'is-disabled': paymentViewMode }"
+          @click="paymentViewMode ? null : selectPaymentMethod(v)"
         >
           <img class="wof2-pm-icon" :src="paymentIcon(v)" :alt="v.name" />
           <span class="wof2-pm-name">{{ v.name }}</span>
@@ -485,24 +475,27 @@
         <div class="wof2-pay-field-row wof2-pay-field-row-2">
           <div class="wof2-pay-field">
             <label class="wof2-pay-label">Bank Name</label>
-            <input type="text" v-model="paymentForm.payment_detail.bank_name" class="form-control" required />
+            <input type="text" v-model="paymentForm.payment_detail.bank_name" class="form-control" required :disabled="paymentViewMode"/>
           </div>
           <div class="wof2-pay-field">
             <label class="wof2-pay-label">Account Name</label>
-            <input type="text" v-model="paymentForm.payment_detail.account_name" class="form-control" required />
+            <input type="text" v-model="paymentForm.payment_detail.account_name" class="form-control" required :disabled="paymentViewMode"/>
           </div>
         </div>
         <div class="wof2-pay-field wof2-pay-field-acct">
           <label class="wof2-pay-label">Account Number</label>
           <div class="wof2-pay-acct-line">
-            <input type="text" v-model="paymentForm.payment_detail.account_number" class="form-control" required />
-            <div class="wof2-pay-upload">
-              <label class="wof2-pay-upload-btn" title="Upload Receipt">
-                <input type="file" accept="image/png, image/jpeg, image/jpg" class="wof2-pay-upload-input" @change="uploadFile($event)" />
-                <img :src="paymentForm.receipt_url ? '/img/file.png' : '/img/icon/clip.png'" alt="Upload" class="wof2-pay-upload-icon" />
-              </label>
-            </div>
-          </div>
+  <input type="text" v-model="paymentForm.payment_detail.account_number" class="form-control" required :disabled="paymentViewMode"/>
+  <div class="wof2-pay-upload">
+    <label class="wof2-pay-upload-btn" :title="paymentViewMode ? 'View Receipt' : 'Upload Receipt'" @click="paymentViewMode && paymentForm.receipt_url ? openReceipt() : null">
+      <template v-if="!paymentViewMode">
+        <input type="file" accept="image/png, image/jpeg, image/jpg" class="wof2-pay-upload-input" @change="uploadFile($event)" />
+      </template>
+      <img :src="paymentForm.receipt_url ? '/img/icon/file.png' : '/img/icon/clip.png'" alt="Upload" class="wof2-pay-upload-icon" />
+      <a v-if="paymentForm.receipt_url" :href="paymentForm.receipt_url" target="_blank" class="wof2-pay-upload-view" @click.stop>View</a>
+    </label>
+  </div>
+</div>
           <a v-if="paymentForm.receipt_url" :href="paymentForm.receipt_url" target="_blank" class="wof2-pay-upload-view">View</a>
         </div>
       </div>
@@ -512,20 +505,23 @@
       <div class="wof2-pay-field wof2-pay-field-acct">
           <label class="wof2-pay-label">Card Number</label>
           <div class="wof2-pay-acct-line">
-            <input type="text" v-model="paymentForm.payment_detail.card_number" class="form-control" required />
-            <div class="wof2-pay-upload">
-              <label class="wof2-pay-upload-btn" title="Upload Receipt">
-                <input type="file" accept="image/png, image/jpeg, image/jpg" class="wof2-pay-upload-input" @change="uploadFile($event)" />
-                <img :src="paymentForm.receipt_url ? '/img/file.png' : '/img/icon/clip.png'" alt="Upload" class="wof2-pay-upload-icon" />
-              </label>
-            </div>
-          </div>
+  <input type="text" v-model="paymentForm.payment_detail.card_number" class="form-control" required :disabled="paymentViewMode"/>
+  <div class="wof2-pay-upload">
+    <label class="wof2-pay-upload-btn" :title="paymentViewMode ? 'View Receipt' : 'Upload Receipt'" @click="paymentViewMode && paymentForm.receipt_url ? openReceipt() : null">
+      <template v-if="!paymentViewMode">
+        <input type="file" accept="image/png, image/jpeg, image/jpg" class="wof2-pay-upload-input" @change="uploadFile($event)" />
+      </template>
+      <img :src="paymentForm.receipt_url ? '/img/file.png' : '/img/icon/clip.png'" alt="Upload" class="wof2-pay-upload-icon" />
+      <a v-if="paymentForm.receipt_url" :href="paymentForm.receipt_url" target="_blank" class="wof2-pay-upload-view" @click.stop>View</a>
+    </label>
+  </div>
+</div>
           <a v-if="paymentForm.receipt_url" :href="paymentForm.receipt_url" target="_blank" class="wof2-pay-upload-view">View</a>
         </div>
     </template>
 
     <b-form-group v-if="paymentForm.payment_method && paymentForm.payment_method.code === '05'" label="Deposit No">
-      <select v-model="paymentForm.customer_deposit_id" @change="onSelectDeposit" class="form-control" required>
+      <select v-model="paymentForm.customer_deposit_id" @change="onSelectDeposit" class="form-control" required :disabled="paymentViewMode">
         <option value="">Select Deposit</option>
         <option v-for="d in masters.customer_deposits" :value="d.id" :key="d.id">
           {{ d.no }} | {{ d.cust_name || '' }} | {{ d.remaining_amount | currency }} | ({{ d.used_status }}) | {{ d.branch ? d.branch.name : '-' }}
@@ -560,6 +556,7 @@
             :value="v.id"
             v-model="paymentForm.wallet_id"
             required
+            :disabled="paymentViewMode"
           />
           <span class="wof2-wallet-radio-label">{{ v.name }}</span>
         </label>
@@ -567,7 +564,7 @@
     </b-form-group>
 
     <b-form-group label="Amount">
-      <money class="form-control" v-model="paymentForm.payment_amount" required></money>
+      <money class="form-control" v-model="paymentForm.payment_amount" :disabled="paymentViewMode" required></money>
     </b-form-group>
 
     <div class="d-flex justify-content-between align-items-center">
@@ -575,9 +572,9 @@
         <i class="fa fa-arrow-left mr-2"></i>
         Back
       </button>
-      <b-button type="submit" variant="primary" class="btn-min-width float-right">
+      <b-button v-if="!paymentViewMode" type="submit" variant="primary" class="btn-min-width float-right">
         <i class="fa fa-save mr-2"></i>
-        Save
+          Save
       </b-button>
     </div>
   </form>
@@ -585,6 +582,20 @@
             </div>
           </div>
         </transition>
+
+        <!-- MODAL : Vehicle History (lokal di file ini, pola WO) -->
+        <b-modal id="WofVehicleHistoryModal" size="xl" hide-footer hide-header>
+          <b-card class="position-relative">
+            <i class="fa fa-close btn-close-modal" @click="$bvModal.hide('WofVehicleHistoryModal')"></i>
+            <h5 class="my-4 form-subtitle">Vehicle History</h5>
+            <ReportUnitService
+              v-if="vehicleNumber"
+              :vehicleNumber="vehicleNumber"
+              :fromViewWo="true"
+              @close="$bvModal.hide('WofVehicleHistoryModal')"
+            />
+          </b-card>
+        </b-modal>
       </div>
       <!-- /kiri 55% -->
 
@@ -890,6 +901,7 @@ export default {
       serviceDiscountNote: '',
       showServiceDiscountRow: false,
       paymentAreaOpen: false,
+      paymentViewMode: false,
       paymentForm: {
         date: '',
         work_order_id: null,
@@ -1109,8 +1121,7 @@ branchSidebarLogoUrl() {
       }
     },
     viewPayment(row) {
-      // Emit ke container (view2.vue) agar bisa ditangani di sisi parent
-      this.$emit('viewPayment', row);
+      this.openViewPaymentArea(row);
     },
     kasirPhotoFor(kasir) {
       if (!kasir) {
@@ -1321,6 +1332,7 @@ branchSidebarLogoUrl() {
     },
     openPaymentArea() {
   this.paymentAreaOpen = true;
+  this.paymentViewMode = false;
   this.resetPaymentForm();
   this.paymentForm = {
     date: moment().format('YYYY-MM-DD'),
@@ -1338,9 +1350,37 @@ branchSidebarLogoUrl() {
   };
   this.getPaymentMethods();
 },
+openViewPaymentArea(row) {
+  this.paymentAreaOpen = true;
+  this.paymentViewMode = true;
+  this.resetPaymentForm();
+  this.paymentForm = {
+    date: row.date ? moment(row.date).format('YYYY-MM-DD') : '',
+    work_order_id: row.work_order_id || this.models.work_order_id,
+    work_order_facture_id: row.work_order_facture_id || Number(this.models.id) || Number(this.$route.params.id) || null,
+    customer_id: row.customer_id || (this.models.customer ? this.models.customer.id : null),
+    payment_amount: row.payment_amount,
+    payment_method: row.payment_method_detail || {},
+    payment_method_id: row.payment_method_id || (row.payment_method_detail && row.payment_method_detail.id) || '',
+    payment_detail: row.payment_detail || {},
+    wallet_id: row.wallet_id || 0,
+    receipt: row.receipt || '',
+    receipt_url: row.receipt_url || row.receipt || '',
+    customer_deposit_id: row.customer_deposit_id || '',
+  };
+  this.getPaymentMethods();
+  const code = (this.paymentForm.payment_method && this.paymentForm.payment_method.code) || '';
+  if (code === '05') {
+    this.getCustomerDeposits();
+  }
+  if (code === '01' || code === '02' || code === '03' || code === '04') {
+    this.getWallets();
+  }
+},
 
 closePaymentArea() {
   this.paymentAreaOpen = false;
+  this.paymentViewMode = false;
   this.resetPaymentForm();
 },
 
@@ -1365,6 +1405,11 @@ resetPaymentForm() {
     wallets: [],
     customer_deposits: [],
   };
+},
+openReceipt() {
+  if (this.paymentForm.receipt_url) {
+    window.open(this.paymentForm.receipt_url, '_blank');
+  }
 },
 
 getPaymentMethods() {
@@ -1412,9 +1457,16 @@ getCustomerDeposits() {
   const _ = this;
   _.$axios
     .get('customer-deposit/available', {
-      params: { customer_id: _.models.customer.id }
+      params: { customer_id: _.paymentForm.customer_id || (_.models.customer && _.models.customer.id) }
     })
-    .then(res => _.masters.customer_deposits = res.data.data);
+    .then(res => {
+      _.masters.customer_deposits = res.data.data;
+      if (_.paymentViewMode && _.paymentForm.customer_deposit_id) {
+        _.selectedDeposit = _.masters.customer_deposits.find(
+          d => String(d.id) === String(_.paymentForm.customer_deposit_id)
+        ) || null;
+      }
+    });
 },
 
 onSelectDeposit() {
@@ -1493,6 +1545,12 @@ async addPayment() {
       }
     });
 },
+formatAccountNumber(val) {
+      if (!val) return '-';
+      const s = String(val).replace(/\s+/g, '');
+      const grouped = s.match(/.{1,4}/g);
+      return grouped ? grouped.join(' ') : s;
+    },
   },
 };
 </script>
@@ -2836,6 +2894,10 @@ async addPayment() {
   margin: 0;
   font-size: 13px;
 }
+.wof2-payment-area {
+  margin-top: var(--wof2-area-gap, 12px);
+}
+
 .wof2-payment-area-header {
   display: flex;
   flex-direction: row;
@@ -2955,8 +3017,10 @@ async addPayment() {
 }
 .wof2-pay-upload-btn {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
   width: 40px;
   height: 40px;
   border: 1.5px solid rgba(0, 0, 0, 0.12);
@@ -2988,12 +3052,11 @@ async addPayment() {
   pointer-events: none;
 }
 .wof2-pay-upload-view {
-  display: inline-block;
-  margin-top: 4px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   color: var(--uki-brand, rgba(185, 77, 31, 0.8));
   text-decoration: underline;
+  cursor: pointer;
 }
 
 /* transisi masuk dari kanan ke kiri */
@@ -3063,18 +3126,18 @@ async addPayment() {
   --wof2-atm-maxw: 308px;          /* lebar maks kartu */
   --wof2-atm-h: 190px;             /* tinggi kartu */
   --wof2-atm-radius: 16px;         /* sudut membulat */
-  --wof2-atm-bg: url('/img/background/card_background.jpeg');
-  --wof2-atm-text: #3d3d3d;
+  --wof2-atm-bg: url('/img/background/card_2.jpeg');
+  --wof2-atm-text: #2d2d2e;
   --wof2-atm-pad: 16px;
-  --wof2-atm-logo-h: 34px;         /* tinggi logo cabang */
-  --wof2-atm-spinner-size: 40px;   /* diameter spinner */
+  --wof2-atm-logo-h: 42px;         /* tinggi logo cabang */
+  --wof2-atm-spinner-size: 30px;   /* diameter spinner */
   --wof2-atm-spinner-thickness: 4px;
-  --wof2-atm-spinner-track: rgba(255, 255, 255, 0.25);
-  --wof2-atm-spinner-head: var(--uki-brand);
-  --wof2-atm-bank-size: 15px;
-  --wof2-atm-acct-size: 17px;
+  --wof2-atm-spinner-track: rgba(143, 141, 141, 0.25);
+  --wof2-atm-spinner-head: rgba(103, 103, 103, 0.739);
+  --wof2-atm-bank-size: 13px;
+  --wof2-atm-acct-size: 20px;
   --wof2-atm-name-size: 13px;
-  --wof2-atm-chip-h: 30px;
+  --wof2-atm-chip-h: 32px;
   --wof2-atm-gap: 8px;
 
   width: 100%;
@@ -3084,6 +3147,7 @@ async addPayment() {
   padding: var(--wof2-atm-pad, 16px);
   border-radius: var(--wof2-atm-radius, 16px);
   background: var(--wof2-atm-bg, linear-gradient(135deg, #1e3c72 0%, #2a5298 100%));
+  background-size: cover;
   color: var(--wof2-atm-text, #ffffff);
   box-sizing: border-box;
   display: flex;
@@ -3091,6 +3155,7 @@ async addPayment() {
   justify-content: space-between;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
   overflow: hidden;
+  position: relative;
 }
 
 .wof2-atm-top {
@@ -3166,11 +3231,13 @@ async addPayment() {
 }
 
 .wof2-atm-chip {
-  height: var(--wof2-atm-chip-h, 30px);
+  height: var(--wof2-atm-chip-h, 32px);
   width: auto;
   object-fit: contain;
   display: block;
   flex: 0 0 auto;
+  border-radius: 4px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
 .wof2-atm-name {
@@ -3181,6 +3248,60 @@ async addPayment() {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* ====== ATM CARD BOTTOM : 2 kolom (kiri: bank/acct/name, kanan: chip) ====== */
+.wof2-atm-bottom {
+  display: flex;
+  flex-direction: row;
+  align-items: center;          /* kedua kolom berada di tengah vertikal */
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin-top: var(--wof2-atm-gap, 8px);
+}
+
+.wof2-atm-bottom-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: left;
+  padding-right: 56px;   /* ruang untuk chip di kanan */
+}
+
+/* hilangkan margin-top lama agar tidak double spacing di kolom kiri */
+.wof2-atm-bottom-left .wof2-atm-bank,
+.wof2-atm-bottom-left .wof2-atm-acct,
+.wof2-atm-bottom-left .wof2-atm-name {
+  margin-top: 0;
+  /* text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7),
+               0 -1px 1px rgba(0, 0, 0, 0.18); */
+}
+
+.wof2-atm-bottom-left .wof2-atm-acct {
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.696),
+               0 -1px 1px rgba(255, 255, 255, 0.612);
+}
+
+.wof2-atm-bottom-right {
+  position: absolute;
+  right: var(--wof2-atm-pad, 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+
+.wof2-pm-card.is-disabled {
+  cursor: default;
+  opacity: 0.9;
 }
 </style>
 <style>
