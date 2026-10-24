@@ -439,6 +439,31 @@
       <input type="date" class="form-control" v-model="paymentForm.date" required />
     </b-form-group>
 
+    <!-- ===== KARTU ATM (baris sendiri, terpusat, hanya code 02 + wallet terpilih) ===== -->
+    <div
+      v-if="paymentForm.payment_method && paymentForm.payment_method.code === '02' && selectedWallet"
+      class="wof2-atm-wrap"
+    >
+      <div class="wof2-atm-card">
+        <div class="wof2-atm-top">
+          <img
+            v-if="branchSidebarLogoUrl"
+            :src="branchSidebarLogoUrl"
+            class="wof2-atm-logo"
+            alt="Branch Logo"
+          />
+          <span v-else class="wof2-atm-logo-fallback"></span>
+          <span class="wof2-atm-spinner" aria-hidden="true"></span>
+        </div>
+        <div class="wof2-atm-bank">{{ selectedWallet.bank_name || '-' }}</div>
+        <div class="wof2-atm-acctrow">
+          <span class="wof2-atm-acct">{{ selectedWallet.account_number || '-' }}</span>
+          <img src="/img/icon/chip.png" class="wof2-atm-chip" alt="Chip" />
+        </div>
+        <div class="wof2-atm-name">{{ selectedWallet.account_name || '-' }}</div>
+      </div>
+    </div>
+
     <b-form-group label="">
       <div class="wof2-pm-grid">
         <div
@@ -521,12 +546,24 @@
       label="Wallet"
       style="margin-top: 1rem;"
     >
-      <select v-model="paymentForm.wallet_id" required class="form-control">
-        <option :value="0">Select Wallet</option>
-        <option v-for="(v, i) in masters.wallets" :value="v.id" :key="i">
-          {{ v.name }}
-        </option>
-      </select>
+      <div class="wof2-wallet-radios">
+        <label
+          v-for="(v, i) in masters.wallets"
+          :key="i"
+          class="wof2-wallet-radio"
+          :class="{ 'is-active': paymentForm.wallet_id === v.id }"
+        >
+          <input
+            type="radio"
+            class="wof2-wallet-radio-input"
+            name="wof2_wallet"
+            :value="v.id"
+            v-model="paymentForm.wallet_id"
+            required
+          />
+          <span class="wof2-wallet-radio-label">{{ v.name }}</span>
+        </label>
+      </div>
     </b-form-group>
 
     <b-form-group label="Amount">
@@ -1036,6 +1073,21 @@ export default {
       if (m.materai && Number(m.materai) !== 0) any = true;
       return any;
     },
+    selectedWallet() {
+  const id = this.paymentForm.wallet_id;
+  if (!id && id !== 0) return null;
+  return (this.masters.wallets || []).find(
+    w => String(w.id) === String(id)
+  ) || null;
+},
+branchSidebarLogoUrl() {
+  const branch = (this.models && this.models.branch) || {};
+  const logo = branch.sidebar_logo;
+  if (!logo) return null;
+  let baseUrl = process.env.VUE_APP_API || '';
+  baseUrl = baseUrl.replace(/\/api\/v1\/?$/, '');
+  return `${baseUrl}/img/sidebar_logo/${logo}`;
+},
   },
   methods: {
     openVehicleHistoryModal() {
@@ -2953,6 +3005,183 @@ async addPayment() {
 .wof2-fade-slide-enter-to { transform: translateX(0); opacity: 0.5; }
 .wof2-fade-slide-leave { transform: translateX(0); opacity: 0.5; }
 .wof2-fade-slide-leave-to { transform: translateX(70%); opacity: 0; }
+
+/* ====== WALLET RADIO BUTTONS (horizontal) ====== */
+.wof2-wallet-radios {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  align-items: center;
+}
+.wof2-wallet-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
+  font-size: 13px;
+  font-weight: 600;
+}
+.wof2-wallet-radio:hover {
+  border-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(31, 38, 135, 0.12);
+}
+.wof2-wallet-radio.is-active {
+  border-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  background: rgba(165, 165, 165, 0.12);
+  box-shadow: 0 3px 10px rgba(185, 77, 31, 0.2);
+}
+.wof2-wallet-radio-input {
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+}
+.wof2-wallet-radio-label {
+  white-space: nowrap;
+}
+
+/* wrapper untuk menempatkan kartu di tengah baris sendiri */
+.wof2-atm-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0 0 6px 0;
+  box-sizing: border-box;
+}
+/* ====== ATM CARD VISUAL (payment method code 02) ====== */
+.wof2-atm-card {
+  /* ---------- KNOB : mudah di-adjust ---------- */
+  --wof2-atm-maxw: 308px;          /* lebar maks kartu */
+  --wof2-atm-h: 190px;             /* tinggi kartu */
+  --wof2-atm-radius: 16px;         /* sudut membulat */
+  --wof2-atm-bg: url('/img/background/card_background.jpeg');
+  --wof2-atm-text: #3d3d3d;
+  --wof2-atm-pad: 16px;
+  --wof2-atm-logo-h: 34px;         /* tinggi logo cabang */
+  --wof2-atm-spinner-size: 40px;   /* diameter spinner */
+  --wof2-atm-spinner-thickness: 4px;
+  --wof2-atm-spinner-track: rgba(255, 255, 255, 0.25);
+  --wof2-atm-spinner-head: var(--uki-brand);
+  --wof2-atm-bank-size: 15px;
+  --wof2-atm-acct-size: 17px;
+  --wof2-atm-name-size: 13px;
+  --wof2-atm-chip-h: 30px;
+  --wof2-atm-gap: 8px;
+
+  width: 100%;
+  max-width: var(--wof2-atm-maxw, 360px);
+  height: var(--wof2-atm-h, 190px);
+  margin: 0 0 12px 0;
+  padding: var(--wof2-atm-pad, 16px);
+  border-radius: var(--wof2-atm-radius, 16px);
+  background: var(--wof2-atm-bg, linear-gradient(135deg, #1e3c72 0%, #2a5298 100%));
+  color: var(--wof2-atm-text, #ffffff);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.wof2-atm-top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wof2-atm-logo {
+  height: var(--wof2-atm-logo-h, 34px);
+  max-width: 60%;
+  object-fit: contain;
+  display: block;
+}
+
+.wof2-atm-logo-fallback {
+  height: var(--wof2-atm-logo-h, 34px);
+  width: var(--wof2-atm-logo-h, 34px);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  display: block;
+}
+
+/* spinner lingkaran (gaya .wo-status-spinner) */
+.wof2-atm-spinner {
+  width: var(--wof2-atm-spinner-size, 40px);
+  height: var(--wof2-atm-spinner-size, 40px);
+  flex: 0 0 auto;
+  display: block;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: var(--wof2-atm-spinner-thickness, 4px) solid var(--wof2-atm-spinner-track, rgba(255, 255, 255, 0.25));
+  border-top-color: var(--wof2-atm-spinner-head, #ffffff);
+  animation: wof2-atm-spin 2s linear infinite;
+}
+
+@keyframes wof2-atm-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.wof2-atm-bank {
+  font-size: var(--wof2-atm-bank-size, 15px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: var(--wof2-atm-gap, 8px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wof2-atm-acctrow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  margin-top: var(--wof2-atm-gap, 8px);
+}
+
+.wof2-atm-acct {
+  font-size: var(--wof2-atm-acct-size, 17px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.wof2-atm-chip {
+  height: var(--wof2-atm-chip-h, 30px);
+  width: auto;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+}
+
+.wof2-atm-name {
+  font-size: var(--wof2-atm-name-size, 13px);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-top: var(--wof2-atm-gap, 8px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 </style>
 <style>
 .app-body.wof2-sticky-host {
