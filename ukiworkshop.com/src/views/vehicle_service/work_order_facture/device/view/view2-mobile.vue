@@ -6,10 +6,10 @@
 </template>
 
 <script>
+import wofView2 from './view2-mixin.js';
+
 export default {
   name: 'ViewWofMobile',
-  props: {
-    models: { type: Object, default: () => ({}) },
-  },
-};
+  mixins: [wofView2],
+}
 </script>

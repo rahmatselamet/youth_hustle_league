@@ -257,22 +257,6 @@
 				feedbackMessage: '',
 				showDepositInfo: false,      // <--- Tambah ini
         		depositCustName: '',         // <--- Tambah ini
-				specialDiscountUnlocked: false,
-				loadingSpecialDiscount: false,
-    			specialDiscountLoadingMessage: '',
-    			maxSpecialDiscount: 0,
-				specialDiscountInfo: { // untuk tahu info hitungan special discount
-      				freq: null,
-      				gross_profit: null,
-      				percent: null,
-    			},
-				pph21Switch: false,
-        		pph21Manual: false,
-        		pph21Value: 0,
-				serviceDiscountSwitch: false,
-        		serviceDiscountValue: 0,
-        		serviceDiscountNote: '',
-				showServiceDiscountRow: false,
 				discountDetailsMap: {}, // {id: {name, discount_type, value, ...}}
         		showDiscountInfo: false,
         		selectedDiscount: null,
@@ -298,7 +282,6 @@
 			let _ = this
 			_.getById();
             _.fetchRoles();
-			this.showServiceDiscountRow = !!this.models.service_discount_active;
 		},
 		watch: {
     		'models.customer': {
@@ -315,54 +298,6 @@
                 		this.fetchCustomerDeposits(this.models.customer.id);
             		}
         		}
-    		},
-			'models.special_discount': {
-    			handler(val) {
-        			// Jika special_discount diubah ke 0, kunci lagi kolom dan munculkan plane
-        			if (Number(val) === 0) {
-            			this.specialDiscountUnlocked = false;
-        			}
-        			// Batasi agar tidak melebihi maxSpecialDiscount
-        			if (this.maxSpecialDiscount && Number(val) > Number(this.maxSpecialDiscount)) {
-            			this.models.special_discount = this.maxSpecialDiscount;
-        			}
-    			}
-			},
-			'models.pph21_active': {
-        		handler(val) {
-            		this.pph21Switch = !!val;
-            		if (val) {
-                		this.pph21Value = this.models.pph21;
-            		} else {
-                		this.pph21Value = 0;
-            		}
-        		},
-        		immediate: true
-    		},
-			'models.service_discount_active': {
-        		handler(val) {
-					this.showServiceDiscountRow = !!val;
-            		this.serviceDiscountSwitch = !!val;
-            		if (val) {
-                		this.serviceDiscountValue = this.models.service_discount;
-            		} else {
-                		this.serviceDiscountValue = 0;
-		            }
-        		},
-        		immediate: true
-    		},
-			showServiceDiscountRow(val) {
-        		if (!val) {
-		            this.serviceDiscountSwitch = false;
-        		    this.serviceDiscountValue = 0;
-            		this.updateServiceDiscount(); // update ke backend
-		        }
-    		},
-			serviceDiscountValue(val) {
-        		const max = this.getMaxServiceDiscount();
-        		if (Number(val) > max) {
-            		this.serviceDiscountValue = max;
-		        }
     		},
 		},
 		mounted(){
@@ -480,24 +415,6 @@
 						}))
 					}).catch((error) => _.$refs.response.setResponse(error.response.data.message, 'danger'));
 			},
-			updateSpecialDiscount(){
-				const _ = this;
-				_.$axios.post(`${api.wo_facture}/special_discount/${_.$route.params.id}`, {
-					special_discount: _.models.special_discount,
-				})
-				.then(() => {
-					_.getById();
-				});
-			},
-			updateNote(){
-				const _ = this;
-				_.$axios.post(`${api.wo_facture}/update_note/${_.$route.params.id}`, {
-					insurance_item: _.models.insurance_item,
-				})
-				.then(() => {
-					_.getById();
-				});
-			},
 			rateWo(){
 				const _ = this;
 				_.$axios.post(`${api.wo}/rate/${_.models.work_order_id}`, {
@@ -558,167 +475,6 @@
 					this.feedbackMessage = '" Wow !!! We are very happy to receive such a high ranking. May you always be healthy and continue to be blessed with good fortune. Thank you ! "';
 				}
 			},
-			async startSpecialDiscountLoading() {
-    			const _ = this;
-    				_.loadingSpecialDiscount = true;
-    				_.specialDiscountLoadingMessage = "ask to management programs.";
-    				// Step 1
-    				setTimeout(() => {
-      					_.specialDiscountLoadingMessage = "system trying to calculate this facture.";
-      						// Step 2
-      						setTimeout(() => {
-        						_.specialDiscountLoadingMessage = "looking into the possibility of giving a discount.";
-        						// Step 3
-        						setTimeout(() => {
-          							_.specialDiscountLoadingMessage = "waiting for calculate discount.";
-          							// Step 4
-          							setTimeout(async () => {
-            							// Selesai loading, jalankan kalkulasi
-            							await _.unlockAndCalculateSpecialDiscount();
-            							_.loadingSpecialDiscount = false;
-            							_.specialDiscountLoadingMessage = '';
-          							}, 5000);
-        						}, 3000);
-      						}, 3000);
-    				}, 4000);
-  			},
-  			async unlockAndCalculateSpecialDiscount() {
-    			const _ = this;
-    			try {
-      				const res = await _.$axios.post(`${api.wo_facture}/calculate-special-discount/${_.$route.params.id}`);
-      				const maxDiscount = res.data.data.special_discount;
-      				_.models.special_discount = maxDiscount;
-      				_.specialDiscountUnlocked = true;
-      				_.maxSpecialDiscount = maxDiscount;
-					// Simpan info kalkulasi ( utk tau hasil hitungan special discount)
-    				_.specialDiscountInfo.freq = res.data.data.freq;
-    				_.specialDiscountInfo.gross_profit = res.data.data.gross_profit;
-    				_.specialDiscountInfo.percent = res.data.data.percent;
-      				// Langsung simpan ke backend
-      				await _.$axios.post(`${api.wo_facture}/special_discount/${_.$route.params.id}`, {
-        				special_discount: maxDiscount,
-      				});
-      				_.getById(); // refresh data dari backend
-    			} catch (e) {
-      				_.$refs.response.setResponse('Failed to calculate special discount', 'danger');
-    			}
-  			},
-    		updateSpecialDiscount() {
-    			const _ = this;
-    			// Batasi input user tidak boleh melebihi maxSpecialDiscount
-    			if (_.maxSpecialDiscount && Number(_.models.special_discount) > Number(_.maxSpecialDiscount)) {
-        			_.models.special_discount = _.maxSpecialDiscount;
-    			}
-    			// Jika user hapus jadi 0, kunci lagi kolom
-    			if (_.models.special_discount == 0) {
-        			_.specialDiscountUnlocked = false;
-    			}
-    			_.$axios.post(`${api.wo_facture}/special_discount/${_.$route.params.id}`, {
-        			special_discount: _.models.special_discount,
-    			})
-    			.then(() => {
-        			_.getById();
-    			});
-			},
-			async updatePph21() {
-        		const _ = this;
-        		await _.$axios.post(`${api.wo_facture}/update-pph21/${_.$route.params.id}`, {
-            		pph21: _.pph21Value,
-            		pph21_active: _.pph21Switch,
-        		});
-        		_.getById();
-    		},
-    		onTogglePph21(val) {
-    			this.pph21Switch = val;
-    			if (val) {
-        			// Hitung subtotal service
-        			const subtotalService = (this.models.services || []).reduce((sum, svc) => sum + Number(svc.subtotal || 0), 0);
-        			const coupon = Number(this.models.coupon_discount || 0);
-        			this.pph21Value = Math.round(0.025 * (subtotalService - coupon));
-    			} else {
-        			this.pph21Value = 0;
-    			}
-    			this.updatePph21();
-			},
-    		onManualPph21Input(val) {
-        		this.pph21Value = val;
-        		this.updatePph21();
-    		},
-			async updateServiceDiscount() {
-        		const _ = this;
-		        await _.$axios.post(`${api.wo_facture}/update-service-discount/${_.$route.params.id}`, {
-        		    service_discount: _.serviceDiscountValue,
-            		service_discount_active: _.serviceDiscountSwitch,
-        		});
-        		_.getById();
-    		},
-    		// onToggleServiceDiscount(val) {
-    		// 	this.serviceDiscountSwitch = val;
-    		// 	if (val) {
-        	// 		// Hitung subtotal service
-        	// 		const subtotalService = (this.models.services || []).reduce((sum, svc) => sum + Number(svc.subtotal || 0), 0);
-        	// 		const coupon = Number(this.models.coupon_discount || 0);
-			//         // Ganti optional chaining dengan pengecekan manual
-        	// 		const percentage = this.models.branch && this.models.branch.service_discount_percentage
-            // 			? Number(this.models.branch.service_discount_percentage)
-            // 			: 0;
-        	// 		this.serviceDiscountValue = Math.round(percentage / 100 * (subtotalService - coupon));
-			//     } else {
-        	// 		this.serviceDiscountValue = 0;
-			//     }
-    		// 	this.updateServiceDiscount();
-			// },
-			// jika di bawah 200rb, diskon service tetap 5rb
-			onToggleServiceDiscount(val) {
-    			this.serviceDiscountSwitch = val;
-    			if (val) {
-        			// Hitung subtotal service
-        			const subtotalService = (this.models.services || []).reduce((sum, svc) => sum + Number(svc.subtotal || 0), 0);
-        			const coupon = Number(this.models.coupon_discount || 0);
-        			const afterCoupon = subtotalService - coupon;
-        			const percentage = this.models.branch && this.models.branch.service_discount_percentage
-            			? Number(this.models.branch.service_discount_percentage)
-            			: 0;
-        			if (afterCoupon < 200000) {
-            			this.serviceDiscountValue = 5000;
-        			} else {
-            			this.serviceDiscountValue = Math.round(percentage / 100 * afterCoupon);
-			        }
-    			} else {
-        			this.serviceDiscountValue = 0;
-			    }
-    			this.updateServiceDiscount();
-			},
-    		onManualServiceDiscountInput(val) {
-    			const max = this.getMaxServiceDiscount();
-    			if (Number(val) > max) {
-        			this.serviceDiscountValue = max;
-    			} else {
-        			this.serviceDiscountValue = val;
-			    }
-    			this.updateServiceDiscount();
-			},
-			getMaxServiceDiscount() {
-        		const subtotalService = (this.models.services || []).reduce((sum, svc) => sum + Number(svc.subtotal || 0), 0);
-        		const coupon = Number(this.models.coupon_discount || 0);
-        		const afterCoupon = subtotalService - coupon;
-        		const percentage = this.models.branch && this.models.branch.service_discount_percentage
-            		? Number(this.models.branch.service_discount_percentage)
-            		: 0;
-        		if (afterCoupon < 200000) {
-            		return 5000;
-        		} else {
-		            return Math.round(percentage / 100 * afterCoupon);
-		        }
-    		},
-			onInputServiceDiscount(val) {
-		        const max = this.getMaxServiceDiscount();
-        		if (Number(val) > max) {
-            		this.serviceDiscountValue = max;
-        		} else {
-            		this.serviceDiscountValue = val;
-		        }
-    		},
 			async fetchAllDiscountDetails() {
   				const ids = new Set();
   				(this.models.services || []).forEach(s => { if (s.discount_id) ids.add(s.discount_id); });
@@ -752,46 +508,46 @@
 					.catch(() => { _.roles = []; });
 			},
 			viewPayment(row) {
-  this.selectedPayment = row;
-  this.$bvModal.show('viewWofPayment');
-},
-voidPayment(payment) {
-  const _ = this;
-  _.$dialog.confirm(
-    `
-      <div class="delete-dialog-custom text-center">
-        <i class="fa fa-exclamation text-danger fa-5x mt-2 mb-2"></i>
-        <div class="mb-1 mt-3 font-weight-bold">Are you sure<br>you want to void this payment ?</div>
-      </div>
-    `,
-    {
-      okText: '<i class="fa fa-hand-paper-o"></i> Yes, Void',
-      okClass: 'btn btn-danger btn-delete-dialog',
-      cancelText: 'Cancel',
-      html: true
-    })
-    .then(() => {
-      _.$axios.delete(`${api.wo_facture_payment}/${payment.id}`)
-      .then(() => {
-        _.$bvModal.hide('viewWofPayment');
-        _.$refs.response.setResponse('Payment voided successfully', 'success');
-        _.getById();
-      }).catch((error) => _.$refs.response.setResponse(error.response.data.message, 'danger'))
-    });
-},
-printReceipt(payment) {
-  window.open(payment.print_url);
-},
-async fetchDepositNumber(depositId) {
-  if (!depositId) return;
-  if (this.depositNumbers[depositId]) return;
-  try {
-    const res = await this.$axios.get(`/customer-deposit/${depositId}`);
-    this.$set(this.depositNumbers, depositId, res.data.data.no);
-  } catch (e) {
-    this.$set(this.depositNumbers, depositId, '-');
-  }
-},
+  				this.selectedPayment = row;
+  				this.$bvModal.show('viewWofPayment');
+			},
+			voidPayment(payment) {
+  				const _ = this;
+  				_.$dialog.confirm(
+    			`
+      				<div class="delete-dialog-custom text-center">
+        				<i class="fa fa-exclamation text-danger fa-5x mt-2 mb-2"></i>
+        				<div class="mb-1 mt-3 font-weight-bold">Are you sure<br>you want to void this payment ?</div>
+      				</div>
+    			`,
+    			{
+      				okText: '<i class="fa fa-hand-paper-o"></i> Yes, Void',
+      				okClass: 'btn btn-danger btn-delete-dialog',
+      				cancelText: 'Cancel',
+      				html: true
+    			})
+    			.then(() => {
+      				_.$axios.delete(`${api.wo_facture_payment}/${payment.id}`)
+      				.then(() => {
+        				_.$bvModal.hide('viewWofPayment');
+        				_.$refs.response.setResponse('Payment voided successfully', 'success');
+        				_.getById();
+      				}).catch((error) => _.$refs.response.setResponse(error.response.data.message, 'danger'))
+    			});
+			},
+			printReceipt(payment) {
+  				window.open(payment.print_url);
+			},
+			async fetchDepositNumber(depositId) {
+  				if (!depositId) return;
+  				if (this.depositNumbers[depositId]) return;
+  				try {
+    				const res = await this.$axios.get(`/customer-deposit/${depositId}`);
+    				this.$set(this.depositNumbers, depositId, res.data.data.no);
+  				} catch (e) {
+    				this.$set(this.depositNumbers, depositId, '-');
+  				}
+			},
 		},
 	}
 </script>
