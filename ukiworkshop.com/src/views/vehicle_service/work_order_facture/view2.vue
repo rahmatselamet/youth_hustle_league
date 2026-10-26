@@ -26,7 +26,7 @@
 
 				<!-- ============ FOOTER BUTTONS (tetap di container, gaya estimation) ============ -->
 				<template #footer>
-					<div class="d-flex justify-content-between align-items-center">
+					<div class="d-flex justify-content-between align-items-center wo-view-footer">
 						<div>
 							<button type="button" variant="light" class="btn-action text-muted" @click="$router.go(-1)">
 								<i class="fa fa-arrow-left mr-2"></i>
@@ -66,6 +66,8 @@
 					</div>
 				</template>
 			</b-card>
+			<!-- FAB SPEED-DIAL (mobile) -->
+			<fab-speed-dial v-if="isMobileView" :items="fabItems" />
 		</div>
 		<b-modal id="viewWofPayment" size="md" hide-footer hide-header>
   <div v-if="selectedPayment">
@@ -223,6 +225,7 @@
     import ViewWofDesktop from './device/view/view2-desktop.vue';
 	import ViewWofTablet from './device/view/view2-tablet.vue';
 	import ViewWofMobile from './device/view/view2-mobile.vue';
+	import FabSpeedDial from '@/components/fab_speed_dial.vue';
 
 	export default {
 		name: 'ViewWorkOrderFacture',
@@ -233,6 +236,7 @@
 			ViewWofDesktop,
 			ViewWofTablet,
 			ViewWofMobile,
+			FabSpeedDial,
 		},
 		data() {
 			return {
@@ -277,6 +281,37 @@
 				if (this.isTabletView) return 'ViewWofTablet';
 				return 'ViewWofDesktop';
 			},
+			fabItems() {
+    const _ = this;
+    const items = [];
+
+    if (_.models.status === 'waiting_payment') {
+        if (_.$store.state.permission.delete) {
+            items.push({ icon: 'fa fa-trash', title: 'Delete', class: 'is-danger', click: () => _.destroy() });
+        }
+        if (_.$store.state.permission.create && _.$store.state.permission.update) {
+            items.push({ icon: 'fa fa-ban', title: 'Cancel', class: 'is-danger', click: () => _.checkCancelFacture() });
+        }
+        if (_.$store.state.permission.update) {
+            items.push({ icon: 'fa fa-pencil', title: 'Edit', class: 'is-primary', click: () => _.$router.push(`/${_.config.uri}/edit/${_.models.id}`) });
+        }
+    }
+    if (_.models.status !== 'cancel' && _.$store.state.permission.payment && _.models.is_close === false) {
+        items.push({ icon: 'fa fa-star text-success', title: 'Satisfaction', click: () => _.$bvModal.show('CustomerSatisfactionModal') });
+    }
+    if (_.models.status !== 'cancel') {
+        items.push({
+            icon: 'fa fa-print',
+            title: 'Print',
+            children: [
+                { label: 'Invoice (Image)', click: () => _.printFactureImage() },
+                { label: 'Invoice (PDF)', click: () => _.printFacture() },
+                { label: 'Delivery Note', click: () => _.printDeliveryNote() },
+            ],
+        });
+    }
+    return items;
+},
 		},
 		created() {
 			let _ = this
