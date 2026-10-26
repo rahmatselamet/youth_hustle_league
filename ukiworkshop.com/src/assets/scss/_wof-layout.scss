@@ -40,6 +40,21 @@
   --wof2-info5-pct: 73;        /* porsi tinggi info-5 thd kolom wo-info (SATUAN: angka 0-100, tanpa %). Area judul otomatis = 100 - nilai ini */
   --wof2-info5-min: 220px;     /* pengaman: info-5 tidak boleh lebih pendek dari ini */
 
+  /* ---------- KNOB : info-5 (customer/PIC) internals ---------- */
+  --wof2-info5-avatar: 75px;        /* diameter avatar customer */
+  --wof2-info5-name-size: 18px;     /* ukuran nama customer */
+  --wof2-info5-line-size: 14px;     /* ukuran baris Phone/PIC */
+  --wof2-info5-address-size: 12px;  /* ukuran alamat */
+  --wof2-info5-weather-size: 45px;  /* ukuran icon cuaca */
+  --wof2-info5-content-gap: 12px;   /* gap vertikal isi info-5 */
+  --wof2-info5-customer-gap: 12px;  /* gap avatar <-> nama */
+  --wof2-info5-address-gap: 8px;    /* gap icon <-> teks alamat */
+
+  /* ---------- KNOB : lebar vehicle-pic & wo-info pada baris row-veh ---------- */
+  --wof2-veh-w: 40%;          /* lebar vehicle-pic */
+  --wof2-info-w: 60%;         /* lebar wo-info */
+  --wof2-row-veh-gap: 0px;    /* jarak vehicle-pic & wo-info */
+
   /* ---------- KNOB : Issue Information (baris baru di bawah vehicle) ---------- */
   --wof2-issue-min: 220px;      /* tinggi minimum area issue */
   --wof2-issue-maxh: none;      /* batas tinggi maks (contoh: 400px) untuk scroll internal */
@@ -58,6 +73,10 @@
 
   /* ---------- KNOB : sticky kolom kanan ---------- */
   --wof2-right-sticky-top: 100px;  /* jarak dari atas viewport saat kolom kanan sticky (ubah untuk adjust) */
+
+  --wof2-pay-col-date: 80px;
+  --wof2-pay-col-no: 118px;
+  --wof2-pay-col-kasir: 115px;
 }
 
 /* ----- KERANGKA 2 KOLOM ----- */
@@ -335,6 +354,16 @@
   min-height: 0;
   max-height: none;
   margin-top: var(--wof2-area-gap, 12px);
+  flex-wrap: nowrap;
+  gap: var(--wof2-row-veh-gap, 0px);
+}
+.view-wof-2 .wof2-row-veh .wo-vehicle-pic {
+  width: var(--wof2-veh-w, 40%);
+  min-width: 0;
+  max-width: var(--wof2-veh-w, 40%);
+  flex: 0 0 var(--wof2-veh-w, 40%);
+  padding: 0 6px 0 0;
+  box-sizing: border-box;
 }
 /* KOLOM wo-info di baris vehicle : flex vertikal.
    Judul (atas) + info-5 (bawah, rata bawah) berbagi tinggi kolom
@@ -348,6 +377,11 @@
   align-self: stretch;
   min-height: 0;
   min-width: 0;
+  width: var(--wof2-info-w, 60%);
+  max-width: var(--wof2-info-w, 60%);
+  flex: 1 1 var(--wof2-info-w, 60%);
+  padding: 0 0 0 6px;
+  box-sizing: border-box;
 }
 /* ATAS : area judul — porsi = 100 - info5-pct. Menimpa height:100% global. */
 .view-wof-2 .wof2-cust-title {
@@ -431,6 +465,35 @@
   height: 100%;
   min-height: 0;
   flex: 1 1 auto;
+}
+
+/* =============================================================
+   INFO-5 INTERNALS (customer/PIC) — adjustable via CSS knobs
+   (scoped ke .view-wof-2 supaya WO tidak terpengaruh)
+   ============================================================= */
+.view-wof-2 .wo-info5-weather img {
+  width: var(--wof2-info5-weather-size, 45px);
+  height: var(--wof2-info5-weather-size, 45px);
+}
+.view-wof-2 .wo-info5-content {
+  gap: var(--wof2-info5-content-gap, 12px);
+}
+.view-wof-2 .wo-info5-customer {
+  gap: var(--wof2-info5-customer-gap, 12px);
+}
+.view-wof-2 .wo-info5-avatar img {
+  width: var(--wof2-info5-avatar, 75px);
+  height: var(--wof2-info5-avatar, 75px);
+}
+.view-wof-2 .wo-info5-name {
+  font-size: var(--wof2-info5-name-size, 18px);
+}
+.view-wof-2 .wo-info5-line {
+  font-size: var(--wof2-info5-line-size, 14px);
+}
+.view-wof-2 .wo-info5-address {
+  gap: var(--wof2-info5-address-gap, 8px);
+  font-size: var(--wof2-info5-address-size, 12px);
 }
 
 /* =============================================================
@@ -1003,13 +1066,16 @@
 
 /* Baris atas : Date | No | Icon+Amount | Foto+Nama | Eye */
 .wof2-payment-row {
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: var(--wof2-pay-col-date, 88px) var(--wof2-pay-col-no, 88px) minmax(0, 1fr) var(--wof2-pay-col-kasir, 118px) 28px 28px;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   min-width: 0;
-  flex-wrap: wrap;
+}
+.wof2-pay-slot {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
 }
 
 .wof2-pay-date {
@@ -1092,10 +1158,16 @@
 .wof2-kasir-name-sm {
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.2;
-  overflow-wrap: break-word;
-  word-break: break-word;
+  line-height: 1.25;
   min-width: 0;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-height: 2.5em;
 }
 
 /* Tombol mata (paling kanan, tidak melar) */
@@ -1565,6 +1637,56 @@
   margin: 0 0 6px 0;
   box-sizing: border-box;
 }
+.wof2-atm-wrap {
+  position: relative;
+}
+
+.wof2-atm-fullsize {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.wof2-atm-fullsize:hover {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.wof2-transfer-info {
+  text-align: center;
+  line-height: 1.6;
+}
+
+.wof2-transfer-bank {
+  font-weight: 700;
+  font-size: 4rem;
+  color:#666666
+}
+
+.wof2-transfer-acct {
+  font-size: 5rem;
+  letter-spacing: 2px;
+}
+
+.wof2-transfer-name {
+  font-size: 3rem;
+  color:#666666
+}
+
+.wof2-transfer-amount {
+  font-size: 1.5rem;
+  color:#666666
+}
 /* ====== ATM CARD VISUAL (payment method code 02) ====== */
 .wof2-atm-card {
   /* ---------- KNOB : mudah di-adjust ---------- */
@@ -1601,6 +1723,58 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
   overflow: hidden;
   position: relative;
+}
+
+/* ====== ATM CARD VARIAN BESAR (modal full-size) ====== */
+.wof2-atm-card.wof2-atm-card--xl {
+  --wof2-atm-maxw: 647px;
+  --wof2-atm-h: 400px;
+  --wof2-atm-radius: 22px;
+  --wof2-atm-pad: 26px;
+  --wof2-atm-logo-h: 88px;
+  --wof2-atm-spinner-size: 56px;
+  --wof2-atm-spinner-thickness: 7px;
+  --wof2-atm-bank-size: 32px;
+  --wof2-atm-acct-size: 58px;
+  --wof2-atm-name-size: 32px;
+  --wof2-atm-chip-h: 62px;
+  --wof2-atm-gap: 12px;
+  margin: 0 auto 16px auto;
+}
+
+/* ====== MODAL ATM TRANSFER : lebar per device (KNOB) ====== */
+.wof2-atm-modal-desktop {
+  --wof2-atm-modal-maxw: 720px;   /* KNOB: lebar modal ATM desktop */
+}
+.wof2-atm-modal-desktop .modal-dialog {
+  max-width: var(--wof2-atm-modal-maxw) !important;
+}
+
+.wof2-atm-modal-tablet {
+  --wof2-atm-modal-maxw: 560px;   /* KNOB: lebar modal ATM tablet */
+}
+.wof2-atm-modal-tablet .modal-dialog {
+  max-width: var(--wof2-atm-modal-maxw) !important;
+}
+
+/* ====== MODAL ATM (tablet) : skala kartu --xl agar pas (KNOB) ====== */
+.wof2-atm-modal-tablet .wof2-atm-card.wof2-atm-card--xl {
+  --wof2-atm-maxw: 501px;         /* KNOB */
+  --wof2-atm-h: 310px;            /* KNOB */
+  --wof2-atm-radius: 18px;
+  --wof2-atm-pad: 20px;
+  --wof2-atm-logo-h: 64px;
+  --wof2-atm-spinner-size: 42px;
+  --wof2-atm-spinner-thickness: 6px;
+  --wof2-atm-bank-size: 24px;
+  --wof2-atm-acct-size: 44px;
+  --wof2-atm-name-size: 24px;
+  --wof2-atm-chip-h: 48px;
+  --wof2-atm-gap: 10px;
+}
+
+.wof2-atm-modal-tablet .wof2-transfer-amount b {
+  font-size: 1.5rem;   /* KNOB */
 }
 
 .wof2-atm-top {

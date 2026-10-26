@@ -138,7 +138,7 @@
                     <div class="wo-info5-nama">
                       <p class="wo-info5-name">{{ factureCustomer.name }}</p>
                       <p class="wo-info5-line"><i class="fa fa-phone text-success"></i> Phone : {{ factureCustomer.phone }}</p>
-                      <p class="wo-info5-line"><i class="fa fa-user text-muted"></i> PIC : {{ picName }} | {{ picPhone }}</p>
+                      <p class="wo-info5-line" style="white-space: wrap;"><i class="fa fa-user text-muted"></i> PIC : {{ picName }} | {{ picPhone }}</p>
                     </div>
                   </div>
                   <div class="wo-info5-address">
@@ -166,7 +166,7 @@
                   <img src="/img/icon/box.png" alt="Insurance Item" class="wof2-note-icon" />
                 </label>
                 <div v-if="$store.state.permission.payment && models.status !== 'paid'" class="wof2-note-value wof2-note-value-input">
-                  <input type="text" v-model="models.insurance_item" @blur="updateNote" class="form-control wof2-note-input"/>
+                  <input type="text" v-model="models.insurance_item" @blur="updateNote" class="form-control wof2-note-input" placeholder="Insurance Item"/>
                 </div>
                 <p v-else class="wof2-note-value">{{ models.insurance_item || "-" }}</p>
               </div>
@@ -452,6 +452,44 @@
                       </div>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    class="wof2-atm-fullsize"
+                    title="Full size"
+                    @click="$bvModal.show('wof2AtmTransferModal')"
+                  >
+                    <i class="fa fa-expand"></i>
+                  </button>
+                  <b-modal id="wof2AtmTransferModal" size="xl" hide-footer hide-header centered modal-class="wof2-atm-modal-desktop">
+                    <b-card class="position-relative text-center">
+                      <i class="fa fa-close btn-close-modal" @click="$bvModal.hide('wof2AtmTransferModal')"></i>
+                      <div class="wof2-atm-card wof2-atm-card--xl mt-2">
+                        <div class="wof2-atm-top">
+                          <img
+                            v-if="branchSidebarLogoUrl"
+                            :src="branchSidebarLogoUrl"
+                            class="wof2-atm-logo"
+                            alt="Branch Logo"
+                          />
+                          <span v-else class="wof2-atm-logo-fallback"></span>
+                          <span class="wof2-atm-spinner" aria-hidden="true"></span>
+                        </div>
+                        <div class="wof2-atm-bottom">
+                          <div class="wof2-atm-bottom-left">
+                            <div class="wof2-atm-bank">{{ selectedWallet ? (selectedWallet.bank_name || '-') : '-' }}</div>
+                            <div class="wof2-atm-acct">{{ selectedWallet ? formatAccountNumber(selectedWallet.account_number) : '-' }}</div>
+                            <div class="wof2-atm-name">{{ selectedWallet ? (selectedWallet.account_name || '-') : '-' }}</div>
+                          </div>
+                          <div class="wof2-atm-bottom-right">
+                            <img src="/img/icon/chip.png" class="wof2-atm-chip" alt="Chip" />
+                          </div>
+                        </div>
+                      </div>
+                      <div class="wof2-transfer-amount mt-3">
+                        Amount : <b style="color: var(--uki-brand); font-size: 2rem;">{{ paymentForm.payment_amount | currency }}</b>
+                      </div>
+                    </b-card>
+                  </b-modal>
                 </div>
 
                 <b-form-group label="">
@@ -683,6 +721,7 @@
                     >
                       <i class="fa fa-file"></i>
                     </button>
+                    <span v-else class="wof2-pay-slot" aria-hidden="true"></span>
                     <button type="button" class="wof2-view-payment" title="View Payment" @click.stop="viewPayment(row)">
                       <i class="fa fa-eye"></i>
                     </button>
@@ -880,6 +919,25 @@ export default {
 }
 </script>
 <style scoped>
+.view-wof-2 {
+  /* ---------- KNOB : lebar vehicle-pic & wo-info (desktop) ---------- */
+  --wof2-veh-w: 45%;          /* lebar vehicle-pic */
+  --wof2-info-w: 55%;         /* lebar wo-info */
+  --wof2-row-veh-gap: 0px;    /* jarak vehicle-pic & wo-info */
+
+  /* ---------- KNOB : info-5 (customer/PIC) (desktop) ---------- */
+  --wof2-info5-pct: 73;              /* porsi tinggi info-5 */
+  --wof2-info5-min: 220px;           /* min-height info-5 */
+  --wof2-info5-avatar: 65px;         /* diameter avatar */
+  --wof2-info5-name-size: 16px;      /* ukuran nama */
+  --wof2-info5-line-size: 12px;      /* ukuran baris Phone/PIC */
+  --wof2-info5-address-size: 12px;   /* ukuran alamat */
+  --wof2-info5-weather-size: 45px;   /* ukuran icon cuaca */
+  --wof2-info5-content-gap: 12px;    /* gap vertikal isi */
+  --wof2-info5-customer-gap: 12px;   /* gap avatar <-> nama */
+  --wof2-info5-address-gap: 8px;     /* gap icon <-> teks alamat */
+}
+
 /* SAMAKAN ukuran gambar vehicle dengan WO desktop.
    (Pola specificity sama seperti WO : .view-xxx .vehicle-pic 0-3-0
     menang atas scoped component 0-2-0, tidak bocor ke halaman lain.) */
