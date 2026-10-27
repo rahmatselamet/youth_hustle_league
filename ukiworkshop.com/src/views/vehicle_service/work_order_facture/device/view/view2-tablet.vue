@@ -997,9 +997,9 @@ export default {
   --wof2-info5-pct: 73;              /* porsi tinggi info-5 */
   --wof2-info5-min: 200px;           /* min-height info-5 */
   --wof2-info5-avatar: 62px;         /* diameter avatar */
-  --wof2-info5-name-size: 14px;      /* ukuran nama */
-  --wof2-info5-line-size: 11px;      /* ukuran baris Phone/PIC */
-  --wof2-info5-address-size: 11px;   /* ukuran alamat */
+  --wof2-info5-name-size: 16px;      /* ukuran nama */
+  --wof2-info5-line-size: 12px;      /* ukuran baris Phone/PIC */
+  --wof2-info5-address-size: 12px;   /* ukuran alamat */
   --wof2-info5-weather-size: 45px;   /* ukuran icon cuaca */
   --wof2-info5-content-gap: 12px;    /* gap vertikal isi */
   --wof2-info5-customer-gap: 12px;   /* gap avatar <-> nama */
