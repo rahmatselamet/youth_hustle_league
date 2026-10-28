@@ -944,6 +944,23 @@ export default {
   /* Service Information : lebar kolom head (persentase) */
   --wof2-svc-head-title-w: 72%;
   --wof2-svc-head-price-w: 24%;
+
+  /* --- Tab Payment : font-size (adjustable, tanpa slide-vertical) --- */
+  --wof2-tabpay-payment-title-size: 14px;     /* judul "Payment Information" */
+  --wof2-tabpay-deposit-alert-size: 10px;     /* alert deposit */
+  --wof2-tabpay-pay-date-size: 13px;          /* tanggal payment card */
+  --wof2-tabpay-pay-no-size: 13px;            /* no payment */
+  --wof2-tabpay-pay-amt-size: 13px;           /* amount payment card */
+  --wof2-tabpay-pay-method-size: 11px;        /* metode payment */
+  --wof2-tabpay-kasir-name-size: 12px;        /* nama kasir payment card */
+  --wof2-tabpay-empty-size: 13px;             /* empty state */
+  --wof2-tabpay-area-title-size: 14px;        /* judul area (Subtotal/Discount/Tax/Summary) */
+  --wof2-tabpay-summary-row-size: 13px;       /* baris summary */
+  --wof2-tabpay-disc-row-size: 13px;          /* baris diskon/pajak */
+  --wof2-tabpay-disc-note-size: 13px;         /* catatan pajak */
+  --wof2-tabpay-grand-total-size: 14px;       /* label grand total */
+  --wof2-tabpay-grand-total-value-size: 18px; /* nilai grand total */
+  --wof2-tabpay-pay-summary-row-size: 13px;   /* baris payment summary */
 }
 
 /* ============================================================
@@ -1302,5 +1319,55 @@ export default {
 }
 .wof2-atm-modal-mobile .modal-dialog {
   max-width: var(--wof2-atm-modal-maxw) !important;
+}
+
+/* ============================================================
+   TAB PAYMENT : font-size adjustable (mobile, tanpa slide-vertical)
+   Dibatasi ke .wof2-col-right agar form payment tidak ikut berubah.
+   ============================================================ */
+.view-wof-mobile .wof2-col-right .wof2-payment-title {
+  font-size: var(--wof2-tabpay-payment-title-size, 18px);
+}
+.view-wof-mobile .wof2-col-right .wof2-deposit-alert {
+  font-size: var(--wof2-tabpay-deposit-alert-size, 13px);
+}
+.view-wof-mobile .wof2-col-right .wof2-pay-date {
+  font-size: var(--wof2-tabpay-pay-date-size, 13px);
+}
+.view-wof-mobile .wof2-col-right .wof2-pay-no {
+  font-size: var(--wof2-tabpay-pay-no-size, 13px);
+}
+.view-wof-mobile .wof2-col-right .wof2-pay-center .wof2-pay-amt {
+  font-size: var(--wof2-tabpay-pay-amt-size, 13px);
+}
+.view-wof-mobile .wof2-col-right .wof2-pay-center .wof2-pay-method {
+  font-size: var(--wof2-tabpay-pay-method-size, 11px);
+}
+.view-wof-mobile .wof2-col-right .wof2-kasir-name-sm {
+  font-size: var(--wof2-tabpay-kasir-name-size, 12px);
+}
+.view-wof-mobile .wof2-col-right .wof2-payment-empty {
+  font-size: var(--wof2-tabpay-empty-size, 13px);
+}
+.view-wof-mobile .wof2-col-right .area-title {
+  font-size: var(--wof2-tabpay-area-title-size, 18px);
+}
+.view-wof-mobile .wof2-col-right .wof2-summary-row {
+  font-size: var(--wof2-tabpay-summary-row-size, 16px);
+}
+.view-wof-mobile .wof2-col-right .wof2-disc-row {
+  font-size: var(--wof2-tabpay-disc-row-size, 16px);
+}
+.view-wof-mobile .wof2-col-right .wof2-disc-note {
+  font-size: var(--wof2-tabpay-disc-note-size, 13px);
+}
+.view-wof-mobile .wof2-col-right .wof2-grand-total-row {
+  font-size: var(--wof2-tabpay-grand-total-size, 16px);
+}
+.view-wof-mobile .wof2-col-right .wof2-grand-total-value {
+  font-size: var(--wof2-tabpay-grand-total-value-size, 20px);
+}
+.view-wof-mobile .wof2-col-right .wof2-pay-summary-row {
+  font-size: var(--wof2-tabpay-pay-summary-row-size, 16px);
 }
 </style>
