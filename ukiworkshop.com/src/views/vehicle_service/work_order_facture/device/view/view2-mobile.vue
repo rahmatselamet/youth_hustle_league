@@ -166,7 +166,7 @@
       </div>
 
        <!-- Baris 3 : Issue Information (card list, samakan dengan WO mobile) -->
-      <div class="wof2-row-issue">
+      <div class="wof2-row-issue mt-0">
         <div class="area-box wof2-area-issue">
           <h6 class="area-title">Issue Information</h6>
           <template
@@ -273,7 +273,7 @@
       </div>
 
       <!-- Baris 5 : Service Information (card list, samakan dengan WO mobile) -->
-      <div class="wof2-row-service">
+      <div class="wof2-row-service mt-0">
         <div class="area-box wof2-area-service">
           <h6 class="area-title">Service Information</h6>
           <template v-if="(models.services || []).length > 0">
@@ -310,7 +310,7 @@
       </div>
 
       <!-- Baris 6 : Parts Information (card list, samakan dengan WO mobile) -->
-      <div class="wof2-row-parts">
+      <div class="wof2-row-parts mt-0">
         <div class="area-box wof2-area-parts">
           <h6 class="area-title">Parts Information</h6>
           <template v-if="(models.parts || []).length > 0">
@@ -1096,7 +1096,7 @@ export default {
 .view-wof-mobile .wof2-tab-bar {
   display: flex;
   gap: 8px;
-  margin: 10px 0;
+  margin: 0px 0;
 }
 .view-wof-mobile .wof2-tab-btn {
   flex: 1 1 0;
@@ -1141,7 +1141,7 @@ export default {
   display: flex;
   flex-direction: column;
   gap: var(--wof2-area-gap, 10px);
-  margin-top: var(--wof2-area-gap, 10px);
+  /* margin-top: var(--wof2-area-gap, 10px); */
   min-width: 0;
 }
 
