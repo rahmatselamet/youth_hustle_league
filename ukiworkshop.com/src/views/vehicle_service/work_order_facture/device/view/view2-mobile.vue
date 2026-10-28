@@ -19,6 +19,9 @@
             </div>
             <div class="wof2-cell-r">
               <p class="wof2-wo-no">{{ (models.work_order_detail && models.work_order_detail.no) || '-' }}</p>
+              <p v-if="models.work_order_detail && models.work_order_detail.wo_return_number" class="text-danger mb-0" style="font-size: 8px;">
+                {{ models.work_order_detail.wo_return_number }}
+              </p>
               <p class="wof2-wo-type">{{ (models.work_order_detail && models.work_order_detail.type) || '-' }}</p>
             </div>
           </div>
@@ -395,49 +398,56 @@
           <div v-if="paymentExpanded" class="wof2-payment-content">
             <div v-if="(payments || []).length > 0" class="wof2-payment-list">
               <div v-for="(row, k) in payments" :key="k" class="wof2-payment-card">
-                <!-- BARIS ATAS : Tanggal | No | Icon+Amount+Metode | Foto+Nama | Eye -->
-                <div class="wof2-payment-row">
-                    <div class="wof2-pay-date">{{ row.date | formatDate }}</div>
-                    <div class="wof2-pay-no">{{ row.no }}</div>
-                    <div class="wof2-pay-center">
-                      <img class="wof2-pay-icon" :src="paymentIcon(row.payment_method_detail)" :alt="paymentMethodName(row.payment_method_detail)" />
-                      <div class="wof2-pay-details">
-                        <div class="wof2-pay-amt">{{ row.payment_amount | currency }}</div>
-                        <div class="wof2-pay-method">{{ paymentMethodName(row.payment_method_detail) }}</div>
-                        <!-- DETAIL DEPOSIT (kode 05) -->
-                        <div
-                          v-if="row.payment_method_detail && row.payment_method_detail.code === '05' && row.customer_deposit_id"
-                          class="text-muted"
-                          style="font-size: 0.8em;"
-                        >
-                          <span v-if="depositNumbers[row.customer_deposit_id]">
-                            {{ depositNumbers[row.customer_deposit_id] }}
-                          </span>
-                          <span v-else>
-                            <span v-if="fetchDepositNumber(row.customer_deposit_id)"></span>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="wof2-pay-kasir">
-                      <img class="wof2-kasir-sm" :src="kasirPhotoFor(row.kasir_detail)" :alt="row.kasir_detail ? row.kasir_detail.name : ''" @error="kasirPhotoError = true" />
-                      <span class="wof2-kasir-name-sm">{{ row.kasir_detail ? row.kasir_detail.name : '-' }}</span>
-                    </div>
-                    <button
-                      v-if="row.receipt_url || row.receipt"
-                      type="button"
-                      class="wof2-view-payment"
-                      title="View Receipt"
-                      @click.stop="viewReceipt(row)"
-                    >
-                      <i class="fa fa-file"></i>
-                    </button>
-                    <span v-else class="wof2-pay-slot" aria-hidden="true"></span>
-                    <button type="button" class="wof2-view-payment" title="View Payment" @click.stop="viewPayment(row)">
-                      <i class="fa fa-eye"></i>
-                    </button>
-                  </div>
-              </div>
+  <!-- BARIS 1 : kiri = date (atas) + no (bawah) | kanan = kasir -->
+  <div class="wof2-pay-row1">
+    <div class="wof2-pay-row1-left">
+      <div class="wof2-pay-date">{{ row.date | formatDate }}</div>
+      <div class="wof2-pay-no">{{ row.no }}</div>
+    </div>
+    <div class="wof2-pay-kasir">
+      <img class="wof2-kasir-sm" :src="kasirPhotoFor(row.kasir_detail)" :alt="row.kasir_detail ? row.kasir_detail.name : ''" @error="kasirPhotoError = true" />
+      <span class="wof2-kasir-name-sm">{{ row.kasir_detail ? row.kasir_detail.name : '-' }}</span>
+    </div>
+  </div>
+
+  <!-- BARIS 2 : kiri = center (icon+amount+method) | kanan = tombol receipt & eye -->
+  <div class="wof2-pay-row2">
+    <div class="wof2-pay-center">
+      <img class="wof2-pay-icon" :src="paymentIcon(row.payment_method_detail)" :alt="paymentMethodName(row.payment_method_detail)" />
+      <div class="wof2-pay-details">
+        <div class="wof2-pay-amt">{{ row.payment_amount | currency }}</div>
+        <div class="wof2-pay-method">{{ paymentMethodName(row.payment_method_detail) }}</div>
+        <div
+          v-if="row.payment_method_detail && row.payment_method_detail.code === '05' && row.customer_deposit_id"
+          class="text-muted"
+          style="font-size: 0.8em;"
+        >
+          <span v-if="depositNumbers[row.customer_deposit_id]">
+            {{ depositNumbers[row.customer_deposit_id] }}
+          </span>
+          <span v-else>
+            <span v-if="fetchDepositNumber(row.customer_deposit_id)"></span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="wof2-pay-actions">
+      <button
+        v-if="row.receipt_url || row.receipt"
+        type="button"
+        class="wof2-view-payment"
+        title="View Receipt"
+        @click.stop="viewReceipt(row)"
+      >
+        <i class="fa fa-file"></i>
+      </button>
+      <span v-else class="wof2-pay-slot" aria-hidden="true"></span>
+      <button type="button" class="wof2-view-payment" title="View Payment" @click.stop="viewPayment(row)">
+        <i class="fa fa-eye"></i>
+      </button>
+    </div>
+  </div>
+</div>
             </div>
             <div v-else class="wof2-payment-empty">
               No Data Available
@@ -670,7 +680,7 @@
                   >
                     <i class="fa fa-expand"></i>
                   </button>
-                  <b-modal id="wof2AtmTransferModal" size="lg" hide-footer hide-header centered modal-class="wof2-atm-modal-tablet">
+                  <b-modal id="wof2AtmTransferModal" size="lg" hide-footer hide-header centered modal-class="wof2-atm-modal-mobile">
                     <b-card class="position-relative text-center">
                       <i class="fa fa-close btn-close-modal" @click="$bvModal.hide('wof2AtmTransferModal')"></i>
                       <div class="wof2-atm-card wof2-atm-card--xl mt-2">
@@ -712,7 +722,7 @@
                       @click="paymentViewMode ? null : selectPaymentMethod(v)"
                     >
                       <img class="wof2-pm-icon" :src="paymentIcon(v)" :alt="v.name" />
-                      <span class="wof2-pm-name">{{ v.name }}</span>
+                      <!-- <span class="wof2-pm-name">{{ v.name }}</span> -->
                     </div>
                   </div>
                   <input type="hidden" v-model="paymentForm.payment_method_id" />
@@ -790,25 +800,12 @@
                   label="Wallet"
                   style="margin-top: 1rem;"
                 >
-                  <div class="wof2-wallet-radios">
-                    <label
-                      v-for="(v, i) in masters.wallets"
-                      :key="i"
-                      class="wof2-wallet-radio"
-                      :class="{ 'is-active': paymentForm.wallet_id === v.id }"
-                    >
-                      <input
-                        type="radio"
-                        class="wof2-wallet-radio-input"
-                        name="wof2_wallet"
-                        :value="v.id"
-                        v-model="paymentForm.wallet_id"
-                        required
-                        :disabled="paymentViewMode"
-                      />
-                      <span class="wof2-wallet-radio-label">{{ v.name }}</span>
-                    </label>
-                  </div>
+                  <select v-model="paymentForm.wallet_id" required class="form-control" :disabled="paymentViewMode">
+                    <option :value="0">Select Wallet</option>
+                    <option v-for="(v, i) in masters.wallets" :value="v.id" :key="i">
+                      {{ v.name }}
+                    </option>
+                  </select>
                 </b-form-group>
 
                 <b-form-group label="Amount">
@@ -948,11 +945,11 @@ export default {
   /* --- Tab Payment : font-size (adjustable, tanpa slide-vertical) --- */
   --wof2-tabpay-payment-title-size: 14px;     /* judul "Payment Information" */
   --wof2-tabpay-deposit-alert-size: 10px;     /* alert deposit */
-  --wof2-tabpay-pay-date-size: 13px;          /* tanggal payment card */
-  --wof2-tabpay-pay-no-size: 13px;            /* no payment */
-  --wof2-tabpay-pay-amt-size: 13px;           /* amount payment card */
-  --wof2-tabpay-pay-method-size: 11px;        /* metode payment */
-  --wof2-tabpay-kasir-name-size: 12px;        /* nama kasir payment card */
+  --wof2-tabpay-pay-date-size: 12px;          /* tanggal payment card */
+  --wof2-tabpay-pay-no-size: 12px;            /* no payment */
+  --wof2-tabpay-pay-amt-size: 12px;           /* amount payment card */
+  --wof2-tabpay-pay-method-size: 10px;        /* metode payment */
+  --wof2-tabpay-kasir-name-size: 10px;        /* nama kasir payment card */
   --wof2-tabpay-empty-size: 13px;             /* empty state */
   --wof2-tabpay-area-title-size: 14px;        /* judul area (Subtotal/Discount/Tax/Summary) */
   --wof2-tabpay-summary-row-size: 13px;       /* baris summary */
@@ -961,6 +958,16 @@ export default {
   --wof2-tabpay-grand-total-size: 14px;       /* label grand total */
   --wof2-tabpay-grand-total-value-size: 18px; /* nilai grand total */
   --wof2-tabpay-pay-summary-row-size: 13px;   /* baris payment summary */
+
+  /* --- payment card rows (mobile, 2 baris) --- */
+  --wof2-pay-m-row-gap: 8px;          /* jarak antar baris 1 & 2 */
+  --wof2-pay-m-row1-left: 1fr;        /* lebar kolom kiri baris 1 (date+no) */
+  --wof2-pay-m-row1-right: auto;      /* lebar kolom kanan baris 1 (kasir) */
+  --wof2-pay-m-row1-gap: 8px;         /* gap kolom baris 1 */
+  --wof2-pay-m-row2-left: 1fr;        /* lebar kolom kiri baris 2 (center) */
+  --wof2-pay-m-row2-right: auto;      /* lebar kolom kanan baris 2 (actions) */
+  --wof2-pay-m-row2-gap: 8px;         /* gap kolom baris 2 */
+  --wof2-pay-m-actions-gap: 6px;      /* gap antar tombol di kanan baris 2 */
 }
 
 /* ============================================================
@@ -1315,10 +1322,31 @@ export default {
 }
 
 .wof2-atm-modal-mobile {
-  --wof2-atm-modal-maxw: 400px;
+  --wof2-atm-modal-maxw: 400px;   /* KNOB: lebar modal ATM mobile */
 }
 .wof2-atm-modal-mobile .modal-dialog {
   max-width: var(--wof2-atm-modal-maxw) !important;
+}
+
+/* ====== MODAL ATM (mobile) : skala kartu --xl agar pas (KNOB) ====== */
+.wof2-atm-modal-mobile .wof2-atm-card.wof2-atm-card--xl {
+  --wof2-atm-maxw: 320px;         /* KNOB */
+  --wof2-atm-h: 185px;            /* KNOB */
+  --wof2-atm-radius: 16px;
+  --wof2-atm-pad: 12px;
+  --wof2-atm-logo-h: 44px;
+  --wof2-atm-spinner-size: 24px;
+  --wof2-atm-spinner-thickness: 3px;
+  --wof2-atm-bank-size: 12px;
+  --wof2-atm-acct-size: 22px;
+  --wof2-atm-name-size: 14px;
+  --wof2-atm-chip-h: 32px;
+  --wof2-atm-gap: 8px;
+  margin: 0 auto 12px auto;
+}
+
+.wof2-atm-modal-mobile .wof2-transfer-amount b {
+  font-size: 1.2rem;   /* KNOB */
 }
 
 /* ============================================================
@@ -1369,5 +1397,98 @@ export default {
 }
 .view-wof-mobile .wof2-col-right .wof2-pay-summary-row {
   font-size: var(--wof2-tabpay-pay-summary-row-size, 16px);
+}
+
+.view-wof-mobile .wof2-payment-card {
+  gap: var(--wof2-pay-m-row-gap, 6px);
+}
+
+.view-wof-mobile .wof2-pay-row1 {
+  display: grid;
+  grid-template-columns: var(--wof2-pay-m-row1-left, 1fr) var(--wof2-pay-m-row1-right, auto);
+  align-items: center;
+  gap: var(--wof2-pay-m-row1-gap, 8px);
+  min-width: 0;
+}
+
+.view-wof-mobile .wof2-pay-row1-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.view-wof-mobile .wof2-pay-row2 {
+  display: grid;
+  grid-template-columns: var(--wof2-pay-m-row2-left, 1fr) var(--wof2-pay-m-row2-right, auto);
+  align-items: center;
+  gap: var(--wof2-pay-m-row2-gap, 8px);
+  min-width: 0;
+}
+
+.view-wof-mobile .wof2-pay-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--wof2-pay-m-actions-gap, 6px);
+  flex: 0 0 auto;
+}
+
+/* wof2-pay-kasir: photo di atas, nama di bawah */
+.view-wof-mobile .wof2-pay-kasir {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+/* ====== ATM card in-form (mobile) : knob isi komponen ====== */
+.view-wof-mobile .wof2-atm-card {
+  --wof2-atm-maxw: 280px;          /* KNOB: lebar maks kartu in-form */
+  --wof2-atm-h: 160px;             /* KNOB: tinggi kartu */
+  --wof2-atm-radius: 14px;         /* KNOB: sudut membulat */
+  --wof2-atm-pad: 12px;            /* KNOB: padding dalam kartu */
+  --wof2-atm-logo-h: 34px;         /* KNOB: tinggi logo cabang */
+  --wof2-atm-spinner-size: 26px;   /* KNOB: diameter spinner */
+  --wof2-atm-spinner-thickness: 3px;
+  --wof2-atm-bank-size: 12px;      /* KNOB: font bank */
+  --wof2-atm-acct-size: 18px;      /* KNOB: font nomor rekening */
+  --wof2-atm-name-size: 12px;      /* KNOB: font nama */
+  --wof2-atm-chip-h: 28px;         /* KNOB: tinggi chip */
+  --wof2-atm-gap: 6px;             /* KNOB: jarak antar elemen */
+}
+
+/* ====== PAYMENT METHOD CARDS (mobile only) : berbaris ke bawah, icon kanan nama ====== */
+.view-wof-mobile .wof2-pm-grid {
+  
+  flex-wrap: nowrap;
+}
+
+.view-wof-mobile .wof2-pm-card {
+  flex: 1 1 auto;
+  width: 35px;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 14px;
+  height: 35px;
+}
+
+.view-wof-mobile .wof2-pm-icon {
+  order: 1;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
+.view-wof-mobile .wof2-pm-name {
+  order: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
 }
 </style>

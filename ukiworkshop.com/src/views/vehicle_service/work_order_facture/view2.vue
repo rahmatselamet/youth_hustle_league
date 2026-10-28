@@ -70,68 +70,68 @@
 			<fab-speed-dial v-if="isMobileView" :items="fabItems" />
 		</div>
 		<b-modal id="viewWofPayment" size="md" hide-footer hide-header>
-  <div v-if="selectedPayment">
-    <b-card class="position-relative">
-      <i class="fa fa-close btn-close-modal" @click="$bvModal.hide('viewWofPayment')"></i>
-      <h5 class="mb-4">View Payment</h5>
-      <b-row>
-        <b-col md="12" class="mb-2">
-          <b-form-group label="No">{{ selectedPayment.no }}</b-form-group>
-          <b-form-group label="Date">{{ selectedPayment.date | formatDate }}</b-form-group>
-          <template v-if="selectedPayment.payment_method_detail">
-            <b-form-group label="Payment Method">{{ selectedPayment.payment_method_detail ? selectedPayment.payment_method_detail.name : "-" }}</b-form-group>
-            <template v-if="selectedPayment.payment_method_detail.code === '05' && selectedPayment.customer_deposit_id">
-              <b-form-group label="Deposit No">
-                <span v-if="depositNumbers[selectedPayment.customer_deposit_id]">
-                  {{ depositNumbers[selectedPayment.customer_deposit_id] }}
-                </span>
-                <span v-else>
-                  {{ fetchDepositNumber(selectedPayment.customer_deposit_id) }}
-                </span>
-              </b-form-group>
-            </template>
-            <template v-if="selectedPayment.payment_method_detail.code === '02'">
-              <b-form-group label="Bank Name">{{ selectedPayment.payment_detail.bank_name }}</b-form-group>
-              <b-form-group label="Account Number">{{ selectedPayment.payment_detail.account_number }}</b-form-group>
-              <b-form-group label="Account Name">{{ selectedPayment.payment_detail.account_name }}</b-form-group>
-            </template>
-            <template v-if="selectedPayment.payment_method_detail.code === '03' || selectedPayment.payment_method_detail.code === '04'">
-              <b-form-group label="Card Number">{{ selectedPayment.payment_detail.card_number }}</b-form-group>
-            </template>
-          </template>
-          <b-form-group v-if="selectedPayment.wallet_detail" label="Wallet">
-            {{ selectedPayment.wallet_detail.name || "-" }}
-            <template v-if="selectedPayment.wallet_detail.type === 'cashless'">
-              <br>{{ selectedPayment.wallet_detail.bank_name }} {{ selectedPayment.wallet_detail.account_number }} a/n {{ selectedPayment.wallet_detail.account_name }}
-            </template>
-          </b-form-group>
-          <b-form-group label="Amount">{{ selectedPayment.payment_amount | currency }}</b-form-group>
-          <b-form-group label="Receipt">
-            <p v-if="selectedPayment.receipt_url || selectedPayment.receipt" class="help-text">
-              <a :href="selectedPayment.receipt_url || selectedPayment.receipt" target="_blank">View Receipt</a>
-            </p>
-          </b-form-group>
-          <b-form-group label="Cashier">{{ selectedPayment.kasir_detail.name }}</b-form-group>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <button type="button" @click="$bvModal.hide('viewWofPayment')" variant="default" class="btn-action text-muted">
-                <i class="fa fa-arrow-left mr-2"></i> Back
-              </button>
-            </div>
-            <div class="d-flex align-items-center">
-              <button type="button" v-if="$store.state.permission.void" @click="voidPayment(selectedPayment)" variant="danger" class="btn-action text-danger mr-2">
-                <i class="fa fa-money mr-2"></i> Void
-              </button>
-              <button type="button" @click="printReceipt(selectedPayment)" class="btn btn-dark-blue pull-right">
-                <i class="fa fa-print"></i>
-              </button>
-            </div>
-          </div>
-        </b-col>
-      </b-row>
-    </b-card>
-  </div>
-</b-modal>
+  			<div v-if="selectedPayment">
+    			<b-card class="position-relative">
+      				<i class="fa fa-close btn-close-modal" @click="$bvModal.hide('viewWofPayment')"></i>
+    				<h5 class="mb-4">View Payment</h5>
+      				<b-row>
+        				<b-col md="12" class="mb-2">
+          					<b-form-group label="No">{{ selectedPayment.no }}</b-form-group>
+				        	<b-form-group label="Date">{{ selectedPayment.date | formatDate }}</b-form-group>
+          					<template v-if="selectedPayment.payment_method_detail">
+            					<b-form-group label="Payment Method">{{ selectedPayment.payment_method_detail ? selectedPayment.payment_method_detail.name : "-" }}</b-form-group>
+            					<template v-if="selectedPayment.payment_method_detail.code === '05' && selectedPayment.customer_deposit_id">
+              						<b-form-group label="Deposit No">
+                						<span v-if="depositNumbers[selectedPayment.customer_deposit_id]">
+						                	{{ depositNumbers[selectedPayment.customer_deposit_id] }}
+                						</span>
+                						<span v-else>
+                  							{{ fetchDepositNumber(selectedPayment.customer_deposit_id) }}
+                						</span>
+              						</b-form-group>
+            					</template>
+            					<template v-if="selectedPayment.payment_method_detail.code === '02'">
+              						<b-form-group label="Bank Name">{{ selectedPayment.payment_detail.bank_name }}</b-form-group>
+              						<b-form-group label="Account Number">{{ selectedPayment.payment_detail.account_number }}</b-form-group>
+              						<b-form-group label="Account Name">{{ selectedPayment.payment_detail.account_name }}</b-form-group>
+            					</template>
+            					<template v-if="selectedPayment.payment_method_detail.code === '03' || selectedPayment.payment_method_detail.code === '04'">
+              						<b-form-group label="Card Number">{{ selectedPayment.payment_detail.card_number }}</b-form-group>
+            					</template>
+          					</template>
+          					<b-form-group v-if="selectedPayment.wallet_detail" label="Wallet">
+            					{{ selectedPayment.wallet_detail.name || "-" }}
+            					<template v-if="selectedPayment.wallet_detail.type === 'cashless'">
+              						<br>{{ selectedPayment.wallet_detail.bank_name }} {{ selectedPayment.wallet_detail.account_number }} a/n {{ selectedPayment.wallet_detail.account_name }}
+            					</template>
+          					</b-form-group>
+          					<b-form-group label="Amount">{{ selectedPayment.payment_amount | currency }}</b-form-group>
+          					<b-form-group label="Receipt">
+            					<p v-if="selectedPayment.receipt_url || selectedPayment.receipt" class="help-text">
+              						<a :href="selectedPayment.receipt_url || selectedPayment.receipt" target="_blank">View Receipt</a>
+            					</p>
+          					</b-form-group>
+          					<b-form-group label="Cashier">{{ selectedPayment.kasir_detail.name }}</b-form-group>
+          					<div class="d-flex justify-content-between align-items-center">
+            					<div>
+              						<button type="button" @click="$bvModal.hide('viewWofPayment')" variant="default" class="btn-action text-muted">
+                						<i class="fa fa-arrow-left mr-2"></i> Back
+              						</button>
+            					</div>
+            					<div class="d-flex align-items-center">
+              						<button type="button" v-if="$store.state.permission.void" @click="voidPayment(selectedPayment)" variant="danger" class="btn-action text-danger mr-2">
+                						<i class="fa fa-money mr-2"></i> Void
+              						</button>
+              						<button type="button" @click="printReceipt(selectedPayment)" class="btn btn-dark-blue pull-right">
+                						<i class="fa fa-print"></i>
+              						</button>
+            					</div>
+          					</div>
+        				</b-col>
+      				</b-row>
+    			</b-card>
+  			</div>
+		</b-modal>
 		<b-modal
     			id="CustomerSatisfactionModal"
     			size="md"
@@ -282,36 +282,36 @@
 				return 'ViewWofDesktop';
 			},
 			fabItems() {
-    const _ = this;
-    const items = [];
+			    const _ = this;
+    			const items = [];
 
-    if (_.models.status === 'waiting_payment') {
-        if (_.$store.state.permission.delete) {
-            items.push({ icon: 'fa fa-trash', title: 'Delete', class: 'is-danger', click: () => _.destroy() });
-        }
-        if (_.$store.state.permission.create && _.$store.state.permission.update) {
-            items.push({ icon: 'fa fa-ban', title: 'Cancel', class: 'is-danger', click: () => _.checkCancelFacture() });
-        }
-        if (_.$store.state.permission.update) {
-            items.push({ icon: 'fa fa-pencil', title: 'Edit', class: 'is-primary', click: () => _.$router.push(`/${_.config.uri}/edit/${_.models.id}`) });
-        }
-    }
-    if (_.models.status !== 'cancel' && _.$store.state.permission.payment && _.models.is_close === false) {
-        items.push({ icon: 'fa fa-star text-success', title: 'Satisfaction', click: () => _.$bvModal.show('CustomerSatisfactionModal') });
-    }
-    if (_.models.status !== 'cancel') {
-        items.push({
-            icon: 'fa fa-print',
-            title: 'Print',
-            children: [
-                { label: 'Invoice (Image)', click: () => _.printFactureImage() },
-                { label: 'Invoice (PDF)', click: () => _.printFacture() },
-                { label: 'Delivery Note', click: () => _.printDeliveryNote() },
-            ],
-        });
-    }
-    return items;
-},
+    			if (_.models.status === 'waiting_payment') {
+        			if (_.$store.state.permission.delete) {
+            			items.push({ icon: 'fa fa-trash', title: 'Delete', class: 'is-danger', click: () => _.destroy() });
+        			}
+        			if (_.$store.state.permission.create && _.$store.state.permission.update) {
+            			items.push({ icon: 'fa fa-ban', title: 'Cancel', class: 'is-danger', click: () => _.checkCancelFacture() });
+			        }
+        			if (_.$store.state.permission.update) {
+            			items.push({ icon: 'fa fa-pencil', title: 'Edit', class: 'is-primary', click: () => _.$router.push(`/${_.config.uri}/edit/${_.models.id}`) });
+			        }
+			    }
+    			if (_.models.status !== 'cancel' && _.$store.state.permission.payment && _.models.is_close === false) {
+        			items.push({ icon: 'fa fa-star text-success', title: 'Satisfaction', click: () => _.$bvModal.show('CustomerSatisfactionModal') });
+			    }
+    			if (_.models.status !== 'cancel') {
+			        items.push({
+            			icon: 'fa fa-print',
+			            title: 'Print',
+            			children: [
+                			{ label: 'Invoice (Image)', click: () => _.printFactureImage() },
+                			{ label: 'Invoice (PDF)', click: () => _.printFacture() },
+                			{ label: 'Delivery Note', click: () => _.printDeliveryNote() },
+            			],
+        			});
+			    }
+    			return items;
+			},
 		},
 		created() {
 			let _ = this

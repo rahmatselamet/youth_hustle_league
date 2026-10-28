@@ -409,7 +409,7 @@ class WorkOrderFactureController extends Controller
         if(!$data['data']){
             abort('404');
         }
-        return view('pdf.work_order_facture', $data);
+        return view('pdf.delivery_note', $data);
         //$pdf = PDF::loadView('pdf.delivery_note', $data);
         //return $pdf->stream('Delivery Note '.$data['data']->work_order->no.'.pdf');
     }

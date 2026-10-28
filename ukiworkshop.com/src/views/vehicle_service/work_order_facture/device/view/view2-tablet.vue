@@ -15,6 +15,9 @@
                 </div>
                 <div class="wof2-cell-r">
                   <p class="wof2-wo-no">{{ (models.work_order_detail && models.work_order_detail.no) || '-' }}</p>
+                  <p v-if="models.work_order_detail && models.work_order_detail.wo_return_number" class="text-danger mb-0" style="font-size: 8px;">
+                    {{ models.work_order_detail.wo_return_number }}
+                  </p>
                   <p class="wof2-wo-type">{{ (models.work_order_detail && models.work_order_detail.type) || '-' }}</p>
                 </div>
               </div>
