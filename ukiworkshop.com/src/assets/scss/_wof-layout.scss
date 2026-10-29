@@ -764,7 +764,7 @@
   padding-top: 8px;
   border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
 }
@@ -845,7 +845,7 @@
   padding-top: 8px;
   border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
 }

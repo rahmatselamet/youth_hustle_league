@@ -1,6 +1,6 @@
 // WorkOrder
 const ListWorkOrderFacture = () => import('@/views/vehicle_service/work_order_facture/index')
-const FormWorkOrderFacture = () => import('@/views/vehicle_service/work_order_facture/form')
+const FormWorkOrderFacture = () => import('@/views/vehicle_service/work_order_facture/form2')
 const ViewWorkOrderFacture = () => import('@/views/vehicle_service/work_order_facture/view2')
 
 export default {

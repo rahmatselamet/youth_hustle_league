@@ -91,7 +91,7 @@ if (VueCookies.get('token')) {
 }
 
 axios.interceptors.request.use(function(config) {
-    // store.commit('set_spinner', true)
+    store.commit('set_spinner', true)
     return config;
 }, function(error) {
     return Promise.reject(error);
@@ -99,10 +99,10 @@ axios.interceptors.request.use(function(config) {
 
 // 401 and 422 handle
 axios.interceptors.response.use(function(response) {
-    // store.commit('set_spinner', false);
+    store.commit('set_spinner', false);
     return response;
 }, function(error) {
-    // store.commit('set_spinner', false);
+    store.commit('set_spinner', false);
     if (error.response.status === 401) {
         store.dispatch('logout');
         router.push('/login');

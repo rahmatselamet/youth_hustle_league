@@ -309,6 +309,11 @@
             </div>
           </template>
           <div v-else class="wo-r-empty">No Data Available</div>
+          <div class="wof2-service-footer">
+            <div class="wof2-service-footer-right">
+              <div class="wof2-service-total">Total Service : <strong>{{ totalService | currency }}</strong></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -346,6 +351,11 @@
             </div>
           </template>
           <div v-else class="wo-r-empty">No Data Available</div>
+          <div class="wof2-parts-footer">
+            <div class="wof2-parts-footer-right">
+              Total Parts : <strong>{{ totalParts | currency }}</strong>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -459,6 +469,13 @@
         <!-- ===== AREA RINGKASAN TAGIHAN ===== -->
         <div class="area-box wof2-area wof2-area-summary">
           <h6 class="area-title">Subtotal</h6>
+          <div class="wof2-summary-row"v-if="models.work_order_detail
+            && models.work_order_detail.type === 'Stooring'
+            && models.work_order_detail.stooring_detail"
+          >
+            <span class="wof2-summary-label">Stooring</span>
+            <span class="wof2-summary-value text-right">{{ models.work_order_detail.stooring_detail.estimation_cost | currency }}</span>
+          </div>
           <div class="wof2-summary-row">
             <span class="wof2-summary-label">Total Service</span>
             <span class="wof2-summary-value text-right">{{ totalService | currency }}</span>
@@ -814,8 +831,8 @@
 
                 <div class="d-flex justify-content-between align-items-center">
                   <button type="button" @click="closePaymentArea" class="btn-action text-muted">
-                    <i class="fa fa-arrow-left mr-2"></i>
-                    Back
+                    <i class="fa fa-arrow-right mr-2"></i>
+                    to Details
                   </button>
                   <b-button v-if="!paymentViewMode" type="submit" variant="primary" class="btn-min-width float-right">
                     <i class="fa fa-save mr-2"></i>
