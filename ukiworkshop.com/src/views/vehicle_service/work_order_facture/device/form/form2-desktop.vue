@@ -48,12 +48,12 @@
 
                                 <!-- BARIS 2 : Date | Expired Date (input) -->
                                 <div class="wof2-row">
-                                    <div class="wof2-cell-l wof2-date">
-                                        Date :
+                                    <div class="wof2-cell-l wof2-date wof2-date-col">
+                                        <span class="wof2-date-label">Date :</span>
                                         <input type="date" class="form-control wo-date-input" v-model="models.date" @change="$parent.setExpiredAt()" required />
                                     </div>
-                                    <div class="wof2-cell-r wof2-date">
-                                        Expired Date :
+                                    <div class="wof2-cell-r wof2-date wof2-date-col wof2-date-col-r">
+                                        <span class="wof2-date-label">Expired Date :</span>
                                         <input type="date" class="form-control wo-date-input" v-model="models.expired_at" required />
                                     </div>
                                 </div>
@@ -138,9 +138,9 @@
                                             <i class="fa fa-map-marker text-danger"></i>
                                             <span>
                                                 {{ factureCustomer.address }}<br>
-                                                <template v-if="factureCustomer.city && factureCustomer.province">
+                                                <!-- <template v-if="factureCustomer.city && factureCustomer.province">
                                                     {{ factureCustomer.city.name }} - {{ factureCustomer.province.name }}
-                                                </template>
+                                                </template> -->
                                             </span>
                                         </div>
                                     </div>
@@ -431,9 +431,9 @@
 
                     <!-- ===== AREA CALCULATION ===== -->
                     <div class="area-box wof2-area wof2-area-payment">
-                        <h6 class="area-title">Calculation</h6>
+                        <span class="wof2-payment-title">Calculation</span>
 
-                        <div class="d-flex my-3 align-items-center" v-if="$parent.showForceLimitToggle">
+                        <div class="d-flex align-items-center" v-if="$parent.showForceLimitToggle">
                             <p class="w-75 fw-700 m-0 d-flex align-items-center">
                                 <b-form-checkbox v-model="models.force_limit" switch size="sm">
                                     Force Credit Limit
@@ -441,7 +441,7 @@
                             </p>
                         </div>
 
-                        <div class="d-flex my-3" v-if="$parent.branchLimits.length > 0">
+                        <div class="d-flex mt-2" v-if="$parent.branchLimits.length > 0">
                             <div class="w-100">
                                 <div class="alert alert-danger p-2 mb-2 text-left">
                                     <b>This customer has reached the credit limit at another branch.</b>
@@ -487,7 +487,7 @@
                         <div class="wof2-disc-row">
                             <span class="wof2-disc-label">Coupon Service</span>
                             <div class="wof2-disc-input-wrap">
-                                <money readonly v-model="models.coupon_discount" class="form-control text-right wof2-disc-input" />
+                                <money disabled v-model="models.coupon_discount" class="form-control text-right wof2-disc-input" />
                                 <div class="ml-1 d-flex align-items-center">
                                     <span
                                         v-if="models.coupon_discount === 0"
@@ -511,7 +511,7 @@
                         <div class="wof2-disc-row">
                             <span class="wof2-disc-label">Voucher</span>
                             <div class="wof2-disc-input-wrap">
-                                <money readonly v-model="models.voucher_discount" class="form-control text-right wof2-disc-input" />
+                                <money disabled v-model="models.voucher_discount" class="form-control text-right wof2-disc-input" />
                                 <div class="ml-1 d-flex align-items-center">
                                     <span
                                         v-if="models.voucher_discount === 0"
@@ -653,5 +653,35 @@ export default {
     --wof2-veh-w: 45%;
     --wof2-info-w: 55%;
     --wof2-row-veh-gap: 0px;
+
+    /* samakan wof2-info5 dengan view2-desktop */
+    --wof2-info5-pct: 73;
+    --wof2-info5-min: 220px;
+    --wof2-info5-avatar: 65px;
+    --wof2-info5-name-size: 16px;
+    --wof2-info5-line-size: 12px;
+    --wof2-info5-address-size: 12px;
+    --wof2-info5-weather-size: 45px;
+    --wof2-info5-content-gap: 12px;
+    --wof2-info5-customer-gap: 12px;
+    --wof2-info5-address-gap: 8px;
+}
+
+/* Date / Expired Date: label di atas input */
+.view-wof-2.form-mode .wof2-date-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.view-wof-2.form-mode .wof2-date-col-r {
+    align-items: flex-end;
+}
+
+.view-wof-2.form-mode .wof2-date-label {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 </style>

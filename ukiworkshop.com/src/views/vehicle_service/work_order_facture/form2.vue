@@ -59,6 +59,11 @@
 					uri: this.$route.meta.permission.link,
 				},
 				models: {
+                    no: "",
+                    status: "",
+                    status_display: "",
+                    kasir_detail: {},
+                    total_payment: 0,
 					work_order_id: "",
 					work_order_detail: {
 						vehicle_detail: {},
@@ -88,6 +93,7 @@
 					insurance_item: "",
 					parts: [],
 					services: [],
+                    roles: [],
 				},
 				masters: {
 					
@@ -184,9 +190,13 @@
             			_.models.grand_total = data.grand_total;
             			_.models.note = data.note;
             			_.models.insurance_item = data.insurance_item;
-            			_.models.status = data.status;
-            			_.models.parts = data.parts;
-            			_.models.services = data.services;
+            			_.models.no = data.no;
+                        _.models.status = data.status;
+                        _.models.status_display = data.status_display;
+                        _.models.kasir_detail = data.kasir_detail;
+                        _.models.total_payment = data.total_payment;
+                        _.models.parts = data.parts;
+                        _.models.services = data.services;
             			// Pastikan service_detail selalu object
             			_.models.services = data.services.map(s => {
                 			if (typeof s.service_detail === 'string') {

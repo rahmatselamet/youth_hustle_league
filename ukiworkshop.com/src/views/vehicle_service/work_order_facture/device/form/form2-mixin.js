@@ -1,5 +1,6 @@
 import VehiclePic from '@/components/vehicle_pic.vue';
 import ReportUnitService from '@/views/report/unit_service/index.vue';
+import api from '@/utils/api.js';
 
 export default {
     name: 'WofForm2Mixin',
@@ -16,7 +17,19 @@ export default {
     data() {
         return {
             kasirPhotoError: false,
+            roles: [],
         };
+    },
+    created() {
+      this.fetchRoles();
+    },
+    mounted() {
+        const host = document.querySelector('.app-body');
+        if (host) host.classList.add('wof2-sticky-host');
+    },
+    beforeDestroy() {
+        const host = document.querySelector('.app-body');
+        if (host) host.classList.remove('wof2-sticky-host');
     },
     computed: {
         kasir() {
@@ -32,7 +45,10 @@ export default {
             return '/img/avatars/female.jpeg';
         },
         kasirRoleName() {
-            return '-';
+            const found = (this.roles || []).find(
+                r => Number(r.id) === Number(this.kasir.role_id)
+            );
+            return found ? found.name : '-';
         },
         paymentPercent() {
             const total = Number(this.models.grand_total) || 0;
@@ -133,6 +149,12 @@ export default {
             const g = String(kasir.gender || '');
             if (g === 'L' || g === 'Male') return kasir.photo || '/img/avatars/male.jpeg';
             return kasir.photo || '/img/avatars/female.jpeg';
+        },
+        fetchRoles() {
+            const _ = this;
+            _.$axios.get(`${api.role}?per_page=All`)
+                .then((res) => { _.roles = (res.data && res.data.data) || []; })
+                .catch(() => { _.roles = []; });
         },
     },
 };
