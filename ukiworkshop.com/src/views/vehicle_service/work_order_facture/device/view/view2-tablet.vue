@@ -114,6 +114,29 @@
 
     <!-- 3. TAB DETAILS : isi .wof2-col-left-main dari desktop -->
     <div v-if="activeTab === 'details'" class="wof2-tab-panel wof2-tab-details">
+      <!-- ===== SERVICE ADVISOR & FOREMAN ===== -->
+      <div class="wof2-row-users">
+        <div class="wof2-user-block">
+          <div class="wof2-user-avatar">
+            <img :src="serviceAdvisorPhoto" :alt="serviceAdvisorName" />
+          </div>
+          <div class="wof2-user-info">
+            <span class="wof2-user-role">{{ serviceAdvisorRoleName }}</span>
+            <span class="wof2-user-name">{{ serviceAdvisorName }}</span>
+          </div>
+        </div>
+
+        <div class="wof2-user-block">
+          <div class="wof2-user-avatar">
+            <img :src="foremanPhoto" :alt="foremanName" />
+          </div>
+          <div class="wof2-user-info">
+            <span class="wof2-user-role">{{ foremanRoleName }}</span>
+            <span class="wof2-user-name">{{ foremanName }}</span>
+          </div>
+        </div>
+      </div>
+
       <div class="wo-row-up wof2-row-veh">
           <vehicle-pic :models="vehiclePicModels" @open-history="openVehicleHistoryModal" />
 
@@ -1288,5 +1311,57 @@ export default {
 .wof2-slide-vertical-leave-to {
   transform: translateY(-24px);
   opacity: 0;
+}
+
+/* Service Advisor & Foreman (tablet, independen) */
+.view-wof-tablet .wof2-row-users {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--wof2-users-gap, 12px);
+}
+
+.view-wof-tablet .wof2-user-block {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wof2-user-gap, 10px);
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.view-wof-tablet .wof2-user-avatar img {
+    width: var(--wof2-user-avatar, 36px);
+    height: var(--wof2-user-avatar, 36px);
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: rgba(255, 255, 255, 0.6);
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.15);
+}
+
+.view-wof-tablet .wof2-user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    text-align: left;
+}
+
+.view-wof-tablet .wof2-user-role {
+    font-size: var(--wof2-user-role-size, 11px);
+    font-weight: 500;
+    color: #888;
+    line-height: 1.2;
+}
+
+.view-wof-tablet .wof2-user-name {
+    font-size: var(--wof2-user-name-size, 14px);
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
 </style>

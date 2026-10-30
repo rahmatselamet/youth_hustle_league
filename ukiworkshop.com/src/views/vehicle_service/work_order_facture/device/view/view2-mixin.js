@@ -111,6 +111,38 @@ export default {
       );
       return found ? found.name : '-';
     },
+    serviceAdvisor() {
+      const wod = (this.models && this.models.work_order_detail) || {};
+      return wod.created_by || {};
+    },
+    serviceAdvisorName() {
+      return this.serviceAdvisor.name || '-';
+    },
+    serviceAdvisorPhoto() {
+      return this.kasirPhotoFor(this.serviceAdvisor);
+    },
+    serviceAdvisorRoleName() {
+      const found = (this.roles || []).find(
+        r => Number(r.id) === Number(this.serviceAdvisor.role_id)
+      );
+      return found ? found.name : '-';
+    },
+    foreman() {
+      const wod = (this.models && this.models.work_order_detail) || {};
+      return wod.karu_detail || {};
+    },
+    foremanName() {
+      return this.foreman.name || '-';
+    },
+    foremanPhoto() {
+      return this.kasirPhotoFor(this.foreman);
+    },
+    foremanRoleName() {
+      const found = (this.roles || []).find(
+        r => Number(r.id) === Number(this.foreman.role_id)
+      );
+      return found ? found.name : '-';
+    },
     paymentPercent() {
       const total = Number(this.models.grand_total) || 0;
       const paid = Number(this.models.total_payment) || 0;

@@ -7,7 +7,8 @@
                 </div>
                 <ResponseAlert ref="response" />
 
-                <FormWofDesktop
+                <component
+                    :is="activeView"
                     :models="models"
                     :masters="masters"
                     :errors="errors"
@@ -15,7 +16,7 @@
                 />
 
                 <template #footer>
-                    <div class="d-flex justify-content-between align-items-center">
+                    <div v-if="!isMobileView" class="d-flex justify-content-between align-items-center">
                         <div>
                             <button type="button" variant="light" class="btn-action text-muted" @click="$router.go(-1)">
                                 <i class="fa fa-arrow-left mr-2"></i>
@@ -31,7 +32,7 @@
                     </div>
                 </template>
             </b-card>
-
+			<fab-speed-dial v-if="isMobileView" :items="fabItems" />
             <WorkOrderModal ref="work_order" @selectWorkOrder="selectWorkOrder"/>
             <DiscountModal ref="discount_modal" @selectDiscount="selectDiscount"/>
         </div>
@@ -43,6 +44,9 @@
 	import WorkOrderModal from '@/components/modals/work_order/index_v2.vue';
 	import DiscountModal from '@/components/modals/discount';
     import FormWofDesktop from './device/form/form2-desktop.vue';
+    import FormWofTablet from './device/form/form2-tablet.vue';
+    import FormWofMobile from './device/form/form2-mobile.vue';
+    import FabSpeedDial from '@/components/fab_speed_dial.vue';
 	import moment from 'moment';
 
 	export default {
@@ -52,6 +56,9 @@
 			WorkOrderModal,
 			DiscountModal,
             FormWofDesktop,
+            FormWofTablet,
+            FormWofMobile,
+            FabSpeedDial,
 		},
 		data() {
 			return {
@@ -106,13 +113,77 @@
 				couponSearchName: "",
 				showForceLimitToggle: false,
 				branchLimits: [],
+				isTabletView: false,
+				isMobileView: false,
+				viewportQueries: null,
+				viewportHandler: null,
 			}
 		},
 		created() {
 			let _ = this
 			_.getById();
 		},
+		mounted() {
+			this.bindViewport();
+		},
+		beforeDestroy() {
+			this.unbindViewport();
+		},
+		computed: {
+			activeView() {
+				if (this.isMobileView) return 'FormWofMobile';
+				if (this.isTabletView) return 'FormWofTablet';
+				return 'FormWofDesktop';
+			},
+			fabItems() {
+				const _ = this;
+				const items = [];
+				if (_.models.work_order_id || _.$route.params.id) {
+					items.push({
+						icon: 'fa fa-save',
+						title: 'Save',
+						class: 'is-primary',
+						click: () => _.save(),
+					});
+				}
+				return items;
+			},
+		},
 		methods: {
+			syncViewport() {
+				const width = typeof window !== 'undefined' ? window.innerWidth : 999;
+				this.isMobileView = width <= 540;
+				this.isTabletView = width > 540 && width <= 1032;
+			},
+			bindViewport() {
+				if (typeof window === 'undefined') return;
+				this.syncViewport();
+				if (window.matchMedia) {
+					this.viewportQueries = [
+						window.matchMedia('(max-width: 1032px)'),
+						window.matchMedia('(max-width: 540px)'),
+					];
+					this.viewportQueries.forEach((q) => {
+						if (q.addEventListener) q.addEventListener('change', this.syncViewport);
+						else q.addListener(this.syncViewport);
+					});
+					return;
+				}
+				this.viewportHandler = this.syncViewport;
+				window.addEventListener('resize', this.viewportHandler);
+			},
+			unbindViewport() {
+				if (this.viewportQueries) {
+					this.viewportQueries.forEach((q) => {
+						if (q.removeEventListener) q.removeEventListener('change', this.syncViewport);
+						else q.removeListener(this.syncViewport);
+					});
+					this.viewportQueries = null;
+				} else if (this.viewportHandler) {
+					window.removeEventListener('resize', this.viewportHandler);
+					this.viewportHandler = null;
+				}
+			},
 			// getById() {
 			// 	const _ = this;
 			// 	if (_.$route.params.id) {
@@ -548,3 +619,8 @@
 		}
 	}
 </script>
+<style scoped>
+	@media (max-width: 540px) {
+		.card-footer { display: none !important; }
+	}
+</style>

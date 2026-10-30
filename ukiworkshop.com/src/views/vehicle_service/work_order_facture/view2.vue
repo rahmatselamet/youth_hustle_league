@@ -2,8 +2,8 @@
 	<div class="form-horizontal">
 		<div class="animated fadeIn">
 			<b-card>
-                <div class="display-table full-width">
-					<strong class="card-title mb-2">{{$route.meta.label}}</strong>
+                <div class="display-table full-width mb-2">
+					<strong class="card-title">{{$route.meta.label}}</strong>
 				</div>
 				<ResponseAlert ref="response" />
 
