@@ -1,7 +1,7 @@
 // Sales Order 
 const ListSalesOrder = () => import('@/views/sales/sales_order/index')
 const FormSalesOrder = () => import('@/views/sales/sales_order/form')
-const ViewSalesOrder = () => import('@/views/sales/sales_order/view')
+const ViewSalesOrder = () => import('@/views/sales/sales_order/view2')
 
 export default {
     path: 'sales-order',

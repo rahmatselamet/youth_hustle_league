@@ -1,0 +1,188 @@
+/* =============================================================
+   _so-layout.scss
+   LAYOUT BERSAMA untuk modul SALES ORDER (view2.vue)
+   Dipakai bersama oleh: view2-desktop.vue, view2-tablet.vue, view2-mobile.vue
+   Aturan: hanya style yang BENAR-BENAR sama antar device.
+   Override per device tetap di <style scoped> masing-masing file.
+   Semua class memakai awalan "so-" / "view-so-2".
+   ============================================================= */
+.view-so-2 {
+  width: 100%;
+  box-sizing: border-box;
+
+  /* ---------- KNOB : lebar 2 kolom ---------- */
+  --so-left-w: 30%;          /* lebar kolom kiri  */
+  --so-right-w: 70%;         /* lebar kolom kanan */
+  --so-col-gap: 12px;        /* jarak antar kolom */
+  --so-area-gap: 10px;       /* jarak antar area box */
+  --so-area-pad: 12px 14px;  /* padding dalam area box */
+
+  /* ---------- KNOB : ARC status Sales Order ---------- */
+  --so-arc-w: 200px;
+  --so-arc-track-w: 14px;
+  --so-arc-track-bg: rgba(185, 77, 31, 0.15);
+  --so-arc-pct-size: 30px;
+  --so-arc-status-size: 13px;
+  --so-arc-cancel-size: 11px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--so-area-gap, 10px);
+}
+
+/* ----- KERANGKA 2 KOLOM ----- */
+.so-cols {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--so-col-gap, 12px);
+  width: 100%;
+  box-sizing: border-box;
+}
+.so-col-left {
+  width: var(--so-left-w, 25%);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--so-area-gap, 10px);
+  align-self: flex-start;
+}
+.so-col-right {
+  width: var(--so-right-w, 75%);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--so-area-gap, 10px);
+  align-self: flex-start;
+}
+
+/* ----- AREA BOX (ikut isi, bukan height 100%) ----- */
+.so-area {
+  height: auto;
+  padding: var(--so-area-pad, 12px 14px);
+  box-sizing: border-box;
+  text-align: center;
+
+  /* supaya isi area box bisa di-centre / flex */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ----- BARIS DI DALAM AREA BOX ----- */
+.so-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+.so-row + .so-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
+}
+
+.so-no {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+.so-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #888;
+  // text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 0;
+}
+.so-value {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  word-break: break-word;
+}
+.so-value-no {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  margin: 0;
+}
+
+/* ===== ARC STATUS PROGRESS (mirip WO arc, khusus Sales Order) ===== */
+.so-arc-block {
+  width: var(--so-arc-w, 200px);
+  max-width: 100%;
+  text-align: center;
+}
+.so-arc {
+  position: relative;
+  width: 100%;
+}
+.so-arc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.so-arc-track {
+  fill: none;
+  stroke: var(--so-arc-track-bg, rgba(185, 77, 31, 0.15));
+  stroke-width: var(--so-arc-track-w, 14);
+  stroke-linecap: round;
+}
+.so-arc-fill {
+  fill: none;
+  stroke: url(#soArcGradD);
+  stroke-width: var(--so-arc-track-w, 14);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+/* PERSENTASE : tepat di tengah busur */
+.so-arc-pct {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: var(--so-arc-pct-size, 30px);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* STATUS : di bawah persentase, di dalam arc */
+.so-arc-status {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  width: 88%;
+  font-size: var(--so-arc-status-size, 13px);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+/* ALASAN CANCEL : tetap di bawah arc (di luar) */
+.so-arc-cancel {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #d60000;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ===== AREA BOX UNTUK ARC STATUS (area box sendiri) ===== */
+.so-area-progress {
+  justify-content: center;
+}
+
+.so-area-progress .so-row {
+  align-items: center;
+  justify-content: center;
+}

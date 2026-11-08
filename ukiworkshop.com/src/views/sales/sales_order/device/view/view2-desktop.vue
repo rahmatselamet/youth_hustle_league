@@ -1,6 +1,79 @@
 <template>
   <div class="view-so-2 view-so-desktop">
-    <!-- Desktop view: akan diisi nanti -->
+    <div class="so-cols">
+      <!-- ==================== KOLOM KIRI : 25% ==================== -->
+      <div class="so-col-left">
+
+        <!-- AREA BOX 1 : Sales Number + Date -->
+        <div class="area-box so-area">
+          <div class="so-row">
+            <span class="badge badge-primary so-no">{{ models.sales_number || '-' }}</span>
+          </div>
+          <div class="so-row">
+            <span class="so-row-inline">
+              <span class="so-label">Date</span>
+              <span class="so-date-sep m-2">:</span>
+              <span class="so-value">{{ models.date | formatDate }}</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- AREA BOX 2 : ARC STATUS PROGRESS (own area box) -->
+        <div class="area-box so-area so-area-progress">
+          <div class="so-row">
+            <div class="so-arc-block">
+              <!-- dibungkus so-arc supaya posisi absolute pct/status merujuk ke svg -->
+              <div class="so-arc">
+                <svg class="so-arc-svg" viewBox="0 0 200 110">
+                  <defs>
+                    <linearGradient id="soArcGradD" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#006400" />
+                      <stop offset="50%" stop-color="#32cd32" />
+                      <stop offset="100%" stop-color="#a8ff78" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- TRACK (abu, penuh) -->
+                  <path
+                    class="so-arc-track"
+                    d="M 10 100 A 90 90 0 0 1 190 100"
+                  />
+
+                  <!-- ISI (hijau, mengikuti persentase status) -->
+                  <path
+                    class="so-arc-fill"
+                    d="M 10 100 A 90 90 0 0 1 190 100"
+                    :style="{
+                      strokeDasharray: arcLength,
+                      strokeDashoffset: arcLength * (100 - paymentPercent) / 100
+                    }"
+                  />
+                </svg>
+
+                <!-- PERSENTASE : di tengah -->
+                <div class="so-arc-pct">{{ paymentPercent }}%</div>
+
+                <!-- STATUS : di dalam arc, rata bawah -->
+                <div class="so-arc-status">{{ statusDisplay || '-' }}</div>
+
+                <!-- ALASAN CANCEL : tetap di bawah arc -->
+                <div
+                  v-if="models.status === 'cancel' && models.cancel_reason"
+                  class="so-arc-cancel"
+                >{{ models.cancel_reason }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== AREA BOX BERIKUTNYA : MENYUSUL ===== -->
+      </div>
+
+      <!-- ==================== KOLOM KANAN : 75% ==================== -->
+      <div class="so-col-right">
+        <!-- ISI KOLOM KANAN : MENYUSUL -->
+      </div>
+    </div>
   </div>
 </template>
 
@@ -10,8 +83,63 @@ import salesOrderView2 from './view2-mixin.js';
 export default {
   name: 'SalesOrderViewDesktop',
   mixins: [salesOrderView2],
+  computed: {
+    statusDisplay() {
+      const map = {
+        waiting_facture: 'Waiting Facture',
+        waiting_payment: 'Waiting Payment',
+        partial_payment: 'Partial Payment',
+        paid: 'Paid',
+        cancel: 'Cancel',
+      };
+
+      if (this.models && this.models.status && map[this.models.status]) {
+        return map[this.models.status];
+      }
+
+      // fallback: cek status_display kalau ada
+      return (this.models && this.models.status_display) || '-';
+    },
+
+    paymentPercent() {
+      const map = {
+        waiting_facture: 25,
+        waiting_payment: 50,
+        partial_payment: 75,
+        paid: 100,
+        cancel: 0,
+      };
+
+      return map[this.models.status] || 0;
+    },
+
+    arcLength() {
+      return Math.PI * 90;
+    },
+  },
 }
 </script>
+
 <style scoped>
-.view-so-desktop { }
+.view-so-desktop {
+  /* knob lokal desktop (override global jika perlu) */
+}
+
+/* ===== ARC di desktop (override global so-arc) ===== */
+.view-so-desktop .so-arc-block {
+  width: var(--so-arc-w, 200px);
+  max-width: 100%;
+}
+
+.view-so-desktop .so-arc-pct {
+  font-size: var(--so-arc-pct-size, 30px);
+}
+
+.view-so-desktop .so-arc-status {
+  font-size: var(--so-arc-status-size, 13px);
+}
+
+.view-so-desktop .so-arc-cancel {
+  font-size: var(--so-arc-cancel-size, 11px);
+}
 </style>

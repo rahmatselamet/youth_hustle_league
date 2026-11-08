@@ -4,7 +4,7 @@
 			<b-card>
 				<div class="display-table full-width mb-2">
 					<strong class="card-title">{{$route.meta.label}}
-						<span class="badge badge-primary">{{models.sales_number}}</span>
+						<!-- <span class="badge badge-primary">{{models.sales_number}}</span> -->
 					</strong>
 				</div>
 				<ResponseAlert ref="response" />
