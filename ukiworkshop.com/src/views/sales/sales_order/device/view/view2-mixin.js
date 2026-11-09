@@ -50,6 +50,28 @@ export default {
                 this.hasAvailableItems
             );
         },
+        cloudBackground() {
+            const hour = new Date().getHours();
+            if (hour >= 5 && hour < 10) {
+                return '/img/cloud/morning.png';   // jam 5 pagi - jam 10
+            } else if (hour >= 10 && hour < 15) {
+                return '/img/cloud/noon.png';      // jam 10 - jam 15
+            } else if (hour >= 15 && hour < 18) {
+                return '/img/cloud/evening.png';   // jam 15 - jam 18
+            } else {
+                return '/img/cloud/night.png';     // jam 18 - jam 5 pagi
+            }
+        },
+        weatherIcon() {
+            const hour = new Date().getHours();
+            if (hour >= 5 && hour < 10) {
+                return '/img/icon/cloud.png';          // jam 5 pagi - jam 10
+            } else if (hour >= 10 && hour < 17) {
+                return '/img/icon/day_mode.png';       // jam 10 pagi - jam 5 sore
+            } else {
+                return '/img/icon/cloudy_night.png';   // jam 5 sore - jam 5 pagi
+            }
+        },
     },
     methods: {
         async fetchCustomerDeposits(customer_id) {

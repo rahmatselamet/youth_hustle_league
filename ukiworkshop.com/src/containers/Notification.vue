@@ -141,6 +141,7 @@
         },
         playNotif(){
             let audio = new Audio('/audio/happy_bells.wav');
+            // let audio = new Audio('/audio/notif_1.mp3');
             audio.play();
         }
     },

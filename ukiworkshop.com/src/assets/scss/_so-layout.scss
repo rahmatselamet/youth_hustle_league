@@ -186,3 +186,163 @@
   align-items: center;
   justify-content: center;
 }
+
+/* =============================================================
+   INFO-5 SALES ORDER (area box baru di so-col-left)
+   Semua ukuran diatur melalui CSS variable di bawah agar mudah
+   di-adjust nanti untuk tablet / mobile.
+   ============================================================= */
+
+/* ---------- KNOB : INFO-5 Sales Order ---------- */
+.view-so-2 {
+  /* background diatur via inline style di template (cloudBackground dari mixin) */
+  --so-info5-bg-size: cover;
+  --so-info5-bg-pos: center;
+
+  --so-info5-weather-size: 45px;
+  --so-info5-weather-top: 12px;
+  --so-info5-weather-right: 12px;
+
+  --so-info5-overlay-height: 65%;
+
+  --so-info5-avatar-size: 75px;
+  --so-info5-name-size: 18px;
+  --so-info5-line-size: 14px;
+  --so-info5-address-size: 12px;
+
+  --so-info5-content-gap: 12px;
+  --so-info5-customer-gap: 12px;
+  --so-info5-address-gap: 8px;
+}
+
+/* ---------- AREA BOX INFO-5 ---------- */
+.so-area-info-5 {
+  position: relative;
+  overflow: hidden;
+  background-size: var(--so-info5-bg-size, cover);
+  background-position: var(--so-info5-bg-pos, center);
+  background-repeat: no-repeat;
+  background-color: transparent;
+  height: auto;
+  min-height: 200px;
+}
+
+.so-area-info-5 .so-info5-block {
+  position: relative;
+  width: 100%;
+  min-height: 200px;   /* <- diubah dari height: 100% */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Weather (kotak kanan atas) */
+.so-info5-weather {
+  position: absolute;
+  top: var(--so-info5-weather-top, 12px);
+  right: var(--so-info5-weather-right, 12px);
+  z-index: 2;
+}
+
+.so-info5-weather img {
+  width: var(--so-info5-weather-size, 45px);
+  height: var(--so-info5-weather-size, 45px);
+  object-fit: contain;
+  display: block;
+}
+
+/* Overlay gradien di bawah */
+.so-info5-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--so-info5-overlay-height, 65%);
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.8) 30%,
+    rgba(255, 255, 255, 0.5) 60%,
+    rgba(255, 255, 255, 0.35) 75%,
+    rgba(255, 255, 255, 0.2) 90%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* Konten customer (rata bawah) */
+.so-info5-content {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--so-info5-content-gap, 12px);
+  z-index: 2;
+}
+
+/* Baris avatar + nama */
+.so-info5-customer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--so-info5-customer-gap, 12px);
+  min-width: 0;
+}
+
+.so-info5-avatar img {
+  width: var(--so-info5-avatar-size, 75px);
+  height: var(--so-info5-avatar-size, 75px);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.15);
+  display: block;
+}
+
+.so-info5-nama {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.so-info5-name {
+  margin: 0 0 4px 0;
+  font-size: var(--so-info5-name-size, 18px);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.so-info5-line {
+  margin: 2px 0;
+  font-size: var(--so-info5-line-size, 14px);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.so-info5-line .fa {
+  width: 16px;
+  margin-right: 6px;
+}
+
+/* Alamat customer */
+.so-info5-address {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--so-info5-address-gap, 8px);
+  font-size: var(--so-info5-address-size, 12px);
+  font-weight: 500;
+  line-height: 1.5;
+  min-width: 0;
+  margin-left: 12px;
+  margin-bottom: 8px;
+}
+
+.so-info5-address .fa {
+  margin-top: 2px;
+}

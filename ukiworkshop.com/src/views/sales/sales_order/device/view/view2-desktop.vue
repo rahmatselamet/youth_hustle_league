@@ -66,6 +66,40 @@
           </div>
         </div>
 
+        <!-- AREA BOX 3 : CUSTOMER INFO (mirip info-5 WO, tapi PIC diganti Customer Type) -->
+        <div class="area-box so-area so-area-info-5"
+             :style="{ backgroundImage: 'url(' + cloudBackground + ')' }">
+          <div class="so-row">
+            <div class="so-info5-block">
+              <div class="so-info5-weather">
+                <img :src="weatherIcon" alt="Weather" />
+              </div>
+              <div class="so-info5-overlay"></div>
+              <div class="so-info5-content" v-if="models.customer_detail">
+                <div class="so-info5-customer">
+                  <div class="so-info5-avatar">
+                    <img src="/img/user.png" alt="Customer" />
+                  </div>
+                  <div class="so-info5-nama">
+                    <p class="so-info5-name">{{ models.customer_detail.name }}</p>
+                    <p class="so-info5-line"><i class="fa fa-phone text-success"></i> Phone : {{ models.customer_detail.phone }}</p>
+                    <p class="so-info5-line"><i class="fa fa-user text-muted"></i> Customer Type : {{ models.customer_type && models.customer_type.name ? models.customer_type.name : '-' }}</p>
+                  </div>
+                </div>
+                <div class="so-info5-address">
+                  <i class="fa fa-map-marker text-danger"></i>
+                  <span>
+                    {{ models.customer_detail.address }}<br>
+                    <template v-if="models.customer_detail.city && models.customer_detail.province">
+                      {{ models.customer_detail.city.name }} - {{ models.customer_detail.province.name }}
+                    </template>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- ===== AREA BOX BERIKUTNYA : MENYUSUL ===== -->
       </div>
 
