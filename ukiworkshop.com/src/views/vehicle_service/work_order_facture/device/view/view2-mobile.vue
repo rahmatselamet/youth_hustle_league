@@ -853,9 +853,26 @@
 
                 <div class="d-flex justify-content-between align-items-center">
                   <button type="button" @click="closePaymentArea" class="btn-action text-muted">
-                    <i class="fa fa-arrow-right mr-2"></i>
-                    to Details
+                    <i class="fa fa-arrow-right mr-2"></i>              
                   </button>
+                  <div v-if="paymentViewMode" class="d-flex justify-content-end align-items-center gap-2">
+                    <button
+                      v-if="$store.state.permission.void"
+                      type="button"
+                      @click="voidPayment"
+                      variant="danger"
+                      class="btn-action text-danger mr-2"
+                    >
+                      <i class="fa fa-money mr-2"></i>Void
+                    </button>
+                    <button
+                      type="button"
+                      @click="printReceipt"
+                      class="btn btn-dark-blue pull-right"
+                    >
+                      <i class="fa fa-print"></i>
+                    </button>
+                  </div>
                   <b-button v-if="!paymentViewMode" type="submit" variant="primary" class="btn-min-width float-right">
                     <i class="fa fa-save mr-2"></i>
                     Save

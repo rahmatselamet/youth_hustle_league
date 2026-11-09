@@ -302,8 +302,8 @@ class WorkOrderFacturePaymentController extends Controller
         if(!$data['data']){
             abort('404');
         }
-        //return view('pdf.work_order_facture_payment', $data);
-        $pdf = PDF::loadView('pdf.work_order_facture_payment', $data);
-        return $pdf->stream('Work Order Receipt '.$data['data']->no.' .pdf');
+        return view('pdf.work_order_facture_payment', $data);
+        // $pdf = PDF::loadView('pdf.work_order_facture_payment', $data);
+        // return $pdf->stream('Work Order Receipt '.$data['data']->no.' .pdf');
     }
 }

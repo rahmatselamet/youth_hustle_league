@@ -523,6 +523,8 @@ export default {
         receipt: row.receipt || '',
         receipt_url: row.receipt_url || row.receipt || '',
         customer_deposit_id: row.customer_deposit_id || '',
+        id: row.id,
+        print_url: row.print_url || '',
       };
       this.getPaymentMethods();
       const code = (this.paymentForm.payment_method && this.paymentForm.payment_method.code) || '';
@@ -552,6 +554,8 @@ export default {
         receipt: '',
         receipt_url: '',
         customer_deposit_id: '',
+        id: '',
+        print_url: '',
       };
       this.selectedDeposit = null;
       this.masters = {
@@ -657,15 +661,20 @@ export default {
         ).catch(() => false);
         if (!confirmed) return;
       }
+
+      // ✅ VALIDASI RECEIPT
+      // Cek di paymentForm.receipt / paymentForm.receipt_url (bukan payment_detail.receipt)
       if (
         _.paymentForm.payment_method.code !== '01' &&
         _.paymentForm.payment_method.code !== '05' &&
         _.paymentForm.payment_method.code !== '06' &&
-        _.paymentForm.payment_detail.receipt == ''
+        (!_.paymentForm.receipt || _.paymentForm.receipt === '') &&
+        (!_.paymentForm.receipt_url || _.paymentForm.receipt_url === '')
       ) {
         alert('Receipt is required');
         return;
       }
+
       _.$axios
         .post(api.wo_facture_payment, _.paymentForm)
         .then(() => {
@@ -687,5 +696,38 @@ export default {
       const grouped = s.match(/.{1,4}/g);
       return grouped ? grouped.join(' ') : s;
     },
+    voidPayment(){
+				const _ = this;
+				_.$dialog.confirm(
+                  `
+                      <div class="delete-dialog-custom text-center">
+                          <i class="fa fa-exclamation text-danger fa-5x mt-2 mb-2"></i>
+                          <div class="mb-1 mt-3 font-weight-bold">Are you sure<br>you want to void this payment ?</div>
+                      </div>
+                  `,
+                  {
+                      okText: '<i class="fa fa-hand-paper-o"></i> Yes, Void',
+                      okClass: 'btn btn-danger btn-delete-dialog',
+                      cancelText: 'Cancel',
+                      html: true
+                  })
+				.then(() => {
+					_.$axios.delete(`${api.wo_facture_payment}/${_.paymentForm.id}`)
+					.then(() => {
+						_.get();
+						_.$emit('getById');
+						_.$bvModal.hide('viewPayment');
+					})
+          .catch((error) => {
+            if (_.$refs.response) {
+              _.$refs.response.setResponse(error.response.data.message, 'danger');
+            }
+          });
+				});
+		},
+			printReceipt() {
+				const _ = this
+				window.open(_.paymentForm.print_url);
+			},
   },
 };
