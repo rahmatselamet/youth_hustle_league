@@ -714,9 +714,8 @@ export default {
 				.then(() => {
 					_.$axios.delete(`${api.wo_facture_payment}/${_.paymentForm.id}`)
 					.then(() => {
-						_.get();
 						_.$emit('getById');
-						_.$bvModal.hide('viewPayment');
+            _.closePaymentArea();
 					})
           .catch((error) => {
             if (_.$refs.response) {

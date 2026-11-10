@@ -14,6 +14,7 @@
 				       HP      <= 540px   ->  view2-mobile
 				============================================================ -->
 				<component
+					ref="wofView"
     				:is="activeView"
     				:models="models"
     				:roles="roles"
@@ -562,13 +563,23 @@
       				html: true
     			})
     			.then(() => {
-      				_.$axios.delete(`${api.wo_facture_payment}/${payment.id}`)
-      				.then(() => {
+      				return _.$axios.delete(`${api.wo_facture_payment}/${payment.id}`);
+    			})
+    			.then(() => {
         				_.$bvModal.hide('viewWofPayment');
         				_.$refs.response.setResponse('Payment voided successfully', 'success');
-        				_.getById();
-      				}).catch((error) => _.$refs.response.setResponse(error.response.data.message, 'danger'))
-    			});
+        				return _.getById();
+    			})
+    			.then(() => {
+        				// Tutup payment area di child (desktop/tablet/mobile) setelah data segar
+        				_.$nextTick(() => {
+        					const wofView = _.$refs.wofView;
+        					if (wofView && typeof wofView.closePaymentArea === 'function') {
+        						wofView.closePaymentArea();
+        					}
+        				});
+    			})
+    			.catch((error) => _.$refs.response.setResponse(error.response.data.message, 'danger'));
 			},
 			printReceipt(payment) {
   				window.open(payment.print_url);
