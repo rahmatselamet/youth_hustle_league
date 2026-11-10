@@ -91,9 +91,8 @@
   white-space: nowrap;
 }
 .so-label {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
-  color: #888;
   // text-transform: uppercase;
   letter-spacing: 0.4px;
   margin: 0;
@@ -205,10 +204,10 @@
 
   --so-info5-overlay-height: 65%;
 
-  --so-info5-avatar-size: 75px;
-  --so-info5-name-size: 18px;
-  --so-info5-line-size: 14px;
-  --so-info5-address-size: 12px;
+  --so-info5-avatar-size: 62px;
+  --so-info5-name-size: 14px;
+  --so-info5-line-size: 12px;
+  --so-info5-address-size: 10px;
 
   --so-info5-content-gap: 12px;
   --so-info5-customer-gap: 12px;
@@ -225,14 +224,6 @@
   background-color: transparent;
   height: auto;
   min-height: 200px;
-}
-
-.so-area-info-5 .so-info5-block {
-  position: relative;
-  width: 100%;
-  min-height: 200px;   /* <- diubah dari height: 100% */
-  display: flex;
-  flex-direction: column;
 }
 
 /* Weather (kotak kanan atas) */
@@ -265,6 +256,8 @@
     rgba(255, 255, 255, 0.2) 90%,
     rgba(255, 255, 255, 0) 100%
   );
+  border-bottom-left-radius: 16px;      /* TAMBAHKAN */
+  border-bottom-right-radius: 16px;     /* TAMBAHKAN */
   pointer-events: none;
 }
 
@@ -345,4 +338,53 @@
 
 .so-info5-address .fa {
   margin-top: 2px;
+}
+
+/* =============================================================
+   AREA BOX NOTE (di bawah info-5, kolom kiri)
+   ============================================================= */
+
+/* Override text-align center dari .so-area agar seluruh area note rata kiri */
+.so-area.so-area-note {
+  text-align: left;
+  gap: 0; /* hilangkan gap fleksibel antara header dan isi note */
+}
+
+.so-note-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0;       /* hilangkan margin bawah agar garis menempel ke teks */
+  padding-bottom: 0;      /* tidak ada spasi di dalam bawah header */
+  border-bottom: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
+}
+
+.so-note-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+}
+
+.so-note-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #888;
+  margin: 0;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.so-note-body {
+  margin: 0;
+  margin-top: 0;          /* pastikan tidak ada margin atas */
+  padding: 0;             /* pastikan tidak ada padding atas/bawah */
+  font-size: 13px;
+  line-height: 1.4;
+  color: #333;
+  white-space: pre-line;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
