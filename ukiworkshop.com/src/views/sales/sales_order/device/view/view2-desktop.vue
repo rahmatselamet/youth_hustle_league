@@ -4,16 +4,21 @@
       <!-- ==================== KOLOM KIRI : 25% ==================== -->
       <div class="so-col-left">
 
-        <!-- AREA BOX 1 : Sales Number + Date -->
+        <!-- AREA BOX 1 : Sales Number + Calendar Icon + Consignment + Pickup By -->
         <div class="area-box so-area">
-          <div class="so-row">
-            <span class="badge badge-primary so-no">{{ models.sales_number || '-' }}</span>
-          </div>
-          <div class="so-row">
-            <span class="so-row-inline">
-              <span class="so-label">Date</span>
-              <span class="so-date-sep m-2">:</span>
-              <span class="so-value">{{ models.date | formatDate }}</span>
+          <!-- BARIS 1 : Sales Number (kiri) + Icon Calendar + Date (kanan) -->
+<div class="so-row so-row-header">
+  <span class="badge badge-primary so-no">{{ models.sales_number || '-' }}</span>
+  <span class="so-date-info">
+    <i class="fa fa-calendar"></i> {{ models.date | formatDate }}
+  </span>
+</div>
+
+          <!-- BARIS 2 : Consignment (kiri, kondisional) + Pickup By / User (kanan) -->
+          <div class="so-row so-row-meta">
+            <span v-if="models.consignment" class="badge badge-success">Consignment</span>
+            <span class="so-meta-right">
+              <i class="fa fa-user text-muted"></i> {{ models.pickup_by || '-' }}
             </span>
           </div>
         </div>
@@ -182,5 +187,45 @@ export default {
 
 .view-so-desktop .so-arc-cancel {
   font-size: var(--so-arc-cancel-size, 11px);
+}
+
+/* ===== AREA BOX 1 : Sales Number & Meta di Desktop ===== */
+.view-so-desktop .so-area > .so-row.so-row-header,
+.view-so-desktop .so-area > .so-row.so-row-meta {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Hilangkan border dashed & jarak default antara baris header dan meta */
+.view-so-desktop .so-area > .so-row.so-row-header + .so-row.so-row-meta {
+  border-top: none !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* Ikon calendar (dan tanggal kalau dipakai) di sebelah kanan sales number */
+.view-so-desktop .so-date-icon,
+.view-so-desktop .so-date-info {
+  font-size: 16px;
+  color: #888;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* Blok kanan baris 2 : ikon user + nama pickup */
+.view-so-desktop .so-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: #333;
+  white-space: nowrap;
 }
 </style>
