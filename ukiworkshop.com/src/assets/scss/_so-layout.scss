@@ -11,8 +11,8 @@
   box-sizing: border-box;
 
   /* ---------- KNOB : lebar 2 kolom ---------- */
-  --so-left-w: 25%;          /* lebar kolom kiri  */
-  --so-right-w: 75%;         /* lebar kolom kanan */
+  --so-left-w: 23%;          /* lebar kolom kiri  */
+  --so-right-w: 77%;         /* lebar kolom kanan */
   --so-col-gap: 12px;        /* jarak antar kolom */
   --so-area-gap: 10px;       /* jarak antar area box */
   --so-area-pad: 12px 14px;  /* padding dalam area box */
@@ -81,7 +81,6 @@
 .so-row + .so-row {
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
 }
 
 .so-no {
@@ -378,9 +377,12 @@
 }
 
 .so-note-body {
+  min-height: 115px;        /* tinggi minimal area isi note */
+  max-height: 115px;        /* batas maksimal tinggi; di atas ini akan scroll */
+  overflow-y: auto;         /* scroll vertikal saat konten melebihi max-height */
   margin: 0;
-  margin-top: 0;          /* pastikan tidak ada margin atas */
-  padding: 0;             /* pastikan tidak ada padding atas/bawah */
+  margin-top: 0;            /* pastikan tidak ada margin atas */
+  padding: 0;               /* pastikan tidak ada padding atas/bawah */
   font-size: 13px;
   line-height: 1.4;
   color: #333;

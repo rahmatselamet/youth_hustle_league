@@ -7,18 +7,20 @@
         <!-- AREA BOX 1 : Sales Number + Calendar Icon + Consignment + Pickup By -->
         <div class="area-box so-area">
           <!-- BARIS 1 : Sales Number (kiri) + Icon Calendar + Date (kanan) -->
-<div class="so-row so-row-header">
-  <span class="badge badge-primary so-no">{{ models.sales_number || '-' }}</span>
-  <span class="so-date-info">
-    <i class="fa fa-calendar"></i> {{ models.date | formatDate }}
-  </span>
-</div>
+          <div class="so-row so-row-header">
+            <span class="badge badge-primary so-no">{{ models.sales_number || '-' }}</span>
+            <span class="so-date-info">
+              <i class="fa fa-calendar"></i> {{ models.date | formatDate }}
+            </span>
+          </div>
+
+          <div class="mt-2 mb-2" style="border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));"></div>
 
           <!-- BARIS 2 : Consignment (kiri, kondisional) + Pickup By / User (kanan) -->
           <div class="so-row so-row-meta">
-            <span v-if="models.consignment" class="badge badge-success">Consignment</span>
+            <span v-if="models.consignment" class="badge badge-success" style="font-size: 12px;">Consignment</span>
             <span class="so-meta-right">
-              <i class="fa fa-user text-muted"></i> {{ models.pickup_by || '-' }}
+              <i class="fa fa-user"></i> {{ models.pickup_by || '-' }}
             </span>
           </div>
         </div>
@@ -69,6 +71,14 @@
               </div>
             </div>
           </div>
+          <!-- BARIS BARU : Delivery Status (jadwal pengiriman) -->
+          <div class="so-row so-row-delivery" v-if="models.active_delivery_schedule">
+            <span
+              :class="getDeliveryStatusClass(models.active_delivery_schedule.status)"
+            >
+              {{ getDeliveryStatusLabel(models.active_delivery_schedule.status) }}
+            </span>
+          </div>
         </div>
 
         <!-- AREA BOX 3 : CUSTOMER INFO (mirip info-5 WO) -->
@@ -107,7 +117,8 @@
             <img class="so-note-icon" src="/img/icon/sticky_notes.png" alt="Note" />
             <span class="so-note-title">Notes</span>
           </div>
-          <div class="so-note-body" v-if="models.note">
+          <!-- <div class="so-note-body" v-if="models.note"> -->
+          <div class="so-note-body">
             {{ models.note }}
           </div>
         </div>
@@ -116,8 +127,157 @@
       </div>
 
       <!-- ==================== KOLOM KANAN : 75% ==================== -->
+      <!-- ==================== KOLOM KANAN : 75% ==================== -->
       <div class="so-col-right">
-        <!-- ISI KOLOM KANAN : MENYUSUL -->
+
+        <!-- CUSTOMER ORDER PART -->
+        <div v-if="customerDeposits.length > 0" class="area-box so-area">
+          <h6 class="area-title">Customer Order Part</h6>
+          <table class="table b-table table-striped">
+            <thead>
+              <tr>
+                <th width="40%">Part</th>
+                <th width="15%">Qty</th>
+                <th width="15%">Price</th>
+                <th width="20%">Available Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="item in customerDeposits.flatMap(d => d.items)"
+                :key="item.id"
+              >
+                <td>
+                  <div class="fw-700">{{ item.part_detail ? item.part_detail.code : '-' }}</div>
+                  <div class="size12 text-gray-500">{{ item.part_detail ? item.part_detail.part_name : '-' }}</div>
+                </td>
+                <td>{{ item.qty }}</td>
+                <td>{{ item.price | currency }}</td>
+                <td>
+                  <span
+                    :class="{
+                      'badge badge-success': item.available_stock === 'ready stock',
+                      'badge badge-warning': item.available_stock === 'limited stock',
+                      'badge badge-danger': item.available_stock === 'out of stock'
+                    }"
+                  >
+                    {{ item.available_stock }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- PART INFORMATION -->
+        <div class="area-box so-area">
+          <h6 class="area-title">Part Information</h6>
+          <table class="table b-table table-striped">
+            <thead>
+              <tr>
+                <th width="25%">Part</th>
+                <th class="text-right" width="15%">Qty</th>
+                <th class="text-right" width="15%">Price</th>
+                <th class="text-left" width="1%"></th>
+                <th class="text-right" width="15%">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template v-if="models.items.length > 0">
+                <tr v-for="(v,k) in models.items" :key="k">
+                  <td>
+                    <template v-if="v.part_detail">
+                      <p class="m-0 fw-700">{{ v.part_detail.barcode }}</p>
+                      <p class="m-0">{{ v.part_detail.part_name }}</p>
+                    </template>
+                  </td>
+                  <td align="right">{{ v.qty }}</td>
+                  <td align="right">{{ v.price | currency }}</td>
+                  <td align="left">
+                    <i
+                      v-if="v.part.id"
+                      class="fa fa-tags text-success ml-2"
+                      style="cursor:pointer"
+                      @click="openPriceHistory(v.part.id)"
+                      title="History"
+                    ></i>
+                  </td>
+                  <td align="right">{{ v.subtotal | currency }}</td>
+                </tr>
+              </template>
+              <tr v-else>
+                <td colspan="6" align="center">No Data Available</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- PART NOTES -->
+        <div v-if="partNotes.length > 0" class="area-box so-area">
+          <h6 class="area-title">Part Notes</h6>
+          <table class="table b-table table-striped">
+            <thead>
+              <tr>
+                <th width="40%">Part</th>
+                <th width="15%">Qty</th>
+                <th width="25%">Note</th>
+                <th width="15%">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="item in partNotes.filter(n => n.status === 'pending')"
+                :key="item.id"
+              >
+                <td>
+                  <div class="fw-700">{{ item.part ? item.part.barcode : '-' }}</div>
+                  <div class="size12 text-gray-500">{{ item.part ? item.part.part_name : '-' }}</div>
+                </td>
+                <td>{{ item.qty }}</td>
+                <td>{{ item.note || '-' }}</td>
+                <td>
+                  <span
+                    :class="{
+                      'badge badge-success': item.status === 'completed',
+                      'badge badge-warning': item.status === 'pending'
+                    }"
+                  >
+                    {{ item.status }}
+                  </span>
+                </td>
+              </tr>
+              <tr v-if="partNotes.filter(n => n.status === 'pending').length === 0">
+                <td colspan="4" class="text-center">No pending part notes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- RETURN CONSIGNMENT -->
+        <div v-if="returnConsignments.length > 0" class="area-box so-area">
+          <h6 class="area-title">Return Consignment</h6>
+          <table class="table b-table table-striped">
+            <thead>
+              <tr>
+                <th width="60%">Part</th>
+                <th width="20%">Qty Return</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in returnConsignments" :key="item.id">
+                <td>
+                  <div class="fw-700">{{ item.part ? item.part.barcode : '-' }}</div>
+                  <div class="size12 text-gray-500">{{ item.part ? item.part.part_name : '-' }}</div>
+                </td>
+                <td>{{ item.qty_return }}</td>
+              </tr>
+              <tr v-if="returnConsignments.length === 0">
+                <td colspan="2" class="text-center">No return consignment data</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
       </div>
     </div>
   </div>
@@ -129,6 +289,24 @@ import salesOrderView2 from './view2-mixin.js';
 export default {
   name: 'SalesOrderViewDesktop',
   mixins: [salesOrderView2],
+  props: {
+    models: {
+      type: Object,
+      default: () => ({ items: [] })
+    },
+    customerDeposits: {
+      type: Array,
+      default: () => []
+    },
+    partNotes: {
+      type: Array,
+      default: () => []
+    },
+    returnConsignments: {
+      type: Array,
+      default: () => []
+    }
+  },
   computed: {
     statusDisplay() {
       const map = {
@@ -212,10 +390,10 @@ export default {
 .view-so-desktop .so-date-icon,
 .view-so-desktop .so-date-info {
   font-size: 16px;
-  color: #888;
+  /* color: #888; */
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   white-space: nowrap;
 }
 
@@ -225,7 +403,37 @@ export default {
   align-items: center;
   gap: 4px;
   font-size: 14px;
-  color: #333;
+  /* color: #333; */
   white-space: nowrap;
+  margin-left: auto;
+}
+
+/* ===== Delivery Status row di bawah ARC ===== */
+.view-so-desktop .so-area-progress .so-row-delivery {
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;   /* sesuaikan jarak dari arc */
+  padding: 0;
+  border: none;
+}
+
+/* ===== KOLOM KANAN : tabel & judul area ===== */
+.view-so-desktop .so-col-right .area-title {
+  text-align: left;
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Biarkan item area-box di kolom kanan mengecil saat konten banyak */
+.view-so-desktop .so-col-right .area-box {
+  min-height: 0;
+}
+
+/* Table di kolom kanan agar tidak terlalu kecil fontnya */
+.view-so-desktop .so-col-right .table {
+  font-size: 14px;
 }
 </style>

@@ -11,8 +11,11 @@
 
 				<!-- DISPATCHER device -->
 				<component
-					:is="activeView"
-					:models="models"
+  					:is="activeView"
+  					:models="models"
+  					:customer-deposits="customerDeposits"
+  					:part-notes="partNotes"
+  					:return-consignments="returnConsignments"
 				/>
 
 				<!-- FOOTER BUTTONS -->
