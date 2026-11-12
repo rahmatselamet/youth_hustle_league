@@ -321,11 +321,11 @@
         </div>
         <!-- /WRAPPER SCROLL -->
 
-        <!-- AREA GRAND TOTAL (tetap di bawah, tidak ikut scroll) -->
+        <!-- AREA GRAND TOTAL (model WOF: label kiri, nilai kanan, tetap di bawah) -->
         <div class="area-box so-area so-area-grand-total" style="background: var(--uki-brand);">
           <div class="so-grand-total-row">
             <span class="so-grand-total-label">Grand Total</span>
-            <span class="so-grand-total-value">{{ models.grand_total | currency }}</span>
+            <span class="so-grand-total-value text-right">{{ models.grand_total | currency }}</span>
           </div>
         </div>
       </div>
@@ -401,17 +401,37 @@ export default {
   beforeUnmount() {
     window.removeEventListener('resize', this.syncHeights);
   },
+  watch: {
+    customerDeposits: 'syncHeights',
+    partNotes: 'syncHeights',
+    returnConsignments: 'syncHeights',
+    'models.items': 'syncHeights',
+    'models.grand_total': 'syncHeights',
+  },
   methods: {
     syncHeights() {
-      const left = this.$el.querySelector('.so-col-left');
-      const right = this.$el.querySelector('.so-col-right');
+      this.$nextTick(() => {
+        const left = this.$el.querySelector('.so-col-left');
+        const right = this.$el.querySelector('.so-col-right');
+        const scroll = this.$el.querySelector('.so-right-scroll');
 
-      if (!left || !right) return;
+        if (!left || !right || !scroll) return;
 
-      const leftHeight = left.getBoundingClientRect().height;
-      right.style.height = leftHeight + 'px';
+        const leftHeight = left.getBoundingClientRect().height;
+
+        // 1. Kolom kanan diset tinggi sama dengan kolom kiri
+        right.style.height = leftHeight + 'px';
+        right.style.display = 'flex';
+        right.style.flexDirection = 'column';
+
+        // 2. Jangan paksa tinggi scroll via inline calc (bisa menimpa Flexbox dan potong Grand Total).
+        //    Biarkan CSS atur: scroll mengambil sisa ruang, Grand Total di bawah dengan flex: 0 0 auto.
+        scroll.style.height = 'auto';
+        scroll.style.overflowY = 'auto';
+        scroll.style.flex = '1 1 auto';
+        scroll.style.minHeight = '0';
+      });
     },
-    // ... method-method Anda yang lain tetap ada di sini
   },
 }
 </script>
@@ -551,7 +571,8 @@ export default {
   color: #666;
 }
 
-/* Biarkan kolom kiri menentukan tinggi secara alami (A) */
+/* ===== KOLOM KANAN & KIRI : Tinggi Sama + Scroll Internal ===== */
+/* Kiri menentukan tinggi secara alami. Kanan di-set sama tinggi via JS. */
 .view-so-desktop .so-cols {
   align-items: flex-start;
   gap: var(--so-col-gap, 12px);
@@ -562,20 +583,20 @@ export default {
   min-width: 0;
 }
 
-/* Kolom kanan: tinggi akan diset sama dengan kiri via JS */
 .view-so-desktop .so-col-right {
   align-self: flex-start;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: var(--so-area-gap, 10px);
+  gap: 18px;
+  /* height di-set secara dinamis oleh syncHeights() */
 }
 
-/* Wrapper scroll : mengisi sisa ruang di antara tabel dan Grand Total */
+/* Wrapper scroll : mengambil sisa ruang di antara tabel dan Grand Total */
 .view-so-desktop .so-col-right .so-right-scroll {
-  flex: 1 1 auto;           /* ambil sisa ruang di .so-col-right */
-  min-height: 0;            /* WAJIB agar bisa mengecil dan scroll */
-  overflow-y: auto;         /* scroll kalau isi tabel melebihi ruang */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--so-area-gap, 10px);
@@ -583,29 +604,30 @@ export default {
   box-sizing: border-box;
 }
 
-/* Pastikan area-box di dalam scroll tidak mengecil aneh */
 .view-so-desktop .so-col-right .so-right-scroll .area-box {
   flex: 0 0 auto;
   min-width: 0;
 }
 
-/* Grand Total : selalu di paling bawah, tidak ikut scroll */
+/* Grand Total : model WOF - selalu di paling bawah, tidak ikut stretch atau scroll */
 .view-so-desktop .so-col-right .so-area.so-area-grand-total {
-  flex: 0 0 auto;           /* tinggi sesuai isinya, tidak di-stretch */
+  flex: 0 0 auto;
+  flex-shrink: 0;             /* supaya tidak disusutkan oleh flex */
   min-height: 0;
   background: var(--uki-brand, rgba(185, 77, 31, 0.8));
   color: #ffffff;
+  padding: 12px 14px;
 }
 
-/* Baris Grand Total */
+/* Baris Grand Total : label kiri, nilai kanan */
 .view-so-desktop .so-grand-total-row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   font-size: 16px;
   font-weight: 600;
-  padding: 10px 0;
   color: #ffffff;
+  gap: 10px;
 }
 
 .view-so-desktop .so-grand-total-label {
@@ -617,5 +639,6 @@ export default {
   white-space: nowrap;
   font-size: 20px;
   font-weight: 700;
+  text-align: right;
 }
 </style>
