@@ -96,7 +96,7 @@
               <div class="so-info5-nama">
                 <p class="so-info5-name">{{ models.customer_detail.name }}</p>
                 <p class="so-info5-line"><i class="fa fa-phone text-success"></i> Phone : {{ models.customer_detail.phone }}</p>
-                <p class="so-info5-line"><i class="fa fa-user text-muted"></i> Type : {{ models.customer_type && models.customer_type.name ? models.customer_type.name : '-' }}</p>
+                <p class="so-info5-line"><i class="fa fa-code-fork text-muted"></i> Type : {{ models.customer_type && models.customer_type.name ? models.customer_type.name : '-' }}</p>
               </div>
             </div>
             <div class="so-info5-address">
