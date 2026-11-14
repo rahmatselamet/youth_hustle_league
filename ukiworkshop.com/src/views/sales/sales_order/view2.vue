@@ -16,6 +16,7 @@
   					:customer-deposits="customerDeposits"
   					:part-notes="partNotes"
   					:return-consignments="returnConsignments"
+					@openPriceHistory="openPriceHistory"
 				/>
 
 				<!-- FOOTER BUTTONS -->

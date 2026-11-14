@@ -133,7 +133,7 @@
         <div class="so-right-scroll">
 
           <!-- PART INFORMATION -->
-          <div class="area-box so-area">
+          <div class="area-box so-area" style="box-shadow: 0 3px 10px var(--uki-focus, rgba(31,38,135,0.06));">
             <h6 class="area-title">Part Information</h6>
             <table class="table b-table table-striped">
               <thead>
@@ -169,7 +169,7 @@
                         v-if="v.part.id"
                         class="fa fa-tags text-success ml-2"
                         style="cursor:pointer"
-                        @click="openPriceHistory(v.part.id)"
+                        @click="$emit('openPriceHistory', v.part.id)"
                         title="History"
                       ></i>
                     </td>
@@ -600,7 +600,7 @@ export default {
   display: flex;
   flex-direction: column;
   gap: var(--so-area-gap, 10px);
-  padding-right: 6px;
+  padding: 6px;
   box-sizing: border-box;
 }
 
