@@ -514,7 +514,6 @@ export default {
 .view-so-desktop .so-col-right .area-title {
   text-align: left;
   margin: 0 0 10px 0;
-  font-size: 16px;
   font-weight: 600;
   color: #333;
 }

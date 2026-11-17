@@ -21,7 +21,7 @@
 
 				<!-- FOOTER BUTTONS -->
 				<template #footer>
-					<div class="d-flex justify-content-between align-items-center">
+					<div v-if="!isMobileView" class="d-flex justify-content-between align-items-center">
 						<div>
 							<button type="button" variant="light" class="btn-action text-muted" @click="$router.go(-1)">
 								<i class="fa fa-arrow-left mr-2"></i>
@@ -222,9 +222,9 @@
 					if (_.canCancelSalesOrder) items.push({ icon: 'fa fa-ban', title: 'Cancel', class: 'is-danger', click: () => _.$bvModal.show('cancelModal') });
 					if (_.canEditSalesOrder) items.push({ icon: 'fa fa-pencil', title: 'Edit', class: 'is-primary', click: () => _.$router.push(`/${_.config.uri}/edit/${_.models.id}`) });
 				}
-				if (_.showReturnConsignmentButton) items.push({ icon: 'fa fa-undo', title: 'Return Consignment', click: () => _.showReturnConsignmentModal() });
-				items.push({ icon: 'fa fa-truck', title: 'Purchase Parts', click: () => _.$router.push(`/purchase-order/add?so_id=${_.models.id}`) });
-				if (_.models.status !== 'cancel') items.push({ icon: 'fa fa-print', title: 'Print', click: () => _.printSO() });
+				if (_.showReturnConsignmentButton) items.push({ icon: 'fa fa-undo text-warning', title: 'Return Consignment', click: () => _.showReturnConsignmentModal() });
+				items.push({ icon: 'fa fa-truck text-success', title: 'Purchase Parts', click: () => _.$router.push(`/purchase-order/add?so_id=${_.models.id}`) });
+				if (_.models.status !== 'cancel') items.push({ icon: 'fa fa-print text-tinfo', title: 'Print', click: () => _.printSO() });
 				return items;
 			},
 		},

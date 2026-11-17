@@ -630,7 +630,6 @@ export default {
 .view-so-tablet .so-col-right .area-title {
   text-align: left;
   margin: 0 0 10px 0;
-  font-size: 15px;
   font-weight: 600;
   color: #333;
 }
