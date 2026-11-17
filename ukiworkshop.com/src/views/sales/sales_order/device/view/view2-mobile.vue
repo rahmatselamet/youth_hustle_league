@@ -30,7 +30,7 @@
             <div class="so-arc">
               <svg class="so-arc-svg" viewBox="0 0 200 110">
                 <defs>
-                  <linearGradient id="soArcGradDMobile" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <linearGradient id="soArcGradD" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stop-color="#006400" />
                     <stop offset="50%" stop-color="#32cd32" />
                     <stop offset="100%" stop-color="#a8ff78" />
@@ -44,7 +44,7 @@
                 <path
                   class="so-arc-fill"
                   d="M 10 100 A 90 90 0 0 1 190 100"
-                  :style="{"
+                  :style="{
                     strokeDasharray: arcLength,
                     strokeDashoffset: arcLength * (100 - paymentPercent) / 100
                   }"
@@ -162,19 +162,18 @@
         class="so-part-card"
         v-for="item in customerDeposits.flatMap(d => d.items)"
         :key="item.id"
+        style="padding-right: 27px;"
       >
-        <!-- BARIS ATAS : Available Stock (rata kanan) -->
-        <div class="so-part-card-top">
-          <span
-            class="so-part-stock"
-            :class="{
-              'badge badge-success': item.available_stock === 'ready stock',
-              'badge badge-warning': item.available_stock === 'limited stock',
-              'badge badge-danger': item.available_stock === 'out of stock'
-            }"
-          >
-            {{ item.available_stock }}
-          </span>
+        <!-- SIDE STOCK : menyatu di sisi kanan seperti priority border -->
+        <div
+          class="so-part-stock-side"
+          :class="{
+            'so-stock-ready': item.available_stock === 'ready stock',
+            'so-stock-limited': item.available_stock === 'limited stock',
+            'so-stock-out': item.available_stock === 'out of stock'
+          }"
+        >
+          {{ item.available_stock }}
         </div>
 
         <div class="so-part-card-head">
@@ -496,15 +495,10 @@ export default {
   padding: var(--so-part-card-pad);
   margin-bottom: var(--so-part-card-gap);
   box-shadow: 0 3px 10px var(--uki-focus, rgba(31,38,135,0.06));
+  position: relative;
 }
 .view-so-mobile .so-part-card:last-of-type {
   margin-bottom: 0;
-}
-
-/* BARIS ATAS : Available Stock (rata kanan) */
-.view-so-mobile .so-part-card-top {
-  display: flex;
-  justify-content: flex-end;
 }
 
 .view-so-mobile .so-part-card-head {
@@ -514,6 +508,37 @@ export default {
   gap: 10px;
   min-width: 0;
 }
+
+/* SIDE STOCK : border vertikal kanan seperti priority-border */
+.view-so-mobile .so-part-stock-side {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 15px;                                  /* lebar border */
+  border-radius: 0 var(--so-part-card-radius) var(--so-part-card-radius) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;                   /* teks menurun vertikal */
+  text-orientation: mixed;
+  font-size: 10px;
+  font-weight: 500;
+  color: #ffffff;
+  padding: 4px 2px;
+  box-sizing: border-box;
+  z-index: 2;
+  min-height: auto;
+}
+
+/* Warna sesuai stok */
+.view-so-mobile .so-stock-ready   { background: #28a745; }      /* hijau */
+.view-so-mobile .so-stock-limited { background: #ffc107; color: #212529; } /* kuning */
+.view-so-mobile .so-stock-out     { background: #dc3545; }      /* merah */
+
+/* Hapus style lama yang sudah tidak dipakai (boleh dihapus file) */
+.view-so-mobile .so-part-card-top { display: none; }
+.view-so-mobile .so-part-stock { display: none; }
 
 .view-so-mobile .so-part-cell {
   display: flex;
@@ -574,22 +599,6 @@ export default {
   text-align: right;
   color: var(--uki-text-body, #666);
 }
-
-.view-so-mobile .so-part-stock,
-.view-so-mobile .so-part-status {
-  flex: 0 0 auto;
-  min-width: 0;
-  max-width: 45%;
-  font-size: var(--so-part-stock-size);
-  padding: 3px 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.view-so-mobile .so-part-stock.badge-success { background: #28a745; color: #fff; }
-.view-so-mobile .so-part-stock.badge-warning { background: #ffc107; color: #212529; }
-.view-so-mobile .so-part-stock.badge-danger { background: #dc3545; color: #fff; }
 
 .view-so-mobile .so-part-status.badge-success { background: #28a745; color: #fff; }
 .view-so-mobile .so-part-status.badge-warning { background: #ffc107; color: #212529; }

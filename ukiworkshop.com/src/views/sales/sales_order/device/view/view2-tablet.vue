@@ -639,7 +639,7 @@ export default {
 }
 
 .view-so-tablet .so-col-right .table {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* ===== SO-PART-CELL : Layout foto + detail part di tabel tablet ===== */
