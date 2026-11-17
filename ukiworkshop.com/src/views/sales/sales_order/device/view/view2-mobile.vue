@@ -204,7 +204,19 @@
         class="so-part-card"
         v-for="item in partNotes.filter(n => n.status === 'pending')"
         :key="item.id"
+        style="padding-right: 27px;"
       >
+        <!-- STATUS SIDE : posisi kanan vertikal seperti so-part-stock-side -->
+        <span
+          class="so-part-status"
+          :class="{
+            'so-part-status-completed': item.status === 'completed',
+            'so-part-status-pending': item.status === 'pending'
+          }"
+        >
+          {{ item.status }}
+        </span>
+
         <div class="so-part-card-head">
           <div class="so-part-cell">
             <img
@@ -218,15 +230,6 @@
               <div class="size12 text-gray-500">{{ item.part ? item.part.part_name : '-' }}</div>
             </div>
           </div>
-          <span
-            class="so-part-status"
-            :class="{
-              'badge badge-success': item.status === 'completed',
-              'badge badge-warning': item.status === 'pending'
-            }"
-          >
-            {{ item.status }}
-          </span>
         </div>
         <div class="so-part-card-foot">
           <span>Qty : <b>{{ item.qty }}</b></span>
@@ -342,7 +345,7 @@ export default {
   --mobile-info5-address: 10px;
   --mobile-info5-weather: 35px;
   --mobile-info5-min-height: 180px;
-  --mobile-note-min-height: 80px;
+  --mobile-note-min-height: 150px;
   --mobile-note-font: 14px;
 
   /* KNOB PART CARD : mudah diadjust */
@@ -533,7 +536,7 @@ export default {
 
 /* Warna sesuai stok */
 .view-so-mobile .so-stock-ready   { background: #28a745; }      /* hijau */
-.view-so-mobile .so-stock-limited { background: #ffc107; color: #212529; } /* kuning */
+.view-so-mobile .so-stock-limited { background: #ffc107; color: #212529; font-weight: 700;} /* kuning */
 .view-so-mobile .so-stock-out     { background: #dc3545; }      /* merah */
 
 /* Hapus style lama yang sudah tidak dipakai (boleh dihapus file) */
@@ -600,8 +603,38 @@ export default {
   color: var(--uki-text-body, #666);
 }
 
-.view-so-mobile .so-part-status.badge-success { background: #28a745; color: #fff; }
-.view-so-mobile .so-part-status.badge-warning { background: #ffc107; color: #212529; }
+/* STATUS SIDE di Part Notes : sama dengan so-part-stock-side */
+  .view-so-mobile .so-part-status {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 15px;                                  /* lebar border vertikal */
+    border-radius: 0 var(--so-part-card-radius) var(--so-part-card-radius) 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;                   /* teks berjalan ke bawah */
+    text-orientation: mixed;
+    font-size: 10px;
+    font-weight: 500;
+    color: #ffffff;
+    padding: 4px 2px;
+    box-sizing: border-box;
+    z-index: 2;
+    min-height: auto;
+  }
+
+  /* Warna background sesuai status */
+  .view-so-mobile .so-part-status-completed {
+    background: #1da000;   /* hijau */
+  }
+
+  .view-so-mobile .so-part-status-pending {
+    background: #ffd500;   /* kuning/oranye */
+    color: #212529;        /* teks gelap agar kontras pada kuning */
+    font-weight: 700;
+  }
 
 .view-so-mobile .so-part-empty {
   text-align: center;

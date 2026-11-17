@@ -704,6 +704,7 @@ export default {
 
 .view-so-tablet .so-note-body {
   font-size: 14px;
+  max-height: 150px;
 }
 
 .view-so-tablet .so-info-row {
