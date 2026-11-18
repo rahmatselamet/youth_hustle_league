@@ -35,6 +35,7 @@
                         @open-customer-modal="openCustomerModal"
 						@select-customer="selectCustomer"
 						@select-part="selectPart"
+						@open-part-modal="openPartModalFromChild"
 						@open-price-history="openPriceHistory"
 						@add-parts="addParts"
 						@remove-item="models.items.splice($event, 1)"
@@ -342,6 +343,8 @@
 							_.models.subtotal = data.subtotal;
 							_.models.grand_total = data.grand_total;
 							_.models.status = data.status;
+							_.models.sales_number = data.sales_number;        // TAMBAHKAN INI
+							_.models.active_delivery_schedule = data.active_delivery_schedule; // TAMBAHKAN INI (agar delivery status & toggle bisa muncul)
 							_.models.pickup_by = data.pickup_by;
 							_.models.discount = data.discount;
 							_.models.items = [];
@@ -490,6 +493,9 @@
         		this.editingNoteIdx = idx;
         		this.$refs.partNoteModal.show('partNote', '', '', true, '', false, this.partNotes.map(n => n.part_id).filter(Boolean));
     		},
+			openPartModalFromChild(index) {
+    			this.$refs.part.show(index);
+			},
     		selectPartNote(target, part) {
         		if (this.editingNoteIdx !== null) {
             		this.partNotes[this.editingNoteIdx].part = part;

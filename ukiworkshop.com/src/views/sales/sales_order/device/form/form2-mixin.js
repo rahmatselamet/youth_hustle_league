@@ -47,6 +47,28 @@ export default {
                     : ''
             );
         },
+        cloudBackground() {
+            const hour = new Date().getHours();
+            if (hour >= 5 && hour < 10) {
+                return '/img/cloud/morning.png';
+            } else if (hour >= 10 && hour < 15) {
+                return '/img/cloud/noon.png';
+            } else if (hour >= 15 && hour < 18) {
+                return '/img/cloud/evening.png';
+            } else {
+                return '/img/cloud/night.png';
+            }
+        },
+        weatherIcon() {
+            const hour = new Date().getHours();
+            if (hour >= 5 && hour < 10) {
+                return '/img/icon/cloud.png';
+            } else if (hour >= 10 && hour < 17) {
+                return '/img/icon/day_mode.png';
+            } else {
+                return '/img/icon/cloudy_night.png';
+            }
+        },
     },
     methods: {
         getDeliveryStatusClass(status) {
