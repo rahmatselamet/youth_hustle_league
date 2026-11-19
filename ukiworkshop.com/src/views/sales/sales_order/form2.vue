@@ -14,7 +14,7 @@
 							<p>Search Customer to start {{ $route.meta.label }}</p>
 							<button type="button" class="btn btn-light btn-lg" @click="openCustomerModal">
 								<img class="search-customer-icon mr-2" src="/img/icon/search.png" alt="Search Customer" />
-								Search Customer
+								Customer
 							</button>
 						</div>
 					</div>
@@ -54,7 +54,7 @@
 				</template>
 
 				<template #footer>
-					<div v-if="isEdit || customerSelected" class="d-flex justify-content-between align-items-center">
+					<div v-if="(isEdit || customerSelected) && activeView !== 'FormSalesOrderMobile'" class="d-flex justify-content-between align-items-center">
 						<div>
 							<button type="button" variant="light" class="btn-action text-muted" @click="$router.go(-1)">
 								<i class="fa fa-arrow-left mr-2"></i> Back
@@ -163,8 +163,8 @@
 	import CustomerModal from '@/components/modals/customer';
     import SalesOrderFactureItemModal from '@/components/modals/sales_order_facture_item';
     import FormSalesOrderDesktop from './device/form/form2-desktop.vue';
-    // import FormSalesOrderTablet from './device/form/form2-tablet.vue';
-    // import FormSalesOrderMobile from './device/form/form2-mobile.vue';
+    import FormSalesOrderTablet from './device/form/form2-tablet.vue';
+    import FormSalesOrderMobile from './device/form/form2-mobile.vue';
 	import moment from 'moment';
 
 	export default {
@@ -175,8 +175,8 @@
 			CustomerModal,
 			SalesOrderFactureItemModal,
             FormSalesOrderDesktop,
-            // FormSalesOrderTablet,
-            // FormSalesOrderMobile,
+            FormSalesOrderTablet,
+            FormSalesOrderMobile,
 		},
 		data() {
 			return {

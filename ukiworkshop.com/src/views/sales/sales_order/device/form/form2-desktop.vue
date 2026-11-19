@@ -16,7 +16,7 @@
 
           <div class="mt-2 mb-2" style="border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));"></div>
 
-          <div class="so-row so-row-meta">
+          <div class="so-row so-row-meta ml-2">
             <!-- Consignment Toggle (mirip form.vue) -->
             <b-form-checkbox
               v-if="showConsignmentToggle"
@@ -121,6 +121,16 @@
           <div v-else class="so-info5-content text-center p-4">
             <p class="text-muted">Belum ada customer dipilih</p>
           </div>
+
+          <!-- Tombol Ganti Customer (hanya mode ADD) -->
+          <button
+            v-if="!isEdit"
+            class="so-info5-change-customer"
+            @click="changeCustomer"
+            title="Ganti Customer"
+          >
+            <img class="so-info5-change-img" src="/img/icon/change.png" alt="Change Customer" />
+          </button>
         </div>
 
         <!-- AREA BOX 4 : NOTE (input textarea) -->
@@ -415,7 +425,10 @@ export default {
         scroll.style.flex = '1 1 auto';
         scroll.style.minHeight = '0';
       });
-    }
+    },
+    changeCustomer() {
+      this.$emit('open-customer-modal');
+    },
   }
 };
 </script>
@@ -556,5 +569,25 @@ export default {
 /* Pastikan wrapper switch tidak menambahkan indentasi tambahan */
 .view-so-form-desktop :deep(.custom-control.custom-switch) {
   padding-left: 0 !important;
+}
+
+/* Tombol Ganti Customer di pojok kanan bawah info-5 (hanya ADD mode) */
+.so-info5-change-customer {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 3;
+  border: none;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 8px;
+  padding: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.so-info5-change-customer:hover {
+  background: rgba(192, 192, 192, 0.55);
+  transform: translateY(-2px);
 }
 </style>

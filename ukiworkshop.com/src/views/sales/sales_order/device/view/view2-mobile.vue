@@ -363,7 +363,7 @@ export default {
 .view-so-mobile .so-top-row-mobile {
   display: flex;
   flex-direction: row;
-  gap: 8px;
+  gap: 16px;
   margin-top: 8px;
   width: 100%;
   align-items: stretch;
