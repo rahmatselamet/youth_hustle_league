@@ -28,6 +28,7 @@
 						:models="models"
 						:is-edit="isEdit"
 						:show-consignment-toggle="showConsignmentToggle"
+						:customer-selected="customerSelected"
 						:customer-deposits="customerDeposits"
 						:part-notes="partNotes"
                         :errors="$validator.errors"

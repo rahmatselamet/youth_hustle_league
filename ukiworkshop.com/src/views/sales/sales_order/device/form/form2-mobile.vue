@@ -19,7 +19,7 @@
 
       <div class="mt-2 mb-2" style="border-top: 3px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));"></div>
 
-      <div class="so-row so-row-meta ml-2">
+      <div class="so-row so-row-meta ml-2" style="flex-wrap: wrap;">
         <b-form-checkbox
           v-if="showConsignmentToggle"
           v-model="models.consignment"
@@ -29,11 +29,11 @@
           :false-value="false"
           :disabled="isEdit"
         >
-          Cons
+          Consignment
         </b-form-checkbox>
         <span class="so-meta-right">
           <i class="fa fa-user"></i>
-          <input type="text" v-model="models.pickup_by" class="form-control" placeholder="Salesman . . ." style="width: 130px; height: 30px; font-size: 13px; box-sizing: border-box;" />
+          <input type="text" v-model="models.pickup_by" class="form-control" placeholder="Salesman . . ." style="width: 96px; height: 30px; font-size: 12px; box-sizing: border-box;" />
         </span>
       </div>
 
@@ -73,7 +73,7 @@
           </div>
         </div>
 
-        <div class="so-row so-row-delivery-toggle">
+        <div class="so-row  mt-0">
           <b-form-checkbox
             v-model="models.delivery"
             switch
@@ -97,57 +97,56 @@
       </div>
     </div>
 
-    <!-- BARIS 3 : Customer Info + Note berdampingan -->
-    <div class="so-info-row-mobile">
-      <div class="area-box so-area-info-5 so-info-col1" :style="{ backgroundImage: 'url(' + cloudBackground + ')' }">
-        <div class="so-info5-weather"><img :src="weatherIcon" alt="Weather" /></div>
-        <div class="so-info5-overlay"></div>
-        <div class="so-info5-content" v-if="models.customer_detail && models.customer_detail.id">
-          <div class="so-info5-customer">
-            <div class="so-info5-avatar"><img src="/img/user.png" alt="Customer" /></div>
-            <div class="so-info5-nama">
-              <p class="so-info5-name">{{ models.customer_detail.name }}</p>
-              <p class="so-info5-line"><i class="fa fa-phone text-success"></i> Phone : {{ models.customer_detail.phone }}</p>
-              <p class="so-info5-line"><i class="fa fa-code-fork text-muted"></i> Type : {{ models.customer_detail.customer_type && models.customer_detail.customer_type.name ? models.customer_detail.customer_type.name : '-' }}</p>
-            </div>
-          </div>
-          <div class="so-info5-address">
-            <i class="fa fa-map-marker text-danger"></i>
-            <span>
-              {{ models.customer_detail.address }}<br>
-              <template v-if="models.customer_detail.city && models.customer_detail.province">
-                {{ models.customer_detail.city.name }} - {{ models.customer_detail.province.name }}
-              </template>
-            </span>
-          </div>
-        </div>
-        <div v-else class="so-info5-content text-center p-4">
-          <p class="text-muted">Belum ada customer dipilih</p>
-        </div>
-
-        <button
-          v-if="!isEdit"
-          class="so-info5-change-customer"
-          @click="changeCustomer"
-          title="Ganti Customer"
-        >
-          <img class="so-info5-change-img" src="/img/icon/change.png" alt="Change Customer" />
-        </button>
-      </div>
-
-      <div class="area-box so-area so-area-note so-info-col2">
-        <div class="so-note-header">
-          <img class="so-note-icon" src="/img/icon/sticky_notes.png" alt="Note" />
-          <span class="so-note-title">Notes</span>
-        </div>
-        <textarea
-          v-model="models.note"
-          class="form-control"
-          rows="6"
-          style="resize: vertical; min-height: 115px;"
-        ></textarea>
+    <!-- BARIS 3 : Customer Info (full width) -->
+<div class="area-box so-area-info-5 so-info-col1" :style="{ backgroundImage: 'url(' + cloudBackground + ')' }">
+  <div class="so-info5-weather"><img :src="weatherIcon" alt="Weather" /></div>
+  <div class="so-info5-overlay"></div>
+  <div class="so-info5-content" v-if="models.customer_detail && models.customer_detail.id">
+    <div class="so-info5-customer">
+      <div class="so-info5-avatar"><img src="/img/user.png" alt="Customer" /></div>
+      <div class="so-info5-nama">
+        <p class="so-info5-name">{{ models.customer_detail.name }}</p>
+        <p class="so-info5-line"><i class="fa fa-phone text-success"></i> Phone : {{ models.customer_detail.phone }}</p>
+        <p class="so-info5-line"><i class="fa fa-code-fork text-muted"></i> Type : {{ models.customer_detail.customer_type && models.customer_detail.customer_type.name ? models.customer_detail.customer_type.name : '-' }}</p>
       </div>
     </div>
+    <div class="so-info5-address">
+      <i class="fa fa-map-marker text-danger"></i>
+      <span>
+        {{ models.customer_detail.address }}<br>
+        <template v-if="models.customer_detail.city && models.customer_detail.province">
+          {{ models.customer_detail.city.name }} - {{ models.customer_detail.province.name }}
+        </template>
+      </span>
+    </div>
+  </div>
+  <div v-else class="so-info5-content text-center p-4">
+    <p class="text-muted">Belum ada customer dipilih</p>
+  </div>
+
+  <button
+    v-if="!isEdit"
+    class="so-info5-change-customer"
+    @click="changeCustomer"
+    title="Ganti Customer"
+  >
+    <img class="so-info5-change-img" src="/img/icon/change.png" alt="Change Customer" />
+  </button>
+</div>
+
+<!-- BARIS 4 : Note (full width) -->
+<div class="area-box so-area so-area-note so-info-col2">
+  <div class="so-note-header">
+    <img class="so-note-icon" src="/img/icon/sticky_notes.png" alt="Note" />
+    <span class="so-note-title">Notes</span>
+  </div>
+  <textarea
+    v-model="models.note"
+    class="form-control"
+    rows="6"
+    style="resize: vertical; min-height: 115px;"
+  ></textarea>
+</div>
 
     <!-- BARIS 5 : Part Information (card list, mirip estimation mobile) -->
     <div class="area-box so-area" style="box-shadow: 0 3px 10px var(--uki-focus, rgba(31,38,135,0.06));">
@@ -164,19 +163,23 @@
               <div v-else class="my-1 cursor-pointer" @click="openPartSearchModal(k)">
                 <p class="m-0 fw-700">{{ v.part.barcode }}</p>
                 <p class="m-0">{{ v.part.part_name }}</p>
-                <p class="m-0">Stock : {{ v.part.stock }}</p>
               </div>
             </div>
+            <a class="btn btn-danger btn-sm my-1" href="javascript:void(0)" @click="removeItem(k)">
+              <i class="fa fa-trash"></i>
+            </a>
           </div>
           <div class="so-part-card-foot">
             <span>Qty</span>
-            <input type="number" min="0" class="form-control text-right" v-model="v.qty" step="any" />
+            <input type="number" min="0" class="form-control text-right" style="width: 80px; height: 26px; font-size: 13px;" v-model="v.qty" step="any" />
           </div>
           <div class="so-part-card-foot">
-            <span>Price</span>
+            <span>
+              Price
+              <i v-if="v.part.id" class="fa fa-tags text-success ml-1" style="cursor: pointer" @click="openPriceHistory(v.part.id)" title="History"></i>
+            </span>
             <div class="so-part-price so-part-price-under">
-                {{ v.price | currency }}
-                <i v-if="v.part.id" class="fa fa-tags text-success ml-2" style="cursor: pointer" @click="openPriceHistory(v.part.id)" title="History"></i>
+              {{ v.price | currency }}
             </div>
           </div>
           <div class="so-part-card-foot">
@@ -184,9 +187,7 @@
             <div class="so-part-price so-part-price-under">{{ ((v.price * v.qty) - v.discount) | currency }}</div>
           </div>
           <div class="so-part-card-actions">
-            <a class="btn btn-danger btn-sm my-1" href="javascript:void(0)" @click="removeItem(k)">
-              <i class="fa fa-trash"></i>
-            </a>
+            <p class="m-0">Stock : {{ v.part.stock }}</p>
             <a
               class="btn btn-success btn-sm my-1"
               v-if="(k + 1) === models.items.length"
@@ -318,6 +319,10 @@ export default {
     showConsignmentToggle: {
       type: Boolean,
       default: false
+    },
+    customerSelected: {          // <-- TAMBAHKAN INI
+        type: Boolean,
+        default: false
     },
     customerDeposits: {
       type: Array,
@@ -454,7 +459,7 @@ export default {
   --so-part-name-size: 13px;
   --so-part-sub-size: 11px;
   --so-part-qty-size: 12px;
-  --so-part-price-size: 14px;
+  --so-part-price-size: 12px;
   --so-part-stock-size: 10px;
 }
 
@@ -514,6 +519,9 @@ export default {
 }
 
 .view-so-form-mobile .so-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
 }
 
@@ -525,6 +533,7 @@ export default {
   gap: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
+  flex-wrap: wrap;
 }
 
 .view-so-form-mobile .so-area-info-5,
@@ -599,9 +608,10 @@ export default {
 .view-so-form-mobile .so-part-card-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   min-width: 0;
+  font-size: 12px;
 }
 
 .view-so-form-mobile .so-part-stock-side {
@@ -673,7 +683,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin-top: 12px;
+  margin-top: 4px;
   font-size: var(--so-part-qty-size);
   color: #666;
 }
@@ -759,29 +769,6 @@ export default {
   text-align: right;
 }
 
-/* Info-5 mobile */
-.view-so-form-mobile .so-info5-avatar img {
-  width: 60px;
-  height: 60px;
-}
-
-.view-so-form-mobile .so-info5-name {
-  font-size: 16px;
-}
-
-.view-so-form-mobile .so-info5-line {
-  font-size: 13px;
-}
-
-.view-so-form-mobile .so-info5-address {
-  font-size: 13px;
-}
-
-.view-so-form-mobile .so-note-body {
-  font-size: 13px;
-  max-height: 130px;
-}
-
 .view-so-form-mobile .so-info-row-mobile {
   display: flex;
   flex-direction: row;
@@ -802,6 +789,7 @@ export default {
 }
 
 .view-so-form-mobile :deep(.custom-control.custom-switch .custom-control-label) {
+  font-size: 12px !important;
   padding-left: 0 !important;
 }
 .view-so-form-mobile :deep(.custom-control.custom-switch) {
@@ -832,5 +820,14 @@ export default {
   height: 18px;
   object-fit: contain;
   display: block;
+}
+
+.so-part-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  color: var(--uki-brand, #666);
+  font-weight: 600;
 }
 </style>
