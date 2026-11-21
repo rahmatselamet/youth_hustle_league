@@ -1,7 +1,7 @@
 // Sales Order Facture
 const ListSalesOrderFacture = () => import('@/views/sales/sales_order_facture/index')
 const FormSalesOrderFacture = () => import('@/views/sales/sales_order_facture/form')
-const ViewSalesOrderFacture = () => import('@/views/sales/sales_order_facture/view')
+const ViewSalesOrderFacture = () => import('@/views/sales/sales_order_facture/view2')
 
 export default {
     path: 'sales-order-facture',

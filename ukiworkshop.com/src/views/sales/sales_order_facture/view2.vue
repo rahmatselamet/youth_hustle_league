@@ -3,9 +3,7 @@
 		<div class="animated fadeIn">
 			<b-card>
 				<div class="display-table full-width mb-2">
-					<strong class="card-title">{{$route.meta.label}}
-						<span class="badge badge-primary">{{models.no}}</span>
-					</strong>
+					<strong class="card-title">{{$route.meta.label}}</strong>
 				</div>
 				<ResponseAlert ref="response" />
 

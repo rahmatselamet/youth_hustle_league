@@ -28,6 +28,25 @@ export default {
                 ['on_delivery', 'delivered'].includes(delivery.status)
             );
         },
+        statusDisplay() {
+            const map = {
+                waiting_payment: 'Waiting Payment',
+                partial_payment: 'Partial Payment',
+                paid: 'Paid',
+                cancel: 'Cancel',
+            };
+            if (this.models && this.models.status && map[this.models.status]) return map[this.models.status];
+            return (this.models && this.models.status_display) || '-';
+        },
+        paymentPercent() {
+            const total = Number(this.models.grand_total) || 0;
+            const paid = Number(this.models.total_payment) || 0;
+            if (total <= 0) return 0;
+            return Math.min(100, Math.max(0, Math.round((paid / total) * 100)));
+        },
+        arcLength() {
+            return Math.PI * 90;
+        },
     },
     methods: {
         getDeliveryStatusClass(status) {
