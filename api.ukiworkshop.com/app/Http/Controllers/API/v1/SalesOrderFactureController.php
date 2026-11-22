@@ -263,12 +263,12 @@ class SalesOrderFactureController extends Controller
 
             if (is_numeric($id)) {
                 // Jika $id adalah angka, gunakan where pada kolom 'id'
-                $query = SalesOrderFacture::with(['items', 'salesOrder.activeDeliverySchedule', 'salesOrderPayment','customer.customer_type'])
+                $query = SalesOrderFacture::with(['items', 'salesOrder.activeDeliverySchedule', 'salesOrderPayment','customer.customer_type','branch'])
                     ->where('id', '=', $id)
                     ->first();
             } else {
                 // Jika $id bukan angka, gunakan where pada kolom 'no'
-                $query = SalesOrderFacture::with(['items', 'salesOrder.activeDeliverySchedule', 'salesOrderPayment','customer.customer_type'])
+                $query = SalesOrderFacture::with(['items', 'salesOrder.activeDeliverySchedule', 'salesOrderPayment','customer.customer_type','branch'])
                     ->where('no', '=', $id)
                     ->first();
             }

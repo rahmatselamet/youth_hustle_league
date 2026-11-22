@@ -552,6 +552,7 @@
    ============================================================= */
 .view-sof-2 .sof2-part-section {
   margin-top: 16px;
+  min-width: 0;                 /* WAJIB: cegah isi tabel melebarkan area box */
 }
 
 .view-sof-2 .sof2-part-title {
@@ -561,10 +562,21 @@
   color: #333;
 }
 
+/* Wrapper scroll : pengaman supaya tabel tetap DI DALAM area box.
+   Pola sama dengan .wof2-parts-scroll di _wof-layout.scss. */
+.view-sof-2 .sof2-part-scroll {
+  width: 100%;
+  min-width: 0;                                   /* flex item boleh menyusut */
+  max-height: var(--sof2-part-maxh, none);        /* KNOB: isi mis. 400px kalau mau scroll vertikal */
+  overflow: auto;                                 /* isi lebih lebar -> scroll di dalam box */
+}
+
 .view-sof-2 .sof2-part-table {
   font-size: 14px;
   width: 100%;
   margin-bottom: 0;
+  table-layout: fixed;          /* kolom mengikuti lebar tabel, tidak melar ikut isi */
+  border-collapse: collapse;
 }
 
 .view-sof-2 .sof2-part-table thead th {
@@ -573,7 +585,9 @@
   background: #f8f9fa;
   color: #555;
   border-bottom: 2px solid #dee2e6;
-  white-space: nowrap;
+  white-space: normal;          /* JANGAN nowrap: nowrap memaksa tabel melebar */
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .view-sof-2 .sof2-part-table tbody td {
@@ -581,11 +595,14 @@
   padding: 8px 4px;
   vertical-align: middle;
   border-top: 1px solid #dee2e6;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .view-sof-2 .sof2-part-table tbody tr:nth-child(even) {
   background: #fcfcfc;
 }
+
 
 /* BARIS 2 mengisi sisa area jika BARIS 1 tidak muncul */
 .sof2-newrow-2-expanded {
@@ -616,7 +633,12 @@
   min-width: 0;
 }
 
-.so-part-info p,
+.so-part-info p {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
 .so-part-info div {
   margin: 0;
   overflow: hidden;
@@ -1186,3 +1208,281 @@
 .view-sof-2 .sof2-icon-swap-enter-to { opacity: 1; transform: rotate(0) scale(1); }
 .view-sof-2 .sof2-icon-swap-leave { opacity: 1; transform: rotate(0) scale(1); }
 .view-sof-2 .sof2-icon-swap-leave-to { opacity: 0; transform: rotate(90deg) scale(.8); }
+
+/* =============================================================
+   PELENGKAP PAYMENT AREA
+   ============================================================= */
+/* label upload receipt : hilangkan margin bawaan <label> agar sejajar input */
+.view-sof-2 .sof2-pay-upload-btn {
+  margin-bottom: 0;
+}
+/* kartu payment method saat mode view (tidak bisa diklik) */
+.view-sof-2 .sof2-pm-card.is-disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+/* =============================================================
+   KARTU ATM (payment method code 02 + wallet cashless terpilih)
+   CATATAN PENTING:
+   Style kartu ATM & modal TIDAK dibungkus ".view-sof-2" karena
+   <b-modal> dirender di luar DOM komponen (teleport ke body),
+   sehingga kartu versi --xl di dalam modal butuh selector global.
+   ============================================================= */
+.sof2-atm-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0 0 6px 0;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.sof2-atm-fullsize {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+.sof2-atm-fullsize:hover {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.sof2-transfer-info {
+  text-align: center;
+  line-height: 1.6;
+}
+.sof2-transfer-bank {
+  font-weight: 700;
+  font-size: 4rem;
+  color: #666666;
+}
+.sof2-transfer-acct {
+  font-size: 5rem;
+  letter-spacing: 2px;
+}
+.sof2-transfer-name {
+  font-size: 3rem;
+  color: #666666;
+}
+.sof2-transfer-amount {
+  font-size: 1.5rem;
+  color: #666666;
+}
+
+/* ====== KARTU ATM VISUAL ====== */
+.sof2-atm-card {
+  /* ---------- KNOB : mudah di-adjust ---------- */
+  --sof2-atm-maxw: 308px;          /* lebar maks kartu */
+  --sof2-atm-h: 190px;             /* tinggi kartu */
+  --sof2-atm-radius: 16px;         /* sudut membulat */
+  --sof2-atm-bg: url('/img/background/card_2.jpeg');
+  --sof2-atm-text: #2d2d2e;
+  --sof2-atm-pad: 16px;
+  --sof2-atm-logo-h: 42px;         /* tinggi logo cabang */
+  --sof2-atm-spinner-size: 30px;   /* diameter spinner */
+  --sof2-atm-spinner-thickness: 4px;
+  --sof2-atm-spinner-track: rgba(143, 141, 141, 0.25);
+  --sof2-atm-spinner-head: rgba(103, 103, 103, 0.739);
+  --sof2-atm-bank-size: 13px;
+  --sof2-atm-acct-size: 20px;
+  --sof2-atm-name-size: 13px;
+  --sof2-atm-chip-h: 32px;
+  --sof2-atm-gap: 8px;
+
+  width: 100%;
+  max-width: var(--sof2-atm-maxw, 360px);
+  height: var(--sof2-atm-h, 190px);
+  margin: 0 0 12px 0;
+  padding: var(--sof2-atm-pad, 16px);
+  border-radius: var(--sof2-atm-radius, 16px);
+  background: var(--sof2-atm-bg, linear-gradient(135deg, #1e3c72 0%, #2a5298 100%));
+  background-size: cover;
+  color: var(--sof2-atm-text, #ffffff);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ====== KARTU ATM VARIAN BESAR (modal full-size) ====== */
+.sof2-atm-card.sof2-atm-card--xl {
+  --sof2-atm-maxw: 647px;
+  --sof2-atm-h: 400px;
+  --sof2-atm-radius: 22px;
+  --sof2-atm-pad: 26px;
+  --sof2-atm-logo-h: 88px;
+  --sof2-atm-spinner-size: 56px;
+  --sof2-atm-spinner-thickness: 7px;
+  --sof2-atm-bank-size: 32px;
+  --sof2-atm-acct-size: 58px;
+  --sof2-atm-name-size: 32px;
+  --sof2-atm-chip-h: 62px;
+  --sof2-atm-gap: 12px;
+  margin: 0 auto 16px auto;
+}
+
+/* ====== MODAL ATM TRANSFER : lebar per device (KNOB) ====== */
+.sof2-atm-modal-desktop {
+  --sof2-atm-modal-maxw: 720px;   /* KNOB: lebar modal ATM desktop */
+}
+.sof2-atm-modal-desktop .modal-dialog {
+  max-width: var(--sof2-atm-modal-maxw) !important;
+}
+
+.sof2-atm-top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sof2-atm-logo {
+  height: var(--sof2-atm-logo-h, 34px);
+  max-width: 60%;
+  object-fit: contain;
+  display: block;
+}
+
+.sof2-atm-logo-fallback {
+  height: var(--sof2-atm-logo-h, 34px);
+  width: var(--sof2-atm-logo-h, 34px);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  display: block;
+}
+
+/* spinner lingkaran (gaya .wo-status-spinner) */
+.sof2-atm-spinner {
+  width: var(--sof2-atm-spinner-size, 40px);
+  height: var(--sof2-atm-spinner-size, 40px);
+  flex: 0 0 auto;
+  display: block;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: var(--sof2-atm-spinner-thickness, 4px) solid var(--sof2-atm-spinner-track, rgba(255, 255, 255, 0.25));
+  border-top-color: var(--sof2-atm-spinner-head, #ffffff);
+  animation: sof2-atm-spin 2s linear infinite;
+}
+
+@keyframes sof2-atm-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.sof2-atm-bank {
+  font-size: var(--sof2-atm-bank-size, 15px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: var(--sof2-atm-gap, 8px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sof2-atm-acctrow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  margin-top: var(--sof2-atm-gap, 8px);
+}
+
+.sof2-atm-acct {
+  font-size: var(--sof2-atm-acct-size, 17px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.sof2-atm-chip {
+  height: var(--sof2-atm-chip-h, 32px);
+  width: auto;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+  border-radius: 4px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.sof2-atm-name {
+  font-size: var(--sof2-atm-name-size, 13px);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-top: var(--sof2-atm-gap, 8px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ====== KARTU ATM BOTTOM : 2 kolom (kiri: bank/acct/name, kanan: chip) ====== */
+.sof2-atm-bottom {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin-top: var(--sof2-atm-gap, 8px);
+}
+
+.sof2-atm-bottom-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: left;
+  padding-right: 56px;   /* ruang untuk chip di kanan */
+}
+
+/* hilangkan margin-top lama agar tidak double spacing di kolom kiri */
+.sof2-atm-bottom-left .sof2-atm-bank,
+.sof2-atm-bottom-left .sof2-atm-acct,
+.sof2-atm-bottom-left .sof2-atm-name {
+  margin-top: 0;
+}
+
+.sof2-atm-bottom-left .sof2-atm-acct {
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.696),
+               0 -1px 1px rgba(255, 255, 255, 0.612);
+}
+
+.sof2-atm-bottom-right {
+  position: absolute;
+  right: var(--sof2-atm-pad, 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+
+.app-body.sof2-sticky-host {
+  overflow: visible;
+}
