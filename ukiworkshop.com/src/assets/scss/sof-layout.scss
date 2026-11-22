@@ -21,7 +21,7 @@
   --sof2-left-w: 60%;
   --sof2-right-w: 40%;
   --sof2-col-gap: 12px;        /* jarak antar kolom */
-  --sof2-area-gap: 10px;       /* jarak antar area (di kolom) */
+  --sof2-area-gap: 12px;       /* jarak antar area (di kolom) */
   --sof2-area-pad: 12px 14px;  /* padding dalam area-box */
   /* ---------- KNOB : 2 area berdampingan di kolom kiri ---------- */
   --sof2-subcol-l-grow: 1;     /* bobot lebar area kiri  */
@@ -39,6 +39,20 @@
 
   /* ---------- KNOB : sticky kolom kanan ---------- */
   --sof2-right-sticky-top: 100px;  /* jarak dari atas viewport saat kolom kanan sticky */
+
+  /* ---------- KNOB : lebar 2 kolom baris baru ---------- */
+  --sof2-newrow-left-w: 50%;    /* lebar kolom kiri info-5, bisa di- adjust */
+  --sof2-newrow-right-w: 50%;   /* lebar kolom kanan 3 baris, bisa di- adjust */
+
+  /* ---------- KNOB : info-5 (identik sales_order) ---------- */
+  --sof2-info5-avatar: 65px;         /* diameter avatar customer */
+  --sof2-info5-name-size: 16px;      /* ukuran nama */
+  --sof2-info5-line-size: 12px;      /* ukuran baris Phone/Type */
+  --sof2-info5-address-size: 12px;   /* ukuran alamat */
+  --sof2-info5-weather-size: 45px;   /* ukuran icon cuaca */
+  --sof2-info5-content-gap: 12px;    /* gap vertikal isi info-5 */
+  --sof2-info5-customer-gap: 12px;   /* gap avatar <-> nama */
+  --sof2-info5-address-gap: 8px;     /* gap icon <-> teks alamat */
 }
 
 /* ----- KERANGKA 2 KOLOM ----- */
@@ -62,9 +76,9 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-self: flex-start;                    /* wajib agar sticky bekerja di flex container */
-  position: sticky;                          /* kolom kanan tetap saat halaman di-scroll */
-  top: var(--sof2-right-sticky-top, 100px);  /* offset dari atas viewport */
+  align-self: flex-start;
+  position: sticky;
+  top: var(--sof2-right-sticky-top, 100px);
 }
 
 /* ----- AREA BOX ----- */
@@ -307,3 +321,868 @@
   overflow-wrap: break-word;
   word-break: break-word;
 }
+
+/* Kontainer 2 kolom */
+.sof2-newrow {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;    /* tinggi 2 kolom sama */
+  gap: var(--sof2-area-gap, 12px);
+  min-width: 0;
+  margin-top: var(--sof2-area-gap, 12px);
+}
+
+.sof2-newcol-left {
+  width: var(--sof2-newrow-left-w, 50%);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sof2-newcol-right {
+  width: var(--sof2-newrow-right-w, 50%);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Kolom kanan : 3 baris dengan tinggi 20% | 40% | 40% */
+.sof2-newrow-1 {
+  flex: 0 0 15%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sof2-newrow-2 {
+  flex: 0 0 40%;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;    /* diubah dari center */
+  justify-content: flex-start; /* diubah dari center */
+  padding: 0 8px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  white-space: pre-wrap;
+  text-align: left;           /* diubah dari center */
+}
+
+.sof2-newrow-3 {
+  flex: 0 0 45%;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;    /* diubah dari center */
+  justify-content: flex-start; /* diubah dari center */
+  padding: 0 8px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  white-space: pre-wrap;
+  text-align: left;           /* diubah dari center */
+}
+
+.sof2-newcell-l,
+.sof2-newcell-r {
+  display: flex;
+  align-items: center;
+}
+
+/* =============================================================
+   NOTE BLOCK : Sales Order Notes & Facture Notes
+   ============================================================= */
+.sof2-note-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sof2-note-row-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.sof2-note-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+}
+
+.sof2-note-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  margin: 0;
+}
+
+.sof2-note-value {
+  font-size: 14px;
+  color: #333;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* =============================================================
+   INFO-5 — identik dengan sales_order view2-desktop
+   ============================================================= */
+.view-sof-2 .sof2-info5 {
+  width: 100%;
+  min-height: 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.view-sof-2 .sof2-info5 .area-box-info-5 {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: var(--sof2-area-pad, 12px 14px);
+  box-sizing: border-box;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
+}
+
+.view-sof-2 .sof2-info5-weather {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+}
+
+.view-sof-2 .sof2-info5-weather img {
+  width: var(--sof2-info5-weather-size, 45px);
+  height: var(--sof2-info5-weather-size, 45px);
+  object-fit: contain;
+  display: block;
+}
+
+.view-sof-2 .sof2-info5-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 65%;
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.8) 30%,
+    rgba(255, 255, 255, 0.5) 60%,
+    rgba(255, 255, 255, 0.35) 75%,
+    rgba(255, 255, 255, 0.2) 90%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+  pointer-events: none;
+}
+
+.view-sof-2 .sof2-info5-content {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sof2-info5-content-gap, 12px);
+  z-index: 2;
+}
+
+.view-sof-2 .sof2-info5-customer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sof2-info5-customer-gap, 12px);
+  min-width: 0;
+}
+
+.view-sof-2 .sof2-info5-avatar img {
+  width: var(--sof2-info5-avatar, 65px);
+  height: var(--sof2-info5-avatar, 65px);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.15);
+  display: block;
+  flex: 0 0 auto;
+}
+
+.view-sof-2 .sof2-info5-nama {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.view-sof-2 .sof2-info5-name {
+  font-size: var(--sof2-info5-name-size, 16px);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.view-sof-2 .sof2-info5-line {
+  font-size: var(--sof2-info5-line-size, 12px);
+  margin: 2px 0 0 0;
+  line-height: 1.3;
+}
+
+.view-sof-2 .sof2-info5-address {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--sof2-info5-address-gap, 8px);
+  font-size: var(--sof2-info5-address-size, 12px);
+  margin-top: auto;
+}
+
+/* =============================================================
+   PART INFORMATION (baru)
+   ============================================================= */
+.view-sof-2 .sof2-part-section {
+  margin-top: 16px;
+}
+
+.view-sof-2 .sof2-part-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 10px 0;
+  color: #333;
+}
+
+.view-sof-2 .sof2-part-table {
+  font-size: 14px;
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.view-sof-2 .sof2-part-table thead th {
+  font-size: 13px;
+  font-weight: 600;
+  background: #f8f9fa;
+  color: #555;
+  border-bottom: 2px solid #dee2e6;
+  white-space: nowrap;
+}
+
+.view-sof-2 .sof2-part-table tbody td {
+  font-size: 13px;
+  padding: 8px 4px;
+  vertical-align: middle;
+  border-top: 1px solid #dee2e6;
+}
+
+.view-sof-2 .sof2-part-table tbody tr:nth-child(even) {
+  background: #fcfcfc;
+}
+
+/* BARIS 2 mengisi sisa area jika BARIS 1 tidak muncul */
+.sof2-newrow-2-expanded {
+  flex: 0 0 55%; /* 40% asli + 15% dari BARIS 1 yang disembunyikan */
+}
+
+/* SO-PART-CELL : Layout foto + detail part di tabel Part Information */
+.so-part-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.so-part-thumb {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+  flex-shrink: 0;
+  background: #fafafa;
+}
+
+.so-part-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.so-part-info p,
+.so-part-info div {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.so-part-info .fw-700 {
+  font-size: 14px;
+}
+
+.so-part-info .size12 {
+  font-size: 14px;
+  color: #666;
+}
+
+/* =============================================================
+   KOLOM KANAN : WRAPPER SCROLL
+   ============================================================= */
+.view-sof-2 .sof2-col-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.view-sof-2 .sof2-right-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.view-sof-2 .sof2-right-scroll .area-box {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* =============================================================
+   PAYMENT INFORMATION (kolom kanan)
+   ============================================================= */
+.view-sof-2 .sof2-payment-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+}
+.view-sof-2 .sof2-payment-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  white-space: nowrap;
+}
+.view-sof-2 .sof2-payment-header-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.view-sof-2 .sof2-payment-header-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.view-sof-2 .sof2-payment-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  color: #28a745;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .2s, transform .2s, color .2s;
+}
+.view-sof-2 .sof2-payment-plus:hover {
+  background: rgba(40, 167, 69, 0.15);
+  transform: translateY(-2px);
+}
+.view-sof-2 .sof2-payment-chevrpn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  color: #666666;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .2s, transform .2s, color .2s;
+}
+.view-sof-2 .sof2-payment-chevrpn:hover {
+  background: rgba(192, 192, 192, 0.55);
+  transform: translateY(-2px);
+}
+.view-sof-2 .sof2-payment-chevrpn.is-open {
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+}
+.view-sof-2 .sof2-payment-content {
+  min-width: 0;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--uki-border-table, rgba(185, 77, 31, 0.2));
+}
+.view-sof-2 .sof2-payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 2px;
+}
+.view-sof-2 .sof2-payment-card {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  box-sizing: border-box;
+  transition: box-shadow .2s;
+}
+.view-sof-2 .sof2-payment-card:hover {
+  box-shadow: 0 4px 12px 0 rgba(31, 38, 135, 0.15);
+}
+.view-sof-2 .sof2-payment-row {
+  display: grid;
+  grid-template-columns: 88px 118px minmax(0, 1fr) 118px 28px 28px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.view-sof-2 .sof2-pay-slot {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+.view-sof-2 .sof2-pay-date {
+  flex: 0 0 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.view-sof-2 .sof2-pay-no {
+  flex: 0 0 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+.view-sof-2 .sof2-pay-center {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.view-sof-2 .sof2-pay-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.view-sof-2 .sof2-pay-center .sof2-pay-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+}
+.view-sof-2 .sof2-pay-center .sof2-pay-amt {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.view-sof-2 .sof2-pay-center .sof2-pay-method {
+  font-size: 11px;
+  font-weight: 600;
+  color: #666;
+  white-space: nowrap;
+}
+.view-sof-2 .sof2-pay-kasir {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.view-sof-2 .sof2-kasir-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 1px 4px 0 rgba(31, 38, 135, 0.10);
+}
+.view-sof-2 .sof2-kasir-name-sm {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  min-width: 0;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-height: 2.5em;
+}
+.view-sof-2 .sof2-view-payment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  color: #666666;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.view-sof-2 .sof2-view-payment:hover {
+  background: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  color: #ffffff;
+}
+.view-sof-2 .sof2-payment-empty {
+  text-align: center;
+  font-size: 13px;
+  color: #888;
+  padding: 12px 0;
+}
+.view-sof-2 .sof2-deposit-alert {
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+
+/* =============================================================
+   RINGKASAN TAGIHAN, DISKON, GRAND TOTAL, SUMMARY
+   ============================================================= */
+.view-sof-2 .sof2-area-summary,
+.view-sof-2 .sof2-area-discount,
+.view-sof-2 .sof2-area-grand-total,
+.view-sof-2 .sof2-area-payment-summary {
+  margin-top: 10px;
+}
+.view-sof-2 .sof2-area-summary .area-title,
+.view-sof-2 .sof2-area-discount .area-title,
+.view-sof-2 .sof2-area-payment-summary .area-title {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.view-sof-2 .sof2-summary-row,
+.view-sof-2 .sof2-disc-row,
+.view-sof-2 .sof2-pay-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 16px;
+  padding: 4px 0;
+}
+.view-sof-2 .sof2-summary-label,
+.view-sof-2 .sof2-disc-label,
+.view-sof-2 .sof2-pay-summary-label {
+  font-weight: 600;
+  color: var(--uki-text-header, #333);
+}
+.view-sof-2 .sof2-summary-value,
+.view-sof-2 .sof2-disc-value,
+.view-sof-2 .sof2-pay-summary-value {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Grand Total */
+.view-sof-2 .sof2-grand-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 6px 0;
+  color: #ffffff;
+}
+.view-sof-2 .sof2-grand-total-label {
+  color: #ffffff;
+}
+.view-sof-2 .sof2-grand-total-value {
+  color: #ffffff;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* =============================================================
+   PAYMENT AREA (toggle panel di kolom kiri)
+   ============================================================= */
+.view-sof-2 .sof2-payment-area {
+  min-height: 0;
+  margin-top: var(--sof2-area-gap, 12px);
+}
+.view-sof-2 .sof2-payment-area-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.view-sof-2 .sof2-payment-area-body {
+  min-height: 120px;
+}
+.view-sof-2 .sof2-payment-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  font-size: 14px;
+}
+.view-sof-2 .sof2-payment-back:hover {
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+}
+
+/* Payment Method Cards */
+.view-sof-2 .sof2-pm-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.view-sof-2 .sof2-pm-card {
+  flex: 1 1 0;
+  min-width: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(31, 38, 135, 0.08);
+  transition: border-color .2s, background .2s, transform .2s, box-shadow .2s;
+  user-select: none;
+}
+.view-sof-2 .sof2-pm-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(31, 38, 135, 0.15);
+  border-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+}
+.view-sof-2 .sof2-pm-card.is-active {
+  border-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  background: rgba(185, 77, 31, 0.12);
+  box-shadow: 0 4px 12px rgba(185, 77, 31, 0.25);
+}
+.view-sof-2 .sof2-pm-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+}
+.view-sof-2 .sof2-pm-name {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Payment Fields */
+.view-sof-2 .sof2-pay-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.view-sof-2 .sof2-pay-field-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.view-sof-2 .sof2-pay-field-row-2 .sof2-pay-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.view-sof-2 .sof2-pay-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.view-sof-2 .sof2-pay-label {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}
+.view-sof-2 .sof2-pay-field-acct {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.view-sof-2 .sof2-pay-upload {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.view-sof-2 .sof2-pay-acct-line {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.view-sof-2 .sof2-pay-acct-line .form-control {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.view-sof-2 .sof2-pay-upload-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+.view-sof-2 .sof2-pay-upload-btn:hover {
+  border-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(31, 38, 135, 0.15);
+}
+.view-sof-2 .sof2-pay-upload-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.view-sof-2 .sof2-pay-upload-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.view-sof-2 .sof2-pay-upload-view {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Wallet Radios */
+.view-sof-2 .sof2-wallet-radios {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  align-items: center;
+}
+.view-sof-2 .sof2-wallet-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color .2s, background .2s, transform .2s, box-shadow .2s;
+  font-size: 13px;
+  font-weight: 600;
+}
+.view-sof-2 .sof2-wallet-radio:hover {
+  border-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(31, 38, 135, 0.12);
+}
+.view-sof-2 .sof2-wallet-radio.is-active {
+  border-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  background: rgba(165, 165, 165, 0.12);
+  box-shadow: 0 3px 10px rgba(185, 77, 31, 0.2);
+}
+.view-sof-2 .sof2-wallet-radio-input {
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+}
+.view-sof-2 .sof2-wallet-radio-label {
+  white-space: nowrap;
+}
+
+/* Transisi slide */
+.view-sof-2 .sof2-fade-slide-enter-active,
+.view-sof-2 .sof2-fade-slide-leave-active {
+  transition: transform .35s ease, opacity .35s ease;
+}
+.view-sof-2 .sof2-fade-slide-enter { transform: translateX(70%); opacity: 0; }
+.view-sof-2 .sof2-fade-slide-enter-to { transform: translateX(0); opacity: 1; }
+.view-sof-2 .sof2-fade-slide-leave { transform: translateX(0); opacity: 1; }
+.view-sof-2 .sof2-fade-slide-leave-to { transform: translateX(70%); opacity: 0; }
+
+/* Icon swap */
+.view-sof-2 .sof2-icon-swap-enter-active,
+.view-sof-2 .sof2-icon-swap-leave-active {
+  transition: opacity .2s ease, transform .2s ease;
+}
+.view-sof-2 .sof2-icon-swap-enter { opacity: 0; transform: rotate(-90deg) scale(.8); }
+.view-sof-2 .sof2-icon-swap-enter-to { opacity: 1; transform: rotate(0) scale(1); }
+.view-sof-2 .sof2-icon-swap-leave { opacity: 1; transform: rotate(0) scale(1); }
+.view-sof-2 .sof2-icon-swap-leave-to { opacity: 0; transform: rotate(90deg) scale(.8); }

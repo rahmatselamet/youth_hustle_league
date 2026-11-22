@@ -22,7 +22,7 @@ class SalesOrderFactureController extends Controller
             $perPage = isValidReq($request,'per_page') ? $request->per_page : 20;
             // $query = SalesOrderFacture::with(['customer','salesOrder'])->order($request)->filter($request);
             $query = SalesOrderFacture::with([
-                'customer',
+                'customer.customer_type',
                 'salesOrder.activeDeliverySchedule',
                 'salesOrder.latestDeliverySchedule',
             ])->order($request)->filter($request);
@@ -263,12 +263,12 @@ class SalesOrderFactureController extends Controller
 
             if (is_numeric($id)) {
                 // Jika $id adalah angka, gunakan where pada kolom 'id'
-                $query = SalesOrderFacture::with(['items', 'salesOrder.activeDeliverySchedule', 'salesOrderPayment','customer'])
+                $query = SalesOrderFacture::with(['items', 'salesOrder.activeDeliverySchedule', 'salesOrderPayment','customer.customer_type'])
                     ->where('id', '=', $id)
                     ->first();
             } else {
                 // Jika $id bukan angka, gunakan where pada kolom 'no'
-                $query = SalesOrderFacture::with(['items', 'salesOrder.activeDeliverySchedule', 'salesOrderPayment','customer'])
+                $query = SalesOrderFacture::with(['items', 'salesOrder.activeDeliverySchedule', 'salesOrderPayment','customer.customer_type'])
                     ->where('no', '=', $id)
                     ->first();
             }

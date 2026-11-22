@@ -449,9 +449,6 @@
             <div class="area-box wof2-area">
               <div class="wof2-payment-area-header">
                 <span class="wof2-payment-title">{{ paymentViewMode ? 'View Payment' : 'Payment' }}</span>
-                <!-- <button type="button" class="wof2-payment-chevrpn" aria-label="Close Payment" @click="closePaymentArea">
-                  <i class="fa fa-times"></i>
-                </button> -->
               </div>
               <div class="wof2-payment-area-body">
                 <ResponseAlert ref="response" />

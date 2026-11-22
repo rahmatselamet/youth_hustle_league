@@ -11,8 +11,11 @@
 				<component
   					:is="activeView"
   					:models="models"
+					:show-deposit-info="showDepositInfo"
+   					:deposit-cust-name="depositCustName"
 					@refresh="getById"
 					@openPriceHistory="openPriceHistory"
+					@showDiscountDetail="showDiscountDetail"
 				/>
 
 				<!-- FOOTER BUTTONS (hanya desktop & tablet) -->
