@@ -53,6 +53,15 @@
   --sof2-info5-content-gap: 12px;    /* gap vertikal isi info-5 */
   --sof2-info5-customer-gap: 12px;   /* gap avatar <-> nama */
   --sof2-info5-address-gap: 8px;     /* gap icon <-> teks alamat */
+
+  /* ---------- KNOB : NOTES (Sales Order Notes & Facture Notes) ---------- */
+  --sof2-note-maxh: 80px;                            /* batas tinggi default isi note */
+  --sof2-note-so-maxh: var(--sof2-note-maxh);        /* khusus Sales Order Notes */
+  --sof2-note-facture-maxh: var(--sof2-note-maxh);   /* khusus Facture Notes */
+  --sof2-note-scroll-pad: 4px;                       /* jarak teks ke scrollbar */
+  --sof2-note-scrollbar-w: 6px;                      /* lebar scrollbar */
+  --sof2-note-scroll-thumb: rgba(185, 77, 31, 0.25);         /* warna thumb scrollbar */
+  --sof2-note-scroll-thumb-hover: rgba(185, 77, 31, 0.45);   /* warna thumb saat hover */
 }
 
 /* ----- KERANGKA 2 KOLOM ----- */
@@ -393,12 +402,15 @@
    ============================================================= */
 .sof2-note-block {
   width: 100%;
+  min-height: 0;               /* WAJIB: izinkan isi note menyusut agar bisa scroll */
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
+/* header note jangan ikut menyusut; yang scroll hanya isi note */
 .sof2-note-row-header {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -426,6 +438,59 @@
   white-space: pre-wrap;
   word-break: break-word;
   overflow-wrap: anywhere;
+
+  /* ---------- SCROLL INTERNAL NOTE ----------
+     Isi note mengisi sisa tinggi blok. Bila teks lebih panjang dari
+     batas (lihat KNOB --sof2-note-*), teks bisa di-scroll tanpa
+     memanjangkan area / mendorong Part Information di bawahnya. */
+  flex: 1 1 auto;
+  min-height: 0;                                  /* WAJIB agar flex item boleh menyusut */
+  max-height: var(--sof2-note-maxh, 80px);         /* batas tinggi isi note */
+  overflow-y: auto;                               /* scroll vertikal */
+  overflow-x: hidden;                             /* tidak ada scroll horizontal */
+  padding-right: var(--sof2-note-scroll-pad, 4px);
+  overscroll-behavior: contain;                   /* scroll note tidak ikut scroll halaman */
+  scrollbar-width: thin;                          /* Firefox */
+  scrollbar-color: var(--sof2-note-scroll-thumb, rgba(185, 77, 31, 0.25)) transparent;
+}
+
+/* =============================================================
+   NOTE : perilaku saat baris punya tinggi tetap
+   (kolom kanan ikut stretch kolom kiri / info-5)
+   ============================================================= */
+
+/* Baris 2 (flex row) : blok note ikut tinggi baris */
+.sof2-newrow-2 .sof2-note-block {
+  align-self: stretch;
+  min-height: 0;
+}
+/* Baris 3 (area-box flex column) : blok note mengisi sisa tinggi area */
+.sof2-newrow-3 .sof2-note-block {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* batas tinggi isi note per jenis (bisa di-adjust terpisah) */
+.sof2-newrow-2 .sof2-note-value {
+  max-height: var(--sof2-note-so-maxh, 80px);       /* Sales Order Notes */
+}
+.sof2-newrow-3 .sof2-note-value {
+  max-height: var(--sof2-note-facture-maxh, 80px);  /* Facture Notes */
+}
+
+/* scrollbar tipis (Chrome / Edge / Safari) */
+.sof2-note-value::-webkit-scrollbar {
+  width: var(--sof2-note-scrollbar-w, 6px);
+}
+.sof2-note-value::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sof2-note-value::-webkit-scrollbar-thumb {
+  background: var(--sof2-note-scroll-thumb, rgba(185, 77, 31, 0.25));
+  border-radius: 999px;
+}
+.sof2-note-value:hover::-webkit-scrollbar-thumb {
+  background: var(--sof2-note-scroll-thumb-hover, rgba(185, 77, 31, 0.45));
 }
 
 /* =============================================================
@@ -536,6 +601,10 @@
   font-size: var(--sof2-info5-line-size, 12px);
   margin: 2px 0 0 0;
   line-height: 1.3;
+}
+
+.view-sof-2 .sof2-info5-line .fa{
+  width: 16px;
 }
 
 .view-sof-2 .sof2-info5-address {
@@ -1485,4 +1554,32 @@
 
 .app-body.sof2-sticky-host {
   overflow: visible;
+}
+
+/* ====== MODAL ATM TRANSFER : lebar tablet (KNOB) ====== */
+.sof2-atm-modal-tablet {
+  --sof2-atm-modal-maxw: 560px;   /* KNOB: lebar modal ATM tablet */
+}
+.sof2-atm-modal-tablet .modal-dialog {
+  max-width: var(--sof2-atm-modal-maxw) !important;
+}
+
+/* ====== MODAL ATM (tablet) : skala kartu --xl agar pas (KNOB) ====== */
+.sof2-atm-modal-tablet .sof2-atm-card.sof2-atm-card--xl {
+  --sof2-atm-maxw: 501px;         /* KNOB */
+  --sof2-atm-h: 310px;            /* KNOB */
+  --sof2-atm-radius: 18px;
+  --sof2-atm-pad: 20px;
+  --sof2-atm-logo-h: 64px;
+  --sof2-atm-spinner-size: 42px;
+  --sof2-atm-spinner-thickness: 6px;
+  --sof2-atm-bank-size: 24px;
+  --sof2-atm-acct-size: 44px;
+  --sof2-atm-name-size: 24px;
+  --sof2-atm-chip-h: 48px;
+  --sof2-atm-gap: 10px;
+}
+
+.sof2-atm-modal-tablet .sof2-transfer-amount b {
+  font-size: 1.5rem;   /* KNOB */
 }

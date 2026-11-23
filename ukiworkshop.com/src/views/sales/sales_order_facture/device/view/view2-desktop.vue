@@ -131,7 +131,7 @@
                       <img class="sof2-note-icon" src="/img/icon/sticky_notes.png" alt="Note" />
                       <span class="sof2-note-label">Sales Order Notes</span>
                     </div>
-                    <div class="sof2-note-value">{{ (models.sales_order && models.sales_order.note) || '-' }}</div>
+                    <div class="sof2-note-value mb-2">{{ (models.sales_order && models.sales_order.note) || '-' }}</div>
                   </div>
                 </div>
 
