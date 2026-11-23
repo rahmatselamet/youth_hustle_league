@@ -316,7 +316,7 @@
                 </div>
                 <div class="wo-r-price wof2-svc-head-price" style="font-size: 12px; font-weight: 600;">{{ v.service_price | currency }}</div>
               </div>
-              <div class="wo-r-card-foot" v-if="hasServiceDiscount && v.discount">
+              <div class="wo-r-card-foot" v-if="v.discount && v.discount != 0">
                 <span>Discount</span>
                 <div class="wo-r-price wo-r-price-under text-muted" style="font-size: 12px; font-weight: 300;">
                   <span v-if="v.discount_id" class="wof2-discount-link" @click="showDiscountDetail(v.discount_id)"><i class="fa fa-exclamation-circle"></i></span>
@@ -358,7 +358,7 @@
                 <span>Qty : <b>{{ v.qty }}</b></span>
                 <div class="wo-r-price wo-r-price-under" style="font-size: 12px; font-weight: 600;">{{ v.price | currency }}</div>
               </div>
-              <div class="wo-r-card-foot" v-if="models.parts.some(p => p.discount && p.discount != 0)">
+              <div class="wo-r-card-foot" v-if="v.discount && v.discount != 0">
                 <span>Discount</span>
                 <div class="wo-r-price wo-r-price-under text-muted" style="font-size: 12px; font-weight: 300;">
                   <span v-if="v.discount_id" class="wof2-discount-link" @click="showDiscountDetail(v.discount_id)"><i class="fa fa-exclamation-circle"></i></span>

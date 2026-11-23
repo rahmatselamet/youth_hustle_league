@@ -215,22 +215,29 @@
                   <p class="m-0">{{ v.part_detail ? v.part_detail.part_name : '-' }}</p>
                 </div>
               </div>
-              <i
+              <!-- <i
                 v-if="v.part_id"
                 class="fa fa-tags text-success sof2-part-history"
                 @click="openPriceHistory(v.part_id)"
                 title="History"
-              ></i>
+              ></i> -->
             </div>
 
             <!-- FOOT 1 : Qty | Price -->
             <div class="sof2-part-card-foot">
               <span>Qty : <b>{{ v.qty }}</b></span>
-              <div class="sof2-part-price">{{ v.price | currency }}</div>
+              <div class="sof2-part-price">{{ v.price | currency }}
+                <i
+                v-if="v.part_id"
+                class="fa fa-tags text-success sof2-part-history"
+                @click="openPriceHistory(v.part_id)"
+                title="History"
+              ></i>
+              </div>
             </div>
 
             <!-- FOOT 2 : Discount (mengikuti logika tabel: tampil jika ada diskon) -->
-            <div class="sof2-part-card-foot" v-if="hasDiscount">
+            <div class="sof2-part-card-foot" v-if="v.discount && v.discount != 0">
               <span>Discount</span>
               <div class="sof2-part-price">
                 {{ v.discount | currency }}
@@ -533,7 +540,7 @@
                       @click="paymentViewMode ? null : selectPaymentMethod(v)"
                     >
                       <img class="sof2-pm-icon" :src="paymentIcon(v)" :alt="v.name" />
-                      <span class="sof2-pm-name">{{ v.name }}</span>
+                      <!-- <span class="sof2-pm-name">{{ v.name }}</span> -->
                     </div>
                   </div>
                   <input type="hidden" v-model="paymentForm.payment_method_id" />
@@ -643,25 +650,12 @@
                   label="Wallet"
                   style="margin-top: 1rem;"
                 >
-                  <div class="sof2-wallet-radios">
-                    <label
-                      v-for="(v, i) in masters.wallets"
-                      :key="i"
-                      class="sof2-wallet-radio"
-                      :class="{ 'is-active': String(paymentForm.wallet_id) === String(v.id) }"
-                    >
-                      <input
-                        type="radio"
-                        class="sof2-wallet-radio-input"
-                        name="sof2_wallet"
-                        :value="v.id"
-                        v-model="paymentForm.wallet_id"
-                        required
-                        :disabled="paymentViewMode"
-                      />
-                      <span class="sof2-wallet-radio-label">{{ v.name }}</span>
-                    </label>
-                  </div>
+                  <select v-model="paymentForm.wallet_id" required class="form-control" :disabled="paymentViewMode">
+                    <option :value="0">Select Wallet</option>
+                    <option v-for="(v, i) in masters.wallets" :value="v.id" :key="i">
+                      {{ v.name }}
+                    </option>
+                  </select>
                 </b-form-group>
 
                 <b-form-group label="Amount">
@@ -853,11 +847,6 @@ export default {
   --sof2-pay-m-row2-right: auto;
   --sof2-pay-m-row2-gap: 8px;
   --sof2-pay-m-actions-gap: 6px;
-
-  /* --- payment method card (mobile) --- */
-  --sof2-mobile-pm-cols: 3;          /* jumlah kolom payment method */
-  --sof2-mobile-pm-icon: 24px;
-  --sof2-mobile-pm-name-size: 10px;
 
   /* --- ATM card in-form --- */
   --sof2-atm-maxw: 280px;
@@ -1127,7 +1116,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: var(--sof2-part-qty-size, 12px);
   color: #666;
   min-width: 0;
@@ -1202,8 +1191,10 @@ export default {
   top: auto;
   width: var(--sof2-col-right-w, 100%);
   max-width: 100%;
+  gap: var(--sof2-area-gap, 10px);
 }
-/* area di col-right sudah diberi gap oleh tab panel -> netralkan margin */
+/* Jarak antar area sudah dipegang `gap` di .sof2-col-right (lihat di atas),
+   jadi margin-top shared (10px) dinetralkan agar tidak dobel. */
 .view-sof-mobile .sof2-tab-payment .sof2-col-right > .area-box {
   margin-top: 0;
 }
@@ -1305,29 +1296,34 @@ export default {
 }
 
 /* ============================================================
-   PAYMENT METHOD CARDS (mobile) : ikon + nama, multi kolom
+   PAYMENT METHOD CARDS (mobile) : satu baris, ikon saja
+   (disamakan dengan WOF mobile)
    ============================================================ */
 .view-sof-mobile .sof2-pm-grid {
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
 }
 .view-sof-mobile .sof2-pm-card {
-  flex: 1 1 calc((100% / var(--sof2-mobile-pm-cols, 3)) - 8px);
+  flex: 1 1 auto;
+  width: 35px;
   min-width: 0;
-  padding: 8px 6px;
-  gap: 4px;
-  border-radius: 10px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 14px;
+  height: 35px;
 }
 .view-sof-mobile .sof2-pm-icon {
-  width: var(--sof2-mobile-pm-icon, 24px);
-  height: var(--sof2-mobile-pm-icon, 24px);
+  order: 1;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
 }
+/* nama metode tidak dirender (lihat template), style disamakan dengan WOF */
 .view-sof-mobile .sof2-pm-name {
-  font-size: var(--sof2-mobile-pm-name-size, 10px);
-}
-.view-sof-mobile .sof2-wallet-radio {
-  padding: 6px 10px;
-  font-size: 12px;
+  order: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
 }
 
 /* ============================================================
