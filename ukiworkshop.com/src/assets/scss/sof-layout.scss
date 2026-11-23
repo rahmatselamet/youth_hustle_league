@@ -1583,3 +1583,32 @@
 .sof2-atm-modal-tablet .sof2-transfer-amount b {
   font-size: 1.5rem;   /* KNOB */
 }
+
+/* ====== MODAL ATM TRANSFER : lebar mobile (KNOB) ====== */
+.sof2-atm-modal-mobile {
+  --sof2-atm-modal-maxw: 400px;   /* KNOB: lebar modal ATM mobile */
+}
+.sof2-atm-modal-mobile .modal-dialog {
+  max-width: var(--sof2-atm-modal-maxw) !important;
+}
+
+/* ====== MODAL ATM (mobile) : skala kartu --xl agar pas (KNOB) ====== */
+.sof2-atm-modal-mobile .sof2-atm-card.sof2-atm-card--xl {
+  --sof2-atm-maxw: 320px;         /* KNOB */
+  --sof2-atm-h: 185px;            /* KNOB */
+  --sof2-atm-radius: 16px;
+  --sof2-atm-pad: 12px;
+  --sof2-atm-logo-h: 44px;
+  --sof2-atm-spinner-size: 24px;
+  --sof2-atm-spinner-thickness: 3px;
+  --sof2-atm-bank-size: 12px;
+  --sof2-atm-acct-size: 22px;
+  --sof2-atm-name-size: 14px;
+  --sof2-atm-chip-h: 32px;
+  --sof2-atm-gap: 8px;
+  margin: 0 auto 12px auto;
+}
+
+.sof2-atm-modal-mobile .sof2-transfer-amount b {
+  font-size: 1.2rem;   /* KNOB */
+}
