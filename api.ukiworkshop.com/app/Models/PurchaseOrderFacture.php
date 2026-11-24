@@ -198,6 +198,15 @@ class PurchaseOrderFacture extends Model
             $array = [];
             $branchId = $purchase_order_facture->branch_id;
             foreach($items as $v){
+
+                // === OPSI A: SEMUA HARGA INTEGER RUPIAH ===
+                // Base price: truncate, sama dengan toInteger() yang sudah dipakai sebelumnya
+                $price = toInteger($v['price']);
+
+                // Sell price: ceil, sama dengan perilaku sebelumnya
+                $sellPrice = (int) ceil((float) $v['sell_price']);
+                // ==========================================
+
                 $array[] = [
                     "purchase_order_facture_id" => $purchase_order_facture->id,
                     //"purchase_order_id" => $purchase_order_facture->purchase_order_id, //kodingan asal
@@ -206,8 +215,12 @@ class PurchaseOrderFacture extends Model
                     "part_id" => $v['part']['id'],
                     "part_name" => $v['part']['part_name'],
                     "qty" => $v['qty'],
-                    "price" => toInteger($v['price']),
-                    "sell_price" => ceil($v['sell_price']),
+                    // "price" => toInteger($v['price']),
+                    // "price" => $price,
+                    // "sell_price" => ceil($v['sell_price']),
+                    "price" => $price,
+                    "sell_price" => $sellPrice,
+                    "subtotal" => $v['qty'] * $price,
                     "subtotal" => $v['qty'] * toInteger($v['price']),
                     "part_detail" => json_encode($v['part']),
                     "facture_no" => $v['facture_no'],
@@ -221,12 +234,19 @@ class PurchaseOrderFacture extends Model
                         'branch_id' => $branchId,
                     ],
                     [
-                        'hpp' => $v['price'],
-                        'price' => $v['sell_price'],
+                        // 'hpp' => $v['price'],
+                        // 'price' => $v['sell_price'],
+                        'hpp' => $price,
+                        'price' => $sellPrice,
                     ]
                 );
                 // update hpp
-                Part::where("id", $v['part']['id'])->update(["hpp" => $v['price'], "price" => $v['sell_price']]);
+                // Part::where("id", $v['part']['id'])->update(["hpp" => $v['price'], "price" => $v['sell_price']]);
+                // update hpp
+                Part::where("id", $v['part']['id'])->update([
+                    "hpp" => $price,
+                    "price" => $sellPrice
+                ]);
             }
             PurchaseOrderFactureItem::where("purchase_order_facture_id", $purchase_order_facture->id)->delete();
             if(count($array)){

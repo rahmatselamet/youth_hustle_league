@@ -115,7 +115,22 @@ class PartController extends Controller
 
             $data = $request->all();
             $data['supplier'] = '-';
-            $data['price'] = ceil($data['price']);
+            // $data['price'] = ceil($data['price']);
+
+            $data['price'] = (int) ceil((float) $data['price']);
+
+            // === OPSI A: SEMUA HARGA INTEGER RUPIAH ===
+            if (isset($data['hpp'])) {
+                $data['hpp'] = (int) ceil((float) $data['hpp']);
+            }
+            if (isset($data['price_partshop'])) {
+                $data['price_partshop'] = (int) ceil((float) $data['price_partshop']);
+            }
+            if (isset($data['price_workshop'])) {
+                $data['price_workshop'] = (int) ceil((float) $data['price_workshop']);
+            }
+            // ==========================================
+
             $data['follow_up'] = filter_var($request->follow_up, FILTER_VALIDATE_BOOLEAN);
             $data['follow_up_after'] = $data['follow_up'] && $request->follow_up_after !== null && $request->follow_up_after !== ''
                 ? (int) $request->follow_up_after
@@ -309,7 +324,22 @@ class PartController extends Controller
             $part = Part::find($id);
             if ($part) {
                 $data = $request->all();
-                $data['price'] = ceil($data['price']);
+                // $data['price'] = ceil($data['price']);
+
+                $data['price'] = (int) ceil((float) $data['price']);
+
+                // === OPSI A: SEMUA HARGA INTEGER RUPIAH ===
+                if (isset($data['hpp'])) {
+                    $data['hpp'] = (int) ceil((float) $data['hpp']);
+                }
+                if (isset($data['price_partshop'])) {
+                    $data['price_partshop'] = (int) ceil((float) $data['price_partshop']);
+                }
+                if (isset($data['price_workshop'])) {
+                    $data['price_workshop'] = (int) ceil((float) $data['price_workshop']);
+                }
+                // ==========================================
+                
                 $data['follow_up'] = filter_var($request->follow_up, FILTER_VALIDATE_BOOLEAN);
                 $data['follow_up_after'] = $data['follow_up'] && $request->follow_up_after !== null && $request->follow_up_after !== ''
                     ? (int) $request->follow_up_after

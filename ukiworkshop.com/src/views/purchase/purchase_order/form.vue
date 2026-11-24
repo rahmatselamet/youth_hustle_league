@@ -413,6 +413,13 @@ export default {
         	} catch (e) {
             	waiting_delivery = 0;
         	}
+			// === OPSI A: hpp integer supaya <money> tidak membaca titik desimal sebagai ribuan ===
+        	row.hpp = Math.ceil(Number(row.hpp) || 0);
+        	row.price = Math.ceil(Number(row.price) || 0);
+        	row.price_partshop = Math.ceil(Number(row.price_partshop) || 0);
+        	row.price_workshop = Math.ceil(Number(row.price_workshop) || 0);
+        	// ==============================================================================
+			
         	// Set part dan waiting_delivery ke item
         	_.models.items[target].part = row;
         	_.models.items[target].waiting_delivery = waiting_delivery;

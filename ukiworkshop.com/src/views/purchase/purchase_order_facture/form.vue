@@ -341,6 +341,14 @@
         							v.part = v.part_detail;
     							}
     							delete v.part_detail;
+
+								// === OPSI A: HARGA INTEGER RUPIAH ===
+    							// Base price mengikuti toInteger() di backend
+    							v.price = Math.trunc(Number(v.price) || 0);
+    							// Sell price mengikuti ceil() di backend
+    							v.sell_price = Math.ceil(Number(v.sell_price) || 0);
+    							// ==================================
+								
     							v.category_type = 'default';
     							v.purchase_order = _.models.purchase_order_detail || {};
 
@@ -385,9 +393,23 @@
 				row.items.forEach((v) => {
 					v.facture_no = "";
 					v.part = v.part_detail;
-					v.price = Number(v.price)
-					v.sell_price= v.last_sell_price;
-					v.correction_price = v.part_detail && v.part_detail.correction_price ? v.part_detail.correction_price : 0;
+					// v.price = Number(v.price)
+					// v.sell_price= v.last_sell_price;
+					// v.correction_price = v.part_detail && v.part_detail.correction_price ? v.part_detail.correction_price : 0;
+					
+					// === OPSI A: HARGA INTEGER RUPIAH ===
+					// Base price: truncate, sama dengan toInteger() di backend
+					v.price = Math.trunc(Number(v.price) || 0);
+
+					// Sell price: ceil, sama dengan ceil() di backend
+					v.sell_price = Math.ceil(Number(v.last_sell_price) || 0);
+					v.last_sell_price = v.sell_price;
+
+					v.correction_price = v.part_detail && v.part_detail.correction_price
+						? Math.ceil(Number(v.part_detail.correction_price) || 0)
+						: 0;
+					// ==========================================
+					
 					delete v.part_detail;
 					_.models.items.push(v);
 				});
@@ -446,14 +468,23 @@
         			// Jika kategori default, gunakan fungsi sellPriceFormat untuk markup
         			persen = sellPriceFormat(v.price);
     			} else if (v.category_type === 'database') {
-        			v.sell_price = v.last_sell_price;
+        			// v.sell_price = v.last_sell_price;
+					v.sell_price = Math.ceil(Number(v.last_sell_price) || 0);
 					return; // langsung keluar, karena tidak butuh perhitungan lebih lanjut
 				} else {
 					// Jika belum pilih kategori, anggap default (markup)
 					persen = sellPriceFormat(v.price);
 				}
 
-				v.sell_price = v.price + (v.price * persen);
+				// v.sell_price = v.price + (v.price * persen);
+
+				// Base price tetap integer
+				v.price = Math.trunc(Number(v.price) || 0);
+
+				// Sell price dibulatkan ke atas supaya tidak ada desimal
+				v.sell_price = Math.ceil(
+					(Number(v.price) || 0) + ((Number(v.price) || 0) * persen)
+				);
 			},
 			setExpiredAt(){
 				const _ = this;
@@ -467,6 +498,15 @@
 				const _ = this;
 				_.$validator.validate().then(valid => {
 					if (valid) {
+						
+						// === PASTIKAN SEMUA HARGA INTEGER SEBELUM DIKIRIM ===
+						_.models.items.forEach((item) => {
+							item.price = Math.trunc(Number(item.price) || 0);
+							item.sell_price = Math.ceil(Number(item.sell_price) || 0);
+						});
+						_.calculate();
+						// ==================================================
+
 						// CEK radio button wajib pilih
 						let categoryError = false;
 						_.models.items.forEach((item) => {

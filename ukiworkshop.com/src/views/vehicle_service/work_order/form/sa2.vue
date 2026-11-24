@@ -1013,6 +1013,11 @@ fabItems() {
             			// Load parts dari API
             			data.parts.forEach((v) => {
                 			v.part = v.part_detail;
+
+							// === OPSI A: harga part lama yang desimal dibuat integer ===
+                			v.price = Math.ceil(Number(v.price) || 0);
+                			// ==========================================================
+							
                 			delete v.part_detail;
                 			_.models.parts.push(v);
             			});
@@ -1162,6 +1167,11 @@ fabItems() {
 				if(_.models.customer_detail.customer_type.code === 'WS'){
 					price = row.price_workshop;
 				}
+
+				// === OPSI A: harga part yang masuk ke WO selalu integer ===
+				price = Math.ceil(Number(price) || 0);
+				// ===========================================================
+
 				_.models.parts[target].part = row;
 				_.models.parts[target].price = price;
 			},

@@ -820,7 +820,19 @@ export default {
           _.models.files = data.files || "";
           _.models.parts = [];
           _.models.services = [];
-          (data.parts || []).forEach((v) => { v.part = v.part_detail; delete v.part_detail; _.models.parts.push(v); });
+        //   (data.parts || []).forEach((v) => { v.part = v.part_detail; delete v.part_detail; _.models.parts.push(v); });
+		
+		(data.parts || []).forEach((v) => {
+            v.part = v.part_detail;
+
+            // === OPSI A: harga part lama yang desimal dibuat integer ===
+            v.price = Math.ceil(Number(v.price) || 0);
+            // ==========================================================
+
+            delete v.part_detail;
+            _.models.parts.push(v);
+          });
+
           (data.services || []).forEach((v) => { v.service = v.service_detail; if (v.service) { v.service.price = v.service_price; } delete v.service_detail; _.models.services.push(v); });
         } catch (e) { _.$router.push({ name: 'page404' }); }
       }
@@ -830,6 +842,11 @@ export default {
       const _ = this; let price = row.price;
       if (_.models.customer_detail.customer_type.code === 'PS') { price = row.price_partshop; }
       if (_.models.customer_detail.customer_type.code === 'WS') { price = row.price_workshop; }
+
+	  // === OPSI A: harga part yang masuk ke WO selalu integer ===
+      price = Math.ceil(Number(price) || 0);
+      // ===========================================================
+	  
       _.models.parts[target].part = row;
       _.models.parts[target].price = price;
     },
