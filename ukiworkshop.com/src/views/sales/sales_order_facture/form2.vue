@@ -8,6 +8,14 @@
         <ResponseAlert ref="response" />
 
         <!-- ============================================================
+             TAMBAHAN : VALIDATOR TERSEMBUNYI (sama dengan form.vue lama)
+             Didaftarkan di HALAMAN supaya $validator.validate() di save()
+             benar-benar memeriksa Sales Order & Customer.
+             ============================================================ -->
+        <input type="hidden" v-validate="'required'" v-model="models.sales_order_id" data-vv-name="Sales Order" />
+        <input type="hidden" v-validate="'required'" v-model="models.customer_id" data-vv-name="Customer" />
+
+        <!-- ============================================================
              DISPATCHER DEVICE
              State & logika sengaja ditaruh di halaman ini (bukan di
              device) supaya input user TIDAK hilang saat device berganti
@@ -20,6 +28,7 @@
           :discount-map="discountMap"
           :show-force-limit-toggle="showForceLimitToggle"
           :branch-limits="branchLimits"
+          :errors="$validator.errors"
           @date-change="setExpiredAt"
           @search-sales-order="openSalesOrderModal"
           @open-discount="openDiscountModal"
@@ -100,6 +109,9 @@ export default {
       // SEMUA field ini sama dengan form.vue lama
       // ---------------------------------------------
       models: {
+        no: "",                 // TAMBAHAN : badge No Faktur (edit)
+        partman: null,          // TAMBAHAN : partman_detail (edit) untuk "Created By"
+        total_payment: 0,       // TAMBAHAN : progress pembayaran untuk arc (edit)
         sales_order_id: "",
         sales_order_detail: {},
         customer_id: "",
@@ -157,9 +169,18 @@ export default {
   },
   mounted() {
     this.bindViewport();
+
+    // TAMBAHAN : longgarkan overflow .app-body supaya .sof2-col-right
+    // (kolom kanan) bisa sticky seperti halaman view2.
+    const host = document.querySelector('.app-body');
+    if (host) host.classList.add('sof2-sticky-host');
   },
   beforeDestroy() {
     this.unbindViewport();
+
+    // TAMBAHAN : kembalikan seperti semula saat halaman ditinggalkan
+    const host = document.querySelector('.app-body');
+    if (host) host.classList.remove('sof2-sticky-host');
   },
   watch: {
     // recalculate kalau ada diskon bertipe percent (sama seperti form.vue)
@@ -245,6 +266,13 @@ export default {
         _.models.grand_total = data.grand_total;
         _.models.note = data.note;
         _.models.status = data.status;
+
+        // TAMBAHAN : data pembuat faktur (area "Created By" di arc)
+        // `partman` bukan kolom fillable, jadi aman tidak ikut mengubah data saat save.
+        _.models.partman = data.partman_detail;
+        // TAMBAHAN : progress pembayaran (arc) saat edit
+        _.models.total_payment = data.total_payment;
+
         // hanya untuk badge No Faktur (nilai sama dengan DB,
         // jadi tidak mengubah data saat disimpan kembali)
         _.models.no = data.no;

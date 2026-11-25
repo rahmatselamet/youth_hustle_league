@@ -16,8 +16,9 @@
      1. `models` dimutasi langsung lewat v-model (pola yang sama dengan
         sales_order/device/form/form2-desktop.vue). Yang TIDAK boleh
         adalah men-assign ulang prop-nya (this.models = ...).
-     2. `errors` (vee-validate) sudah tersedia otomatis di setiap
-        komponen, jadi TIDAK perlu dipass sebagai prop.
+     2. `errors` dipass dari halaman (form2.vue) karena field required
+        (Sales Order & Customer) didaftarkan di halaman supaya
+        $validator.validate() di save() benar-benar memeriksanya.
    ============================================================= */
 
 export default {
@@ -45,6 +46,11 @@ export default {
     branchLimits: {
       type: Array,
       default: () => []
+    },
+    // error bag vee-validate milik halaman (form2.vue)
+    errors: {
+      type: Object,
+      default: () => ({})
     }
   },
   computed: {
@@ -77,6 +83,47 @@ export default {
         cancel: 'badge badge-danger',
       };
       return map[this.models.status] || 'badge badge-secondary';
+    },
+
+    /* ---------- ARC : persentase pembayaran (sama dengan view2-mixin) ---------- */
+    paymentPercent() {
+      const total = Number(this.models.grand_total) || 0;
+      const paid = Number(this.models.total_payment) || 0;
+      if (total <= 0) return 0;
+      return Math.min(100, Math.max(0, Math.round((paid / total) * 100)));
+    },
+    arcLength() {
+      return Math.PI * 90;
+    },
+
+    /* ---------- CREATED BY (partman) ----------
+       models.partman = isi kolom partman_detail (JSON string) saat EDIT.
+       Saat ADD nilainya null -> area "Created By" tampil kosong ('-'). */
+    partman() {
+      const raw = this.models.partman;
+      if (!raw) return {};
+      if (typeof raw === 'string') {
+        try {
+          return JSON.parse(raw) || {};
+        } catch (e) {
+          return {};
+        }
+      }
+      return raw;
+    },
+    creatorName() {
+      return this.partman.name || '-';
+    },
+    creatorPhoto() {
+      const p = this.partman;
+      const photo = p.photo;
+      if (!photo || photo === 'null' || photo === '') {
+        if (!p.name) return '/img/user.png';           // ADD : kosong
+        const gender = String(p.gender || '');
+        if (gender === 'L' || gender === 'Male') return '/img/avatars/male.jpeg';
+        return '/img/avatars/female.jpeg';
+      }
+      return photo;
     },
 
     /* ---------- background & icon cuaca (sama dengan view2-mixin) ---------- */
@@ -122,6 +169,14 @@ export default {
     hasPartDiscount(partId) {
       if (!partId) return false;
       return (this.discountMap.parts || []).includes(partId);
+    },
+    // subtotal per baris (identik dengan form.vue : (qty * price) - discount)
+    itemSubtotal(row) {
+      if (!row) return 0;
+      const price = Number(row.price) || 0;
+      const qty = Number(row.qty) || 0;
+      const discount = Number(row.discount) || 0;
+      return (price * qty) - discount;
     },
 
     /* ---------- aksi input -> halaman (form2.vue) ---------- */

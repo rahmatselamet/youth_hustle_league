@@ -1612,3 +1612,209 @@
 .sof2-atm-modal-mobile .sof2-transfer-amount b {
   font-size: 1.2rem;   /* KNOB */
 }
+
+/* =============================================================
+   FORM (form2.vue) — dipakai form2-desktop / tablet / mobile
+   -------------------------------------------------------------
+   Semua selector dibungkus .view-sof-form supaya aturan milik
+   halaman view2 (mode lihat) TIDAK berubah sama sekali.
+   ============================================================= */
+.view-sof-form {
+  /* ---------- KNOB : input di tabel part ---------- */
+  --sof2-input-h: 30px;          /* tinggi input qty / harga / diskon */
+  --sof2-input-font: 12px;       /* ukuran font input di tabel */
+
+  /* ---------- KNOB : Date / Due Date ---------- */
+  --sof2-date-input-w: 110px;    /* lebar input date (WOF = 110px) */
+  --sof2-date-input-h: 22px;     /* tinggi input date (WOF = 22px)  */
+  --sof2-date-font: 11px;        /* ukuran font input date (WOF = 11px) */
+}
+
+/* ---------- PICKER "Search Sales Order" (pola WOF form) ---------- */
+.view-sof-form .sof2-start-picker {
+  width: 100%;
+  min-height: 460px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.view-sof-form .sof2-start-box {
+  width: 100%;
+  min-height: 460px;
+  height: auto;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 40px;
+}
+.view-sof-form .sof2-start-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+  box-sizing: border-box;
+}
+.view-sof-form .sof2-start-content p {
+  font-size: 14px;
+  color: #777;
+  margin: 0;
+}
+.view-sof-form .sof2-start-content .sof2-form-error {
+  color: #dc3545;
+}
+.view-sof-form .sof2-start-icon {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  vertical-align: middle;
+  display: inline-block;
+}
+.view-sof-form .sof2-start-content .btn-lg {
+  font-size: 14px;
+  padding: 10px 22px;
+}
+
+/* ---------- pesan error validasi ---------- */
+.view-sof-form .sof2-form-error {
+  font-size: 13px;
+  color: #dc3545;
+  margin: 0;
+}
+
+/* ---------- tombol ganti Sales Order (ADD mode) ---------- */
+.view-sof-form .sof2-change-so {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  color: #666666;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .2s;
+}
+.view-sof-form .sof2-change-so:hover {
+  background: rgba(185, 77, 31, 0.15);
+  color: var(--uki-brand, rgba(185, 77, 31, 0.8));
+  transform: translateY(-1px);
+}
+
+/* ---------- Date / Due Date (BARIS 2) ----------
+   Label di ATAS, input di BAWAH (sama dengan WOF form:
+   .view-wof-2.form-mode .wof2-date-col) */
+.view-sof-form .sof2-date-col {
+  display: flex;
+  flex-direction: column;        /* <<< KUNCI : label di atas input */
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.view-sof-form .sof2-date-col-r {
+  align-items: flex-end;         /* kolom kanan (Due Date) rata kanan */
+}
+.view-sof-form .sof2-date-label {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.view-sof-form .sof2-date-input {
+  width: var(--sof2-date-input-w, 120px);
+  height: var(--sof2-date-input-h, 26px);
+  padding: 1px 4px;
+  font-size: var(--sof2-date-font, 12px);
+  box-sizing: border-box;
+}
+
+/* ---------- NOTE faktur : textarea ---------- */
+.view-sof-form .sof2-note-textarea {
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.35;
+  resize: vertical;
+}
+.view-sof-form .sof2-newrow-3 .sof2-note-textarea {
+  flex: 1 1 auto;
+  min-height: 0;
+  // max-height: var(--sof2-note-facture-maxh, 80px);
+  max-height: 65px;
+}
+
+/* ---------- TABEL PART (mode input) ---------- */
+.view-sof-form .sof2-part-table-form tbody td {
+  padding: 6px 4px;
+}
+// .view-sof-form .sof2-part-table-form .form-control {
+//   height: var(--sof2-input-h, 30px);
+//   padding: 2px 6px;
+//   font-size: var(--sof2-input-font, 12px);
+// }
+
+.view-sof-form .sof2-part-table-form .input-group {
+  flex-wrap: nowrap;
+}
+.view-sof-form .sof2-part-table-form .input-group .form-control {
+  min-width: 0;                 /* WAJIB: input boleh menyusut di dalam td */
+}
+// .view-sof-form .sof2-part-table-form .input-group-text {
+//   padding: 2px 7px;
+//   font-size: 12px;
+//   cursor: pointer;
+// }
+.view-sof-form .sof2-part-table-form .sof2-item-remove {
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.view-sof-form .sof2-part-table-form .so-part-thumb {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.view-sof-form .sof2-part-table-form .so-part-info .fw-700,
+.view-sof-form .sof2-part-table-form .so-part-info .size12 {
+  font-size: 13px;
+}
+
+/* titik hijau "ada diskon" (pengganti .circle.green di form.vue lama) */
+.view-sof-form .sof2-dot-green {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  margin-left: 4px;
+  background: #05ae3a;
+  border-radius: 50%;
+}
+
+/* ---------- VOUCHER / DISCOUNT (kolom kanan) ---------- */
+.view-sof-form .sof2-disc-input-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.view-sof-form .sof2-disc-input {
+  width: 120px;
+  height: 32px;
+}
+// .view-sof-form .sof2-disc-input-wrap .input-group-text {
+//   padding: 4px 8px;
+//   font-size: 12px;
+//   cursor: pointer;
+// }
+.view-sof-form .sof2-disc-row-align {
+  align-items: center;
+}

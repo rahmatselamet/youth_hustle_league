@@ -21,7 +21,7 @@
                   </div>
                   <div class="sof2-row">
                     <div class="sof2-cell-l sof2-date">Date : {{ models.date | formatDate }}</div>
-                    <div class="sof2-cell-r sof2-date">Expired Date : {{ models.expired_at | formatDate }}</div>
+                    <div class="sof2-cell-r sof2-date">Due Date : {{ models.expired_at | formatDate }}</div>
                   </div>
                 </div>
               </div>
