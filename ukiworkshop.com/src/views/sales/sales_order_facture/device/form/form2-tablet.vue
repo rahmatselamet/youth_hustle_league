@@ -243,13 +243,13 @@
             <table class="table b-table table-striped sof2-part-table sof2-part-table-form">
               <thead>
                 <tr>
-                  <th width="28%">Part</th>
-                  <th class="text-right" width="12%">Qty</th>
+                  <th width="34%">Part</th>
+                  <th class="text-right" width="8%">Qty</th>
                   <th class="text-right" width="15%">Price</th>
                   <th class="text-left" width="4%"></th>
-                  <th class="text-right" width="20%">Discount</th>
-                  <th class="text-right" width="14%">Subtotal</th>
-                  <th width="7%"></th>
+                  <th class="text-right" width="22%">Discount</th>
+                  <th class="text-right" width="12%">Subtotal</th>
+                  <th width="5%"></th>
                 </tr>
               </thead>
               <tbody>
@@ -314,6 +314,7 @@
                             class="input-group-text"
                             title="Search Discount"
                             @click="openDiscountModal(k)"
+                            style="width: 55px;"
                           >
                             <i class="fa fa-search"></i>
                             <span
@@ -489,7 +490,7 @@ export default {
   --sof2-tablet-info5-min: 200px;       /* tinggi minimum info-5 */
 
   /* --- arc & created by --- */
-  --sof2-tablet-arc-w: 130px;           /* lebar arc */
+  --sof2-tablet-arc-w: 150px;           /* lebar arc */
   --sof2-tablet-arc-pct-size: 24px;     /* ukuran persentase arc */
   --sof2-tablet-arc-status-size: 12px;  /* ukuran status di dalam arc */
   --sof2-tablet-kasir-avatar: 48px;     /* diameter foto Created By */
@@ -504,7 +505,7 @@ export default {
   --sof2-tablet-part-input-h: 26px;     /* tinggi input qty/price/discount */
   --sof2-tablet-part-input-font: 11px;  /* font input */
   --sof2-tablet-part-thumb: 34px;       /* ukuran foto part */
-  --sof2-tablet-part-addon-font: 10px;  /* font icon search/close diskon */
+  --sof2-tablet-part-addon-font: 14px;  /* font icon search/close diskon */
 
   /* --- note faktur --- */
   --sof2-tablet-note-maxh: 65px;        /* tinggi maks textarea Facture Notes */
@@ -600,7 +601,7 @@ export default {
    TABEL PART : OPSI B — dipaksa muat 100% tanpa scroll
    (font, padding, tinggi input, foto, icon dikecilkan)
    ============================================================ */
-.view-sof-form-tablet .sof2-part-table-form {
+/* .view-sof-form-tablet .sof2-part-table-form {
   font-size: var(--sof2-tablet-part-font, 11px);
 }
 .view-sof-form-tablet .sof2-part-table-form thead th {
@@ -610,10 +611,10 @@ export default {
 .view-sof-form-tablet .sof2-part-table-form tbody td {
   font-size: var(--sof2-tablet-part-font, 11px);
   padding: var(--sof2-tablet-part-pad, 4px 2px);
-}
+} */
 
 /* input qty / price / discount */
-.view-sof-form-tablet .sof2-part-table-form .form-control {
+/* .view-sof-form-tablet .sof2-part-table-form .form-control {
   height: var(--sof2-tablet-part-input-h, 26px);
   padding: 1px 4px;
   font-size: var(--sof2-tablet-part-input-font, 11px);
@@ -622,22 +623,22 @@ export default {
   flex-wrap: nowrap;
 }
 .view-sof-form-tablet .sof2-part-table-form .input-group .form-control {
-  min-width: 0;                 /* WAJIB: input boleh menyusut di dalam td */
-}
+  min-width: 0;
+} */
 .view-sof-form-tablet .sof2-part-table-form .input-group-text {
-  padding: 1px 3px;
+  padding-right: 12px;
   font-size: var(--sof2-tablet-part-addon-font, 10px);
   cursor: pointer;
 }
 
 /* tombol hapus */
-.view-sof-form-tablet .sof2-part-table-form .sof2-item-remove {
+/* .view-sof-form-tablet .sof2-part-table-form .sof2-item-remove {
   padding: 1px 4px;
   font-size: 10px;
-}
+} */
 
 /* foto & teks part */
-.view-sof-form-tablet .sof2-part-table-form .so-part-thumb {
+/* .view-sof-form-tablet .sof2-part-table-form .so-part-thumb {
   width: var(--sof2-tablet-part-thumb, 34px);
   height: var(--sof2-tablet-part-thumb, 34px);
   object-fit: contain;
@@ -654,5 +655,5 @@ export default {
   width: 6px;
   height: 6px;
   margin-left: 2px;
-}
+} */
 </style>
