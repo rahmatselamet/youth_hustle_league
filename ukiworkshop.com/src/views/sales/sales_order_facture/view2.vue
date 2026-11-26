@@ -112,7 +112,6 @@
 <script>
 	import api from '@/utils/api.js'
 	import ResponseAlert from '@/components/response_alert';
-	import Payment from './payment';
 	import SalesOrderFactureItemModal from '@/components/modals/sales_order_facture_item';
     import SalesOrderFactureViewDesktop from './device/view/view2-desktop.vue';
     import SalesOrderFactureViewTablet from './device/view/view2-tablet.vue';
@@ -123,7 +122,6 @@
 		name: 'ViewSalesOrderFacture2',
 		components: {
 			ResponseAlert,
-			Payment,
 			SalesOrderFactureItemModal,
             SalesOrderFactureViewDesktop,
             SalesOrderFactureViewTablet,
@@ -138,7 +136,7 @@
 				models: {
 					items: []
 				},
-				customerDeposits: [],
+				// customerDeposits: [],
             	depositCustName: '',
             	showDepositInfo: false,
 				discountDetailsMap: {},

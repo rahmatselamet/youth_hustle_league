@@ -1,55 +1,46 @@
 /* =============================================================
-   view2-mixin.js — "OTAK" BERSAMA halaman view SALES ORDER
+   view2-mixin.js — LOGIKA BERSAMA halaman view SALES ORDER
    Dipakai oleh: view2-desktop.vue, view2-tablet.vue, view2-mobile.vue
+
+   P4 CLEANUP :
+   - data() lama (customerDeposits / partNotes / returnConsignments /
+     hasFacture / hasAvailableItems / returnConsignmentItems) DIHAPUS,
+     karena data itu dikirim dari view2.vue lewat props. Deklarasi data
+     dengan nama sama dengan props memunculkan warning Vue:
+     "The data property ... is already declared as a prop".
+   - computed canEditSalesOrder / canCancelSalesOrder /
+     showReturnConsignmentButton + semua fetcher-nya DIHAPUS.
+     Logika tombol 100% ada di view2.vue (halaman); device hanya
+     menampilkan data.
+   - import api / ResponseAlert / SalesOrderFactureItemModal dan method
+     openPriceHistory DIHAPUS. Device hanya $emit('openPriceHistory'),
+     modal price-history dibuka oleh halaman (view2.vue).
+
+   Yang TETAP di sini = helper tampilan yang dipakai ketiga device.
    ============================================================= */
-import api from '@/utils/api.js';
-import ResponseAlert from '@/components/response_alert';
-import SalesOrderFactureItemModal from '@/components/modals/sales_order_facture_item';
 
 export default {
     name: 'SalesOrderView2Mixin',
-    components: {
-        ResponseAlert,
-        SalesOrderFactureItemModal,
-    },
     props: {
-        models: { type: Object, default: () => ({ items: [] }) },
-    },
-    data() {
-        return {
-            customerDeposits: [],
-            hasFacture: false,
-            returnConsignmentItems: [],
-            hasAvailableItems: false,
-            returnConsignments: [],
-            partNotes: [],
-        };
+        models: {
+            type: Object,
+            default: () => ({ items: [] })
+        },
+        // dikirim dari view2.vue
+        customerDeposits: {
+            type: Array,
+            default: () => []
+        },
+        partNotes: {
+            type: Array,
+            default: () => []
+        },
+        returnConsignments: {
+            type: Array,
+            default: () => []
+        },
     },
     computed: {
-        isDeliveryLocked() {
-            return this.models.active_delivery_schedule
-                && ['on_delivery', 'delivered'].includes(this.models.active_delivery_schedule.status);
-        },
-        canEditSalesOrder() {
-            return this.$store.state.permission.update && !this.hasFacture && !this.isDeliveryLocked;
-        },
-        canCancelSalesOrder() {
-            if (!this.$store.state.permission.create || !this.$store.state.permission.update) {
-                return false;
-            }
-            if (this.hasFacture) return false;
-            if (!this.models.delivery) return true;
-            return this.models.latest_delivery_schedule
-                && this.models.latest_delivery_schedule.status === 'cancel';
-        },
-        showReturnConsignmentButton() {
-            return (
-                this.models.consignment &&
-                this.models.status === 'waiting_facture' &&
-                this.hasFacture &&
-                this.hasAvailableItems
-            );
-        },
         cloudBackground() {
             const hour = new Date().getHours();
             if (hour >= 5 && hour < 10) {
@@ -74,36 +65,6 @@ export default {
         },
     },
     methods: {
-        async fetchCustomerDeposits(customer_id) {
-            if (!customer_id) { this.customerDeposits = []; return; }
-            const res = await this.$axios.get(`${api.customer_deposit}?customer_id=${customer_id}&status=approve`);
-            const deposits = (res.data.data && res.data.data.data) ? res.data.data.data : [];
-            this.customerDeposits = deposits.filter(d => d.used_status !== 'Completely Used' && d.items && d.items.length > 0);
-        },
-        async checkFacture(salesOrderId) {
-            const res = await this.$axios.get(`${api.sales_order}/${salesOrderId}/has-facture`);
-            this.hasFacture = res.data.data.has_facture;
-            this.checkAvailableItems(salesOrderId);
-        },
-        async fetchReturnConsignments(salesOrderId) {
-            const res = await this.$axios.get(`/sales-order/${salesOrderId}/return-consignments`);
-            this.returnConsignments = res.data.data || [];
-        },
-        async checkAvailableItems(salesOrderId) {
-            const res = await this.$axios.get(`/sales-order/${salesOrderId}/available-items`);
-            this.hasAvailableItems = (res.data.data || []).length > 0;
-        },
-        async fetchPartNotes(salesOrderId) {
-            const res = await this.$axios.get(`/sales-order-part-notes/${salesOrderId}`);
-            this.partNotes = res.data.data || [];
-        },
-        openPriceHistory(partId) {
-            const customerName = this.models.customer_detail && this.models.customer_detail.name
-                ? this.models.customer_detail.name : '';
-            if (this.$refs && this.$refs.so_facture_item) {
-                this.$refs.so_facture_item.show(partId, customerName);
-            }
-        },
         getDeliveryStatusClass(status) {
             switch ((status || '').toLowerCase()) {
                 case 'waiting_delivery': return 'badge badge-muted';
@@ -120,11 +81,6 @@ export default {
                 case 'delivered': return 'Delivered';
                 case 'cancel': return 'Cancel';
                 default: return 'Delivery';
-            }
-        },
-        refreshFromParent() {
-            if (this.$parent && typeof this.$parent.getById === 'function') {
-                this.$parent.getById();
             }
         },
     },

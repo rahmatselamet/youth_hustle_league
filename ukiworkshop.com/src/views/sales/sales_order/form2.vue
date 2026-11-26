@@ -412,6 +412,16 @@
     			const _ = this;
     			_.$validator.validate().then(valid => {
         			if (valid) {
+
+						// Sales Man wajib diisi
+            			// (FAB mobile memanggil save() langsung, jadi atribut
+            			//  required pada input tidak menahan proses ini)
+            			if (!String(_.models.pickup_by || '').trim()) {
+                			_.$refs.response.setResponse('Sales Man is required', 'danger');
+                			window.scrollTo(0, 0);
+                			return;
+            			}
+						
             			let request = "";
             			const isCreate = !_.$route.params.id;
             			if (isCreate) {

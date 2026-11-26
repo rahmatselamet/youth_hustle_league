@@ -183,7 +183,7 @@
                   </tr>
                 </template>
                 <tr v-else>
-                  <td colspan="6" align="center">No Data Available</td>
+                  <td colspan="5" align="center">No Data Available</td>
                 </tr>
               </tbody>
             </table>
@@ -346,24 +346,6 @@ import salesOrderView2 from './view2-mixin.js';
 export default {
   name: 'SalesOrderViewTablet',
   mixins: [salesOrderView2],
-  props: {
-    models: {
-      type: Object,
-      default: () => ({ items: [] })
-    },
-    customerDeposits: {
-      type: Array,
-      default: () => []
-    },
-    partNotes: {
-      type: Array,
-      default: () => []
-    },
-    returnConsignments: {
-      type: Array,
-      default: () => []
-    }
-  },
   computed: {
     statusDisplay() {
       const map = {

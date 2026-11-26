@@ -47,8 +47,11 @@ export default {
       type: Array,
       default: () => []
     },
-    // error bag vee-validate milik halaman (form2.vue)
-    errors: {
+    // error bag vee-validate milik HALAMAN (form2.vue).
+    // Sengaja TIDAK dinamai "errors" : vee-validate sudah membuat computed
+    // bernama "errors" (ScopedValidator) sehingga akan muncul warning
+    // "computed property errors is already defined as a prop".
+    validationErrors: {
       type: Object,
       default: () => ({})
     }
@@ -75,15 +78,15 @@ export default {
       }
       return (this.models && this.models.status_display) || '-';
     },
-    statusBadgeClass() {
-      const map = {
-        waiting_payment: 'badge badge-warning',
-        partial_payment: 'badge badge-primary',
-        paid: 'badge badge-success',
-        cancel: 'badge badge-danger',
-      };
-      return map[this.models.status] || 'badge badge-secondary';
-    },
+    // statusBadgeClass() {
+    //   const map = {
+    //     waiting_payment: 'badge badge-warning',
+    //     partial_payment: 'badge badge-primary',
+    //     paid: 'badge badge-success',
+    //     cancel: 'badge badge-danger',
+    //   };
+    //   return map[this.models.status] || 'badge badge-secondary';
+    // },
 
     /* ---------- ARC : persentase pembayaran (sama dengan view2-mixin) ---------- */
     paymentPercent() {

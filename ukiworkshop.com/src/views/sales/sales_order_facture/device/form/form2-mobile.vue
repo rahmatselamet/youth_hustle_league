@@ -40,7 +40,22 @@
                 <span class="badge badge-primary sof2-no">{{ models.no || '-' }}</span>
               </div>
               <div class="sof2-cell-r">
-                <p class="sof2-wo-no">{{ soDetail.sales_number || '-' }}</p>
+                <div class="sof2-wo-line">
+                  <button
+                    v-if="!isEdit"
+                    type="button"
+                    class="sof2-change-so"
+                    title="Change Sales Order"
+                    @click="searchSalesOrder"
+                  >
+                    <img
+                      src="/img/icon/change.png"
+                      alt="Change Sales Order"
+                      class="sof2-change-so-icon"
+                    />
+                  </button>
+                  <p class="sof2-wo-no">{{ soDetail.sales_number || '-' }}</p>
+                </div>
                 <p class="sof2-wo-date mb-0 text-muted">{{ soDetail.date | formatDate }}</p>
               </div>
             </div>
@@ -55,7 +70,6 @@
                   v-model="models.date"
                   @change="onDateChange"
                   required
-                  data-vv-name="Date"
                 />
               </div>
               <div class="sof2-cell-r sof2-date sof2-date-col sof2-date-col-r">
@@ -65,7 +79,6 @@
                   class="form-control sof2-date-input"
                   v-model="models.expired_at"
                   required
-                  data-vv-name="Due Date"
                 />
               </div>
             </div>

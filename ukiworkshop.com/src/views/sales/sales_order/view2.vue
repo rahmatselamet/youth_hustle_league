@@ -220,10 +220,10 @@
 				if (_.models.status === 'waiting_facture') {
 					if (_.$store.state.permission.delete) items.push({ icon: 'fa fa-trash', title: 'Delete', class: 'is-danger', click: () => _.destroy() });
 					if (_.canCancelSalesOrder) items.push({ icon: 'fa fa-ban', title: 'Cancel', class: 'is-danger', click: () => _.$bvModal.show('cancelModal') });
+					if (_.showReturnConsignmentButton) items.push({ icon: 'fa fa-undo text-warning', title: 'Return Consignment', click: () => _.showReturnConsignmentModal() });
+					items.push({ icon: 'fa fa-truck text-success', title: 'Purchase Parts', click: () => _.$router.push(`/purchase-order/add?so_id=${_.models.id}`) });
 					if (_.canEditSalesOrder) items.push({ icon: 'fa fa-pencil', title: 'Edit', class: 'is-primary', click: () => _.$router.push(`/${_.config.uri}/edit/${_.models.id}`) });
 				}
-				if (_.showReturnConsignmentButton) items.push({ icon: 'fa fa-undo text-warning', title: 'Return Consignment', click: () => _.showReturnConsignmentModal() });
-				items.push({ icon: 'fa fa-truck text-success', title: 'Purchase Parts', click: () => _.$router.push(`/purchase-order/add?so_id=${_.models.id}`) });
 				if (_.models.status !== 'cancel') items.push({ icon: 'fa fa-print text-tinfo', title: 'Print', click: () => _.printSO() });
 				return items;
 			},

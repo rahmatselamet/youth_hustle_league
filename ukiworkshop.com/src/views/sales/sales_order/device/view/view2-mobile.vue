@@ -281,20 +281,6 @@ export default {
   name: 'SalesOrderViewMobile',
   mixins: [salesOrderView2],
   components: { FabSpeedDial },
-  props: {
-    customerDeposits: {
-      type: Array,
-      default: () => []
-    },
-    partNotes: {
-      type: Array,
-      default: () => []
-    },
-    returnConsignments: {
-      type: Array,
-      default: () => []
-    }
-  },
   data() {
     return { activeTab: 'details' };
   },

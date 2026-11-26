@@ -31,7 +31,7 @@
             </b-form-checkbox>
             <span class="so-meta-right">
               <i class="fa fa-user"></i>
-              <input type="text" v-model="models.pickup_by" class="form-control" placeholder="Salesman . . ." style="width: 135px; box-sizing: border-box;" />
+              <input type="text" v-model="models.pickup_by" class="form-control" placeholder="Salesman . . ." required style="width: 135px; box-sizing: border-box;" />
             </span>
           </div>
 
@@ -84,7 +84,6 @@
               size="sm"
               :true-value="true"
               :false-value="false"
-              :disabled="isEdit"
             >
               List To Delivery Schedule
             </b-form-checkbox>

@@ -28,7 +28,7 @@
           :discount-map="discountMap"
           :show-force-limit-toggle="showForceLimitToggle"
           :branch-limits="branchLimits"
-          :errors="$validator.errors"
+          :validation-errors="$validator.errors"
           @date-change="setExpiredAt"
           @search-sales-order="openSalesOrderModal"
           @open-discount="openDiscountModal"

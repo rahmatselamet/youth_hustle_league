@@ -1915,3 +1915,47 @@
   min-height: 0;
   max-height: 60px;            /* knob --sof2-note-facture-maxh tidak dipakai di form desktop/tablet */
 }
+
+/* =============================================================
+   FORM : tombol ganti Sales Order (icon /img/icon/change.png)
+   Dipakai form2-desktop / form2-tablet / form2-mobile
+   ============================================================= */
+.view-sof-form .sof2-wo-line {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;   /* tetap rata kanan seperti .sof2-cell-r */
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+/* agar teks No SO boleh menyusut + ellipsis saat ruang sempit */
+.view-sof-form .sof2-wo-line .sof2-wo-no {
+  min-width: 0;
+}
+.view-sof-form .sof2-change-so {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.10);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background 0.2s, transform 0.2s;
+}
+.view-sof-form .sof2-change-so:hover {
+  background: rgba(192, 192, 192, 0.55);
+  transform: translateY(-1px);
+}
+.view-sof-form .sof2-change-so-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
+}
