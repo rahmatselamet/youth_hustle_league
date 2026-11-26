@@ -459,7 +459,7 @@ export default {
   --wof2-arc-cancel-size: 10px;
   --wof2-kasir-avatar: 38px;
   --wof2-kasir-role-size: 10px;
-  --wof2-kasir-name-size: 13px;
+  --wof2-kasir-name-size: 12px;
   --wof2-subcol-r-gap: 10px;
   --wof2-subcol-r-area-pad: 10px 12px;
   --wof2-subcol-r-cell-gap: 10px;

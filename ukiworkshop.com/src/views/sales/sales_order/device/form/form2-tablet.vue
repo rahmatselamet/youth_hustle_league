@@ -173,7 +173,7 @@
             <table class="table b-table table-striped">
               <thead>
                 <tr>
-                  <th class="text-left" width="25%">Part</th>
+                  <th class="text-left" width="44%">Part</th>
                   <th class="text-right" width="10%">Qty</th>
                   <th class="text-right" width="15%">Price</th>
                   <th class="text-left" width="1%"></th>
@@ -497,11 +497,11 @@ export default {
   width: auto;
 }
 
-.view-so-form-tablet .so-no {
+/* .view-so-form-tablet .so-no {
   font-size: 20px;
   font-weight: 700;
   padding: 6px 10px;
-}
+} */
 
 .view-so-form-tablet .so-delivery-badge {
   writing-mode: vertical-rl;
@@ -702,5 +702,19 @@ export default {
 .view-so-form-tablet .so-info-row > .so-info-col2 {
   width: 40%;
   min-width: 0;
+}
+
+.view-so-form-tablet .so-part-cell {
+  display: flex;
+  flex-direction: column;      /* <<< KUNCI : code di atas, nama di bawah */
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  min-width: 0;
+}
+.view-so-form-tablet .so-part-cell > div {
+  width: 100%;
+  text-align: left;
+  line-height: 1.25;
 }
 </style>

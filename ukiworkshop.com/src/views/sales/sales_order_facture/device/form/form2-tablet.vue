@@ -107,7 +107,7 @@
                       <svg class="sof2-arc-svg" viewBox="0 0 200 110">
                         <defs>
                           <!-- id WAJIB "sofArcGradD" : dirujuk oleh .sof2-arc-fill di SCSS -->
-                          <linearGradient id="sof2ArcGradD" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <linearGradient id="sofArcGradD" x1="0%" y1="0%" x2="100%" y2="0%">
                             <stop offset="0%" stop-color="#006400" />
                             <stop offset="50%" stop-color="#32cd32" />
                             <stop offset="100%" stop-color="#a8ff78" />
@@ -488,6 +488,7 @@ export default {
   --sof2-tablet-newrow-left-w: 50%;
   --sof2-tablet-newrow-right-w: 50%;
   --sof2-tablet-info5-min: 200px;       /* tinggi minimum info-5 */
+  --sof2-newrow-h: 200px;               /* tinggi blok info-5 + 3 baris (tablet) */
 
   /* --- arc & created by --- */
   --sof2-tablet-arc-w: 150px;           /* lebar arc */
@@ -508,7 +509,7 @@ export default {
   --sof2-tablet-part-addon-font: 14px;  /* font icon search/close diskon */
 
   /* --- note faktur --- */
-  --sof2-tablet-note-maxh: 65px;        /* tinggi maks textarea Facture Notes */
+  --sof2-tablet-note-maxh: 50px;        /* tinggi maks textarea Facture Notes */
 }
 
 /* ============================================================

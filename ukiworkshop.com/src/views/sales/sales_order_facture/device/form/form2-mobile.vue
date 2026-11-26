@@ -438,7 +438,7 @@ export default {
   --sof2-arc-cancel-size: 10px;
   --sof2-kasir-avatar: 38px;
   --sof2-kasir-role-size: 10px;
-  --sof2-kasir-name-size: 13px;
+  --sof2-kasir-name-size: 12px;
   --sof2-kasir-gap: 4px;
   --sof2-subcol-r-area-pad: 10px 12px;
 

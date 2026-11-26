@@ -159,7 +159,7 @@
             <table class="table b-table table-striped">
               <thead>
                 <tr>
-                  <th class="text-left" width="25%">Part</th>
+                  <th class="text-left" width="35%">Part</th>
                   <th class="text-right" width="10%">Qty</th>
                   <th class="text-right" width="15%">Price</th>
                   <th class="text-left" width="1%"></th>
@@ -589,5 +589,19 @@ export default {
 .so-info5-change-customer:hover {
   background: rgba(192, 192, 192, 0.55);
   transform: translateY(-2px);
+}
+
+.view-so-form-desktop .so-part-cell {
+  display: flex;
+  flex-direction: column;      /* <<< KUNCI : code di atas, nama di bawah */
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  min-width: 0;
+}
+.view-so-form-desktop .so-part-cell > div {
+  width: 100%;
+  text-align: left;
+  line-height: 1.25;
 }
 </style>

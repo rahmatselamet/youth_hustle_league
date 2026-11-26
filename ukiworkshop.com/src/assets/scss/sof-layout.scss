@@ -1628,6 +1628,12 @@
   --sof2-date-input-w: 110px;    /* lebar input date (WOF = 110px) */
   --sof2-date-input-h: 22px;     /* tinggi input date (WOF = 22px)  */
   --sof2-date-font: 11px;        /* ukuran font input date (WOF = 11px) */
+
+  /* ---------- KNOB : blok info-5 | 3 baris (form desktop & tablet) ---------- */
+  --sof2-newrow-h: 220px;        /* tinggi blok: kolom kiri = kolom kanan (samakan dgn tinggi info-5) */
+  --sof2-newrow-gap: 6px;        /* jarak antar baris 1-2-3 di kolom kanan */
+  --sof2-newrow-r2: 40;          /* bobot tinggi baris 2 (Sales Order Notes) */
+  --sof2-newrow-r3: 45;          /* bobot tinggi baris 3 (Facture Notes) */
 }
 
 /* ---------- PICKER "Search Sales Order" (pola WOF form) ---------- */
@@ -1817,4 +1823,95 @@
 // }
 .view-sof-form .sof2-disc-row-align {
   align-items: center;
+}
+
+/* =============================================================
+   FORM : EQUAL-HEIGHT
+   kolom KIRI (info-5 customer)  ==  kolom KANAN (badge + 2 note)
+   -------------------------------------------------------------
+   Kenapa aman:
+   - isi info-5 memakai position:absolute, jadi tinggi kolom kiri
+     praktis TETAP (tidak bertambah walau alamat panjang).
+   - kedua note sudah punya scroll internal, jadi isi note tidak
+     pernah memaksa tinggi baris bertambah.
+   Cara kerja:
+   - tinggi blok ditentukan 1 knob (--sof2-newrow-h)
+   - baris 1 = tinggi isi (badge consignment / status SO)
+   - sisa ruang dibagi baris 2 & 3 sesuai bobot r2 : r3
+   HANYA desktop & tablet. Mobile memakai layout bertumpuk
+   (.sof2-mobile-rows) sehingga tidak terpengaruh.
+   Halaman view2-* juga tidak terpengaruh (root class berbeda).
+   ============================================================= */
+
+/* 1. blok : tinggi tetap, dua kolom di-stretch */
+.view-sof-form-desktop .sof2-newrow,
+.view-sof-form-tablet .sof2-newrow {
+  height: var(--sof2-newrow-h, 220px);
+  align-items: stretch;
+}
+
+/* 2. kedua kolom persis setinggi blok */
+.view-sof-form-desktop .sof2-newrow > .sof2-newcol-left,
+.view-sof-form-tablet .sof2-newrow > .sof2-newcol-left,
+.view-sof-form-desktop .sof2-newrow > .sof2-newcol-right,
+.view-sof-form-tablet .sof2-newrow > .sof2-newcol-right {
+  height: 100%;
+  min-height: 0;
+}
+
+/* 3. jarak antar baris di kolom kanan */
+.view-sof-form-desktop .sof2-newrow > .sof2-newcol-right,
+.view-sof-form-tablet .sof2-newrow > .sof2-newcol-right {
+  gap: var(--sof2-newrow-gap, 6px);
+}
+
+/* 4. info-5 mengisi penuh kolom kiri
+      (min-height 220px bawaan dinolkan, biar knob --sof2-newrow-h yang menentukan) */
+.view-sof-form-desktop .sof2-newrow .sof2-info5,
+.view-sof-form-tablet .sof2-newrow .sof2-info5 {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+/* 5. 3 baris kolom kanan : baris 1 tinggi isi, baris 2 & 3 bagi sisa ruang */
+.view-sof-form-desktop .sof2-newrow > .sof2-newcol-right > .sof2-newrow-1,
+.view-sof-form-tablet .sof2-newrow > .sof2-newcol-right > .sof2-newrow-1 {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+.view-sof-form-desktop .sof2-newrow > .sof2-newcol-right > .sof2-newrow-2,
+.view-sof-form-tablet .sof2-newrow > .sof2-newcol-right > .sof2-newrow-2 {
+  flex: var(--sof2-newrow-r2, 40) 1 0;
+  min-height: 0;
+}
+.view-sof-form-desktop .sof2-newrow > .sof2-newcol-right > .sof2-newrow-3,
+.view-sof-form-tablet .sof2-newrow > .sof2-newcol-right > .sof2-newrow-3 {
+  flex: var(--sof2-newrow-r3, 45) 1 0;
+  min-height: 0;
+  overflow: hidden;            /* jaga-jaga bila textarea di-resize manual */
+}
+
+/* 6. note : scroll mengikuti jatah tinggi baris (bukan max-height tetap) */
+.view-sof-form-desktop .sof2-newrow-2 .sof2-note-block,
+.view-sof-form-tablet .sof2-newrow-2 .sof2-note-block,
+.view-sof-form-desktop .sof2-newrow-3 .sof2-note-block,
+.view-sof-form-tablet .sof2-newrow-3 .sof2-note-block {
+  min-height: 0;
+}
+.view-sof-form-desktop .sof2-newrow-2 .sof2-note-value,
+.view-sof-form-tablet .sof2-newrow-2 .sof2-note-value,
+.view-sof-form-desktop .sof2-newrow-3 .sof2-note-value,
+.view-sof-form-tablet .sof2-newrow-3 .sof2-note-value {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;            /* knob --sof2-note-so-maxh / -facture-maxh tidak dipakai di form desktop/tablet */
+}
+
+/* 7. textarea Facture Notes : isi sisa baris 3, scroll di dalam textarea */
+.view-sof-form-desktop .sof2-newrow-3 .sof2-note-textarea,
+.view-sof-form-tablet .sof2-newrow-3 .sof2-note-textarea {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 60px;            /* knob --sof2-note-facture-maxh tidak dipakai di form desktop/tablet */
 }
