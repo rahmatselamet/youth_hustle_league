@@ -7,10 +7,10 @@
     <div v-if="!isEdit && !models.sales_order_id" class="sof2-start-picker">
       <div class="area-box sof2-start-box">
         <div class="sof2-start-content">
-          <p>Search to start {{ $route.meta.label }}</p>
+          <p>Search to start<br>{{ $route.meta.label }}</p>
           <button type="button" class="btn btn-light btn-lg" @click="searchSalesOrder">
             <img class="sof2-start-icon mr-2" src="/img/icon/search.png" alt="Search Sales Order" />
-            Search Sales Order
+            Sales Order
           </button>
           <p v-if="errors && errors.has && errors.has('Sales Order')" class="sof2-form-error">
             {{ errors.first('Sales Order') }}
@@ -192,8 +192,8 @@
 
       <!-- ============ CONSIGNMENT | STATUS SALES ORDER ============ -->
       <div class="area-box sof2-area sof2-mobile-badges">
-        <span v-if="soDetail.consignment" class="badge badge-success">Consignment</span>
-        <span class="badge badge-info">{{ soDetail.status_display || '-' }}</span>
+        <span v-if="soDetail.consignment" class="badge badge-success" style="font-size: 10px;">Consignment</span>
+        <span class="badge badge-info" style="font-size: 10px;">{{ soDetail.status_display || '-' }}</span>
       </div>
 
       <!-- ============ SALES ORDER NOTES (readonly) ============ -->
@@ -633,6 +633,7 @@ export default {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
