@@ -47,6 +47,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('events:delete-old')->daily();
         $schedule->command('shift-schedule:cleanup')->daily();
         $schedule->command('nettprofit:store-monthly')->monthlyOn(date('t'), '23:59');
+        $schedule->command('wa:remind')->everyMinute()->withoutOverlapping();
     }
 
     /**

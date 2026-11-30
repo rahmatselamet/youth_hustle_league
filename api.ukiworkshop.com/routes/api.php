@@ -17,6 +17,7 @@ use App\Http\Controllers\API\v1\ExportController;
 
 Route::group(['namespace' => 'App\Http\Controllers\API\v1', 'prefix' => 'v1'], function () {
     Route::post('login', ['uses' => 'AuthController@login']);
+    Route::post('whatsapp/webhook', ['uses' => 'WhatsappWebhookController@handle']);
 
     Route::group(['middleware' => 'jwt.auth'], function () {
         Route::group(['prefix' => 'auth'], function () {
